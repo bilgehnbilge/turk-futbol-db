@@ -33,7 +33,8 @@ ELLE = {"Güneş": None,   # İstanbul Güneş SK (1930'lar); Ankara Güneşspor
         "Ortaköy": "tff:4728",                       # İstanbul Ortaköyspor (kullanıcı)
         "Anadolu Hisarı İdman Yurdu": "tff:3613",    # bugünkü Anadolu Hisarı İdman Yurdu (kullanıcı)
         "Altıntuğ": "tff:39",                        # Kasımpaşa ile birleşti (kullanıcı)
-        "Altınordu İdman Yurdu": None}               # İstanbul'un Altınordu İdman Yurdu (1909); İzmir Altınordu değil
+        "Altınordu İdman Yurdu": None,               # İstanbul'un Altınordu İdman Yurdu (1909); İzmir Altınordu değil
+        "Ankara Gençlerbirliği": "ad:Gençlerbirliği"}   # Süper Lig'deki Gençlerbirliği (kullanıcı)
 # İstanbul Ligi'nde kaynakların kısa yazdığı adlar (yalnız istanbul yarışmalarında; kullanıcı)
 ISTANBUL_AD = {"Altınordu": "Altınordu İdman Yurdu", "Üsküdar": "Üsküdar İdman Ocağı"}
 # sitede kulübü olmayan eski kulüplerin logoları (docs/logo/<ad>.png; kullanıcının verdiği)
@@ -196,16 +197,18 @@ def main():
     for m in d["maclar"]:
         if m["yarisma"].startswith("istanbul"):
             m["ev"], m["dep"] = ISTANBUL_AD.get(m["ev"], m["ev"]), ISTANBUL_AD.get(m["dep"], m["dep"])
-    # eski_mac_elle.json'da "ev_ad"/"dep_ad": kaynaktaki kulüp adı o maç için düzeltilir (eslesme eski adla kalır)
+    # eski_mac_elle.json'da "ev_ad"/"dep_ad"/"yeni_skor": kaynaktaki kulüp adı ya da skor o maç için düzeltilir
+    # (eslesme ve "skor" kaynaktaki eski hâliyle kalır)
     elle_yol = os.path.join(KOK, "eski_mac_elle.json")
     ELLE_LISTE = json.load(open(elle_yol, encoding="utf-8")) if os.path.exists(elle_yol) else []
     for e in ELLE_LISTE:
-        if "eslesme" in e and (e.get("ev_ad") or e.get("dep_ad")):
+        if "eslesme" in e and (e.get("ev_ad") or e.get("dep_ad") or e.get("yeni_skor")):
             es = e["eslesme"]
             for m in d["maclar"]:
                 if (m["yarisma"], m["sezon"], m["ev"], m["dep"], m["eg"], m["dg"]) == (e["yarisma"], es["sezon"], es["ev"], es["dep"], *e["skor"]):
-                    m["_es"] = (m["ev"], m["dep"])
+                    m["_es"] = (m["ev"], m["dep"], m["eg"], m["dg"])
                     m["ev"], m["dep"] = e.get("ev_ad") or m["ev"], e.get("dep_ad") or m["dep"]
+                    m["eg"], m["dg"] = e.get("yeni_skor") or (m["eg"], m["dg"])
     for t in d["tablolar"]:
         if t["yarisma"].startswith("istanbul"):
             for r in t["satir"]:
@@ -254,7 +257,7 @@ def main():
     for m in tut:
         s = sezonlar[(m["yarisma"], m["sezon"])]
         e = (ELLE_MAC.pop((m["yarisma"], m.get("tarih"), m["eg"], m["dg"]), None)
-             or ELLE_MAC.pop((m["yarisma"], m["sezon"], *m.pop("_es", (m["ev"], m["dep"])), m["eg"], m["dg"]), None))
+             or ELLE_MAC.pop((m["yarisma"], m["sezon"], *m.pop("_es", (m["ev"], m["dep"], m["eg"], m["dg"]))), None))
         if e:
             if e.get("tarih") and not m.get("tarih"):
                 m["tarih"] = e["tarih"]

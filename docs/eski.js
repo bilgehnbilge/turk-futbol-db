@@ -56,8 +56,8 @@ const golHtml = (d, m) => [1, 2].map(t => {
   return `${esc(kAd(d, m[t - 1]))}: ${[...by].map(([ad, gs]) => `${esc(ad)} ${(() => { const b = gs.filter(g => g[1] != null), n = gs.length - b.length;   // dakikası bilinmeyenler sayıyla: "5', 9' +1"
     return b.length ? b.map(g => `${g[1]}'${g[2] === "pen" ? " (pen.)" : g[2] === "og" ? " (k.k.)" : ""}`).join(", ") + (n ? ` +${n}` : "") : n > 1 ? n : ""; })()}`.trim()).join(", ")}`;
 }).filter(Boolean).join(" · ");
-// maç sayfası (sitenin ortak maç düzeni, macCiz): kadrosu ya da golcüsü bilinen maçlar; #/eski/mac/<yarışma>/<sezon>/<sıra>
-const macVar = m => m[11]?.length || m[13];
+// maç sayfası (sitenin ortak maç düzeni, macCiz): kadrosu, golcüsü ya da elle eklenmiş kaynağı olan maçlar; #/eski/mac/<yarışma>/<sezon>/<sıra>
+const macVar = m => m[11]?.length || m[13] || m[16];
 const macHref = (y, sz, i) => `#/eski/mac/${y}/${sz}/${i}`;
 const skorBagE = (y, sz, i, m, html) => macVar(m) ? `<a class="skor bagli" href="${macHref(y, sz, i)}" title="Maç ayrıntısı">${html}</a>` : html;
 async function eskiMacSayfa(y, sz, i) {
@@ -82,7 +82,7 @@ async function eskiMacSayfa(y, sz, i) {
     kulupHref: id => typeof id === "number" ? `#/kulup/${id}` : null,
     kulupBilgi: id => typeof id === "number" ? KULUP.get(id) : { ad: d.kulupler[+id.slice(1)]?.ad, logo: d.kulupler[+id.slice(1)]?.logo },
     kaynak, madde: m[12], olayLehine: true, hikaye: m[15],
-    ekNot: m[16] ? `Ek bilgi ve maçın hikâyesi: <a class="bag" href="${esc(m[16][1])}" target="_blank" rel="noopener">${esc(m[16][0])}</a>.` : null,
+    ekNot: m[16] ? `${m[15] ? "Ek bilgi ve maçın hikâyesi" : "Ek bilgi"}: ${m[16][1] ? `<a class="bag" href="${esc(m[16][1])}" target="_blank" rel="noopener">${esc(m[16][0])}</a>` : esc(m[16][0])}.` : null,
     kadro: [0, 1].map(t => k[t].map(p => ["", p[0], p[1], 0, null])), teknik: [k[2] || [], k[3] || []], olay,
   });
 }
