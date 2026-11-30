@@ -254,6 +254,7 @@ def main():
     # tarihi kaynakta olmayan maç "eslesme" (sezon, ev, dep) ile bulunur; elle tarih o zaman maça yazılır
     ELLE_MAC = {(e["yarisma"], e["eslesme"]["sezon"], e["eslesme"]["ev"], e["eslesme"]["dep"], *e["skor"]) if "eslesme" in e
                 else (e["yarisma"], e["tarih"], *e["skor"]): e for e in ELLE_LISTE}
+    TARIHSIZ = []
     for m in tut:
         s = sezonlar[(m["yarisma"], m["sezon"])]
         e = (ELLE_MAC.pop((m["yarisma"], m.get("tarih"), m["eg"], m["dg"]), None)
@@ -277,6 +278,10 @@ def main():
         g = m.get("g_hazir", g)
         s["maclar"].append([no[m["ev"]], no[m["dep"]], m["eg"], m["dg"], m.get("tur") or "", m.get("tarih"), m.get("durum"),
                             m.get("not"), m.get("sehir"), m.get("stad"), m.get("hakem"), g, m.get("wiki"), m.get("kadro"), m.get("kopya"), m.get("hikaye"), m.get("kaynak")])
+        if not m.get("tarih"):   # eski_mac_elle.json'a "eslesme" yazmak için ham adlarla
+            TARIHSIZ.append([m["yarisma"], m["sezon"], m["ev"], m["dep"], m["eg"], m["dg"], m.get("tur") or ""])
+    if os.environ.get("TARIHSIZ"):
+        json.dump(TARIHSIZ, open(os.environ["TARIHSIZ"], "w", encoding="utf-8"), ensure_ascii=False)
     for k in ELLE_MAC:
         print("  UYARI: eski_mac_elle.json maçı bulunamadı:", k)
     for t in d["tablolar"]:
