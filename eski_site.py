@@ -239,11 +239,17 @@ def main():
             tut.append(m)
     # elle eklenen maç bilgisi (eski_mac_elle.json): golcüler, hakem, saha, maçın hikâyesi ve kaynağı
     elle_yol = os.path.join(KOK, "eski_mac_elle.json")
-    ELLE_MAC = {(e["yarisma"], e["tarih"], *e["skor"]): e for e in (json.load(open(elle_yol, encoding="utf-8")) if os.path.exists(elle_yol) else [])}
+    # tarihi kaynakta olmayan maç "eslesme" (sezon, ev, dep) ile bulunur; elle tarih o zaman maça yazılır
+    ELLE_MAC = {(e["yarisma"], e["eslesme"]["sezon"], e["eslesme"]["ev"], e["eslesme"]["dep"], *e["skor"]) if "eslesme" in e
+                else (e["yarisma"], e["tarih"], *e["skor"]): e
+                for e in (json.load(open(elle_yol, encoding="utf-8")) if os.path.exists(elle_yol) else [])}
     for m in tut:
         s = sezonlar[(m["yarisma"], m["sezon"])]
-        e = ELLE_MAC.pop((m["yarisma"], m.get("tarih"), m["eg"], m["dg"]), None)
+        e = (ELLE_MAC.pop((m["yarisma"], m.get("tarih"), m["eg"], m["dg"]), None)
+             or ELLE_MAC.pop((m["yarisma"], m["sezon"], m["ev"], m["dep"], m["eg"], m["dg"]), None))
         if e:
+            if e.get("tarih") and not m.get("tarih"):
+                m["tarih"] = e["tarih"]
             m.update({k: e[k] for k in ("hakem", "stad", "sehir", "hikaye", "kaynak") if e.get(k)})
             if e.get("goller"):
                 m["g_hazir"] = e["goller"]
