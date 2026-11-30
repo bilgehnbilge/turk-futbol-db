@@ -196,6 +196,16 @@ def main():
     for m in d["maclar"]:
         if m["yarisma"].startswith("istanbul"):
             m["ev"], m["dep"] = ISTANBUL_AD.get(m["ev"], m["ev"]), ISTANBUL_AD.get(m["dep"], m["dep"])
+    # eski_mac_elle.json'da "ev_ad"/"dep_ad": kaynaktaki kulüp adı o maç için düzeltilir (eslesme eski adla kalır)
+    elle_yol = os.path.join(KOK, "eski_mac_elle.json")
+    ELLE_LISTE = json.load(open(elle_yol, encoding="utf-8")) if os.path.exists(elle_yol) else []
+    for e in ELLE_LISTE:
+        if "eslesme" in e and (e.get("ev_ad") or e.get("dep_ad")):
+            es = e["eslesme"]
+            for m in d["maclar"]:
+                if (m["yarisma"], m["sezon"], m["ev"], m["dep"], m["eg"], m["dg"]) == (e["yarisma"], es["sezon"], es["ev"], es["dep"], *e["skor"]):
+                    m["_es"] = (m["ev"], m["dep"])
+                    m["ev"], m["dep"] = e.get("ev_ad") or m["ev"], e.get("dep_ad") or m["dep"]
     for t in d["tablolar"]:
         if t["yarisma"].startswith("istanbul"):
             for r in t["satir"]:
@@ -238,15 +248,13 @@ def main():
         else:
             tut.append(m)
     # elle eklenen maç bilgisi (eski_mac_elle.json): golcüler, hakem, saha, maçın hikâyesi ve kaynağı
-    elle_yol = os.path.join(KOK, "eski_mac_elle.json")
     # tarihi kaynakta olmayan maç "eslesme" (sezon, ev, dep) ile bulunur; elle tarih o zaman maça yazılır
     ELLE_MAC = {(e["yarisma"], e["eslesme"]["sezon"], e["eslesme"]["ev"], e["eslesme"]["dep"], *e["skor"]) if "eslesme" in e
-                else (e["yarisma"], e["tarih"], *e["skor"]): e
-                for e in (json.load(open(elle_yol, encoding="utf-8")) if os.path.exists(elle_yol) else [])}
+                else (e["yarisma"], e["tarih"], *e["skor"]): e for e in ELLE_LISTE}
     for m in tut:
         s = sezonlar[(m["yarisma"], m["sezon"])]
         e = (ELLE_MAC.pop((m["yarisma"], m.get("tarih"), m["eg"], m["dg"]), None)
-             or ELLE_MAC.pop((m["yarisma"], m["sezon"], m["ev"], m["dep"], m["eg"], m["dg"]), None))
+             or ELLE_MAC.pop((m["yarisma"], m["sezon"], *m.pop("_es", (m["ev"], m["dep"])), m["eg"], m["dg"]), None))
         if e:
             if e.get("tarih") and not m.get("tarih"):
                 m["tarih"] = e["tarih"]
