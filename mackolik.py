@@ -260,6 +260,8 @@ def sezon_bloklari(ham):
                 continue   # yeni sitede de var: asagida tamamlama icin kullanilir
             if m.group(1) == "kupa":
                 continue   # kupa maclari yeni siteden; arsiv klasoru yalnizca tur adlari/final kazanani icin
+            if m.group(1) == "sportoto":
+                continue   # Spor Toto Kupasi wiki_kupa.py ile (wiki_kupa_maclar.csv) girer
             g, ms = arsiv_maclar(os.path.join(ARSIV_HAM, klasor))
             yield ("mackolik_arsiv", *m.groups(), g, ms)
 

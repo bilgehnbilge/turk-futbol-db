@@ -5,7 +5,7 @@
 (() => {
 let ESKI = null;
 const eskiAl = async () => ESKI ||= await al("data/eski.json");
-const YAR_RENK = { milli_kume: "var(--vurgu)", sampiyona: "var(--g)", basbakanlik: "var(--b)", federasyon: "var(--m)", istanbul: "var(--s1)", ankara: "var(--s2)", izmir: "var(--s3)",
+const YAR_RENK = { milli_kume: "var(--vurgu)", sampiyona: "var(--g)", basbakanlik: "var(--b)", federasyon: "var(--m)", istanbul_kupa: "var(--s4)", istanbul: "var(--s1)", ankara: "var(--s2)", izmir: "var(--s3)",
   istanbul2: "var(--soluk)", ankara2: "var(--soluk)", diger: "var(--yazi2)" };
 
 // eski kulüp: sitedeki kulübe bağlıysa onun sayfasına (logosuyla), değilse düz ad

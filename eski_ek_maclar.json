@@ -1,0 +1,690 @@
+{
+ "_aciklama": "1959 öncesi kaynaklarımızda (RSSSF, Maçkolik arşivi) olmayan maçlar; Maç Anıları ve tr.wikipedia sezon maddeleriyle (01.12.2026, kullanıcı isteği). eski_site.py okur; aynı sezonda aynı takımlar ve skorla maç varsa eklenmez.",
+ "maclar": [
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924",
+   "tarih": "1923-11-02",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "Küme maçı",
+   "stad": "İttihat Çayırı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192319244620"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924",
+   "tarih": "1923-11-23",
+   "ev": "Galatasaray",
+   "dep": "Süleymaniye",
+   "skor": [
+    6,
+    4
+   ],
+   "tur": "Küme maçı",
+   "stad": "İttihat Çayırı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192319244623"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924",
+   "tarih": "1923-11-30",
+   "ev": "Fenerbahçe",
+   "dep": "Süleymaniye",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Küme maçı",
+   "stad": "İttihat Çayırı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192319244621"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924",
+   "tarih": "1924-03-07",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    0,
+    2
+   ],
+   "tur": "Küme maçı",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192319244622"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-01-16",
+   "ev": "Beşiktaş",
+   "dep": "Fatih İdman Yurdu",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "Beyaz Küme",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254408"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-07-27",
+   "ev": "Galatasaray",
+   "dep": "Yeni Şafak",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "Sarı Küme",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254401"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-07-28",
+   "ev": "Galatasaray",
+   "dep": "Hilal (İstanbul)",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "Sarı Küme",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254402"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-07-29",
+   "ev": "Galatasaray",
+   "dep": "İkbaliye",
+   "skor": [
+    7,
+    0
+   ],
+   "tur": "Sarı Küme",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254403"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-07-30",
+   "ev": "Galatasaray",
+   "dep": "Altınordu İdman Yurdu",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "Sarı Küme",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254404"
+   ],
+   "durum": "w/o",
+   "not": "Hükmen"
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-07-31",
+   "ev": "Galatasaray",
+   "dep": "Beşiktaş",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "Yarı final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254405"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-07-31",
+   "ev": "Vefa",
+   "dep": "Üsküdar İdman Ocağı",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Yarı final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254407"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1924-1925",
+   "tarih": "1925-08-02",
+   "ev": "Galatasaray",
+   "dep": "Vefa",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "Final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192419254406"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-02-12",
+   "ev": "Beşiktaş",
+   "dep": "Fatih İdman Yurdu",
+   "skor": [
+    1,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264413"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-02-19",
+   "ev": "Beylerbeyi",
+   "dep": "Süleymaniye",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264414"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-02-19",
+   "ev": "Haliçspor",
+   "dep": "Üsküdar İdman Ocağı",
+   "skor": [
+    1,
+    3
+   ],
+   "tur": "1. tur",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264415"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-03-05",
+   "ev": "Harbiye",
+   "dep": "Üsküdar Anadolu",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264416"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-03-19",
+   "ev": "Vefa",
+   "dep": "Altınordu İdman Yurdu",
+   "skor": [
+    2,
+    0
+   ],
+   "tur": "1. tur (tekrar)",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264417"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-03-19",
+   "ev": "Beykoz 1908",
+   "dep": "Hilal (İstanbul)",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "1. tur (tekrar)",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264419"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-03-19",
+   "ev": "Üsküdar İdman Ocağı",
+   "dep": "Fatih İdman Yurdu",
+   "skor": [
+    3,
+    4
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264418"
+   ],
+   "not": "Uzatmalarda"
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-03-26",
+   "ev": "Galatasaray",
+   "dep": "Beykoz 1908",
+   "skor": [
+    6,
+    2
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264420"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-03-26",
+   "ev": "Beylerbeyi",
+   "dep": "Vefa",
+   "skor": [
+    0,
+    1
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264421"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-04-16",
+   "ev": "Fenerbahçe",
+   "dep": "Harbiye",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264422"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-04-16",
+   "ev": "Galatasaray",
+   "dep": "Vefa",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "Yarı final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264423"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-04-23",
+   "ev": "Fenerbahçe",
+   "dep": "Fatih İdman Yurdu",
+   "skor": [
+    9,
+    0
+   ],
+   "tur": "Yarı final",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264424"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-04-30",
+   "ev": "Galatasaray",
+   "dep": "Fenerbahçe",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "Final 1. maç",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264425"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1925-1926",
+   "tarih": "1926-05-14",
+   "ev": "Galatasaray",
+   "dep": "Fenerbahçe",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "Final 2. maç",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=192519264426"
+   ]
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1934-1935",
+   "tarih": "1935-03-08",
+   "ev": "Galatasaray",
+   "dep": "Fenerbahçe",
+   "skor": [
+    0,
+    0
+   ],
+   "tur": "Şampiyonluk maçı",
+   "stad": "Taksim Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=193419354644"
+   ],
+   "not": "Uzatmalarla"
+  },
+  {
+   "yarisma": "istanbul",
+   "sezon": "1934-1935",
+   "tarih": "1935-03-15",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Şampiyonluk maçı (tekrar)",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=193419354645"
+   ],
+   "not": "Uzatmalarda (Niyazi Sel)"
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-03",
+   "ev": "Fenerbahçe",
+   "dep": "Vefa",
+   "skor": [
+    2,
+    0
+   ],
+   "tur": "İstanbul ön eleme 1. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464732"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-03",
+   "ev": "Beşiktaş",
+   "dep": "Galatasaray",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "İstanbul ön eleme 1. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464733"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-09",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    2,
+    0
+   ],
+   "tur": "İstanbul ön eleme 2. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464734"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-09",
+   "ev": "Beşiktaş",
+   "dep": "Vefa",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "İstanbul ön eleme 2. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464735"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-10",
+   "ev": "Galatasaray",
+   "dep": "Vefa",
+   "skor": [
+    0,
+    0
+   ],
+   "tur": "İstanbul ön eleme 3. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464736"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-10",
+   "ev": "Fenerbahçe",
+   "dep": "Beşiktaş",
+   "skor": [
+    0,
+    1
+   ],
+   "tur": "İstanbul ön eleme 3. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464737"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-17",
+   "ev": "Vefa",
+   "dep": "Galatasaray",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "İstanbul ön eleme 4. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464738"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-17",
+   "ev": "Fenerbahçe",
+   "dep": "Beşiktaş",
+   "skor": [
+    1,
+    1
+   ],
+   "tur": "İstanbul ön eleme 4. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464739"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-24",
+   "ev": "Beşiktaş",
+   "dep": "Galatasaray",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "İstanbul ön eleme 5. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464740"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-24",
+   "ev": "Fenerbahçe",
+   "dep": "Vefa",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "İstanbul ön eleme 5. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464741"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-31",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    1,
+    1
+   ],
+   "tur": "İstanbul ön eleme 6. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464742"
+   ]
+  },
+  {
+   "sezon": "1946",
+   "tarih": "1946-03-31",
+   "ev": "Beşiktaş",
+   "dep": "Vefa",
+   "skor": [
+    0,
+    1
+   ],
+   "tur": "İstanbul ön eleme 6. hafta",
+   "yarisma": "milli_kume",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464743"
+   ]
+  }
+ ]
+}

@@ -11,13 +11,14 @@ KOK = os.path.dirname(os.path.abspath(__file__))
 HAM = os.path.join(KOK, "raw", "rsssf_eski", "eski.json")
 CIKTI = os.path.join(KOK, "docs", "data", "eski.json")
 YARISMA = {"milli_kume": "Millî Küme", "sampiyona": "Türkiye Futbol Şampiyonası", "basbakanlik": "Başbakanlık Kupası",
-           "federasyon": "Federasyon Kupası", "istanbul": "İstanbul Ligi", "ankara": "Ankara Ligi", "izmir": "İzmir Ligi",
+           "federasyon": "Federasyon Kupası", "istanbul_kupa": "İstanbul Kupası", "istanbul": "İstanbul Ligi", "ankara": "Ankara Ligi", "izmir": "İzmir Ligi",
            "istanbul2": "İstanbul 2. Ligi", "ankara2": "Ankara 2. Ligi", "diger": "Ünlü maçlar"}
 ACIKLAMA = {
     "milli_kume": "İstanbul, Ankara ve İzmir liglerinin en iyi takımlarıyla oynanan lig (1937-1951).",
     "sampiyona": "Bölge şampiyonları arasında oynanan Türkiye şampiyonluğu turnuvası (1924-1951).",
     "basbakanlik": "Millî Küme ve Türkiye Şampiyonası kazananları arasında tek maç (1944-1950).",
     "federasyon": "Avrupa Kupası'na katılacak kulübü belirlemek için düzenlenen turnuva (1956-1958); Millî Lig'in öncüsü.",
+    "istanbul_kupa": "İstanbul takımları arasında tek maçlı eleme usulüyle oynanan kupa (1941-1947); Vikipedi basım maddeleri, her tur tam değil.",
     "istanbul": "İstanbul Futbol Birliği Ligi (1904-), Cuma Ligi, İstanbul Ligi ve 1952'den Profesyonel Lig; Maçkolik arşivi (1924: RSSSF).",
     "ankara": "Ankara Ligi; 1955'ten Ankara Profesyonel Ligi (Maçkolik arşivi).",
     "izmir": "İzmir Ligi; 1955'ten İzmir Profesyonel Ligi (Maçkolik arşivi).",
@@ -193,7 +194,27 @@ def main():
                                 "eg": w["eg"], "dg": w["dg"], "stad": w.get("stad"), "hakem": w.get("hakem"), "kaynak": "wiki", "wiki": w["madde"],
                                 "goller": [[None, None, a, dk, None] for a, dk, _ in g1] + [[None, None, a, dk, "dep"] for a, dk, _ in g2],
                                 **({"kadro": kadro(w, False)} if w.get("k1") else {})})
+    # İstanbul Kupası (1941-1947): istanbul_kupasi.json (Maç Anıları; final golcüleri Vikipedi basım maddelerinden)
+    ik_yol = os.path.join(KOK, "istanbul_kupasi.json")
+    if os.path.exists(ik_yol):
+        for x in json.load(open(ik_yol, encoding="utf-8"))["maclar"]:
+            d["maclar"].append({"yarisma": "istanbul_kupa", "sezon": x["sezon"], "tur": x["tur"], "tarih": x.get("tarih"),
+                                "ev": x["ev"], "dep": x["dep"], "eg": x["skor"][0], "dg": x["skor"][1], "stad": x.get("stad"),
+                                "sehir": "İstanbul", "hakem": x.get("hakem"), "durum": x.get("durum"), "not": x.get("not"),
+                                "kaynak": x.get("kaynak"), **({"g_hazir": x["goller"]} if x.get("goller") else {})})
     mk_kulup = mackolik_ekle(d, kk)
+    # kaynaklarımızda olmayan 1959 öncesi maçlar (eski_ek_maclar.json: Maç Anıları, Vikipedi sezon maddeleri)
+    ek_yol = os.path.join(KOK, "eski_ek_maclar.json")
+    if os.path.exists(ek_yol):
+        # aynı maç: aynı tarih (kaynakta tarih yoksa aynı sezon), aynı takımlar ve skor
+        var = {(m["yarisma"], m["sezon"], frozenset((m["ev"], m["dep"])), m["eg"], m["dg"], m.get("tarih")) for m in d["maclar"]}
+        for x in json.load(open(ek_yol, encoding="utf-8"))["maclar"]:
+            k = (x["yarisma"], x["sezon"], frozenset((x["ev"], x["dep"])), *x["skor"])
+            if (*k, x.get("tarih")) in var or (*k, None) in var:
+                print("  eski_ek_maclar.json: zaten var:", x["sezon"], x["ev"], x["dep"]); continue
+            d["maclar"].append({"yarisma": x["yarisma"], "sezon": x["sezon"], "tur": x["tur"], "tarih": x.get("tarih"), "ev": x["ev"],
+                                "dep": x["dep"], "eg": x["skor"][0], "dg": x["skor"][1], "stad": x.get("stad"), "sehir": x.get("sehir", "İstanbul"),
+                                "durum": x.get("durum"), "not": x.get("not"), "kaynak": x.get("kaynak")})
     for m in d["maclar"]:
         if m["yarisma"].startswith("istanbul"):
             m["ev"], m["dep"] = ISTANBUL_AD.get(m["ev"], m["ev"]), ISTANBUL_AD.get(m["dep"], m["dep"])

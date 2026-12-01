@@ -1,0 +1,3002 @@
+{
+ "_aciklama": "İstanbul Kupası (1941-1947) maçları: Maç Anıları (macanilari.com, kupa kodu 48; 01.12.2026, kullanıcı isteği). 1941-42 ... 1944-45 finallerinin golcüleri tr.wikipedia basım maddelerinden. 1946-47 finali (Beşiktaş-Fenerbahçe) oynanmadı. eski_site.py okur.",
+ "maclar": [
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Beşiktaş",
+   "dep": "Hilal (İstanbul)",
+   "skor": [
+    6,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424801"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Galata",
+   "dep": "Beyoğluspor",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424802"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Galatasaray",
+   "dep": "Anadoluhisarı İdman Yurdu",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424803"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Kasımpaşa",
+   "dep": "Haliçspor",
+   "skor": [
+    5,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424804"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Süleymaniye",
+   "dep": "Rami İdman Yurdu",
+   "skor": [
+    7,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424805"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Taksim",
+   "dep": "Rumelihisarı",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424806"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-10-12",
+   "ev": "Unkapanı",
+   "dep": "Davutpaşa",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424807"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "Alemdar",
+   "dep": "Doğu Spor Kulübü",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424808"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "Beykoz 1908",
+   "dep": "İstanbul Demirspor",
+   "skor": [
+    3,
+    3
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424809"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "Fenerbahçe",
+   "dep": "İstiklal",
+   "skor": [
+    11,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424810"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "İstanbulspor",
+   "dep": "Eyüpspor",
+   "skor": [
+    6,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424811"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "Kurtuluş",
+   "dep": "Anadolu",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424812"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "Topkapı",
+   "dep": "Boğaziçi",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Topkapı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424813"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-09",
+   "ev": "Vefa",
+   "dep": "Beylerbeyi",
+   "skor": [
+    9,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424814"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-11-19",
+   "ev": "Beykoz 1908",
+   "dep": "İstanbul Demirspor",
+   "skor": [
+    0,
+    1
+   ],
+   "tur": "1. tur (tekrar)",
+   "stad": "Şeref Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424815"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-12-07",
+   "ev": "Galata",
+   "dep": "Süleymaniye",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424816"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-12-07",
+   "ev": "İstanbulspor",
+   "dep": "Topkapı",
+   "skor": [
+    7,
+    3
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424817"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-12-07",
+   "ev": "Kasımpaşa",
+   "dep": "Taksim",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424818"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-12-07",
+   "ev": "Vefa",
+   "dep": "Kurtuluş",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424819"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-12-21",
+   "ev": "Galatasaray",
+   "dep": "Unkapanı",
+   "skor": [
+    11,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424820"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1941-12-21",
+   "ev": "İstanbul Demirspor",
+   "dep": "Alemdar",
+   "skor": [
+    2,
+    5
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424821"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-01-18",
+   "ev": "Beşiktaş",
+   "dep": "Galata",
+   "skor": [
+    10,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424822"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-01-18",
+   "ev": "Fenerbahçe",
+   "dep": "Vefa",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424823"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-01-18",
+   "ev": "Galatasaray",
+   "dep": "Kasımpaşa",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424824"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-01-18",
+   "ev": "İstanbulspor",
+   "dep": "Alemdar",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424825"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-02-15",
+   "ev": "Beşiktaş",
+   "dep": "Galatasaray",
+   "skor": [
+    2,
+    3
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424826"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-02-15",
+   "ev": "Fenerbahçe",
+   "dep": "İstanbulspor",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424827"
+   ]
+  },
+  {
+   "sezon": "1941-1942",
+   "tarih": "1942-03-15",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    0,
+    5
+   ],
+   "tur": "Final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194119424828"
+   ],
+   "goller": [
+    [
+     "Hikmet Sarı",
+     4,
+     null,
+     2
+    ],
+    [
+     "Cemil Gürgen Erlertürk",
+     25,
+     null,
+     2
+    ],
+    [
+     "Gündüz Kılıç",
+     37,
+     null,
+     2
+    ],
+    [
+     "Hikmet Sarı",
+     77,
+     null,
+     2
+    ],
+    [
+     "Gündüz Kılıç",
+     88,
+     null,
+     2
+    ]
+   ],
+   "hakem": "Sami Açıköney"
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-10-04",
+   "ev": "Anadoluhisarı İdman Yurdu",
+   "dep": "Topkapı",
+   "skor": [
+    5,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434801"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-10-04",
+   "ev": "Beylerbeyi",
+   "dep": "Eyüpspor",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Eyüpspor",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434802"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-10-04",
+   "ev": "Davutpaşa",
+   "dep": "İstanbul Demirspor",
+   "skor": [
+    8,
+    3
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434803"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-10-04",
+   "ev": "Rumelihisarı",
+   "dep": "Beykoz 1908",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Beykoz",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434804"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-10-04",
+   "ev": "Taksim",
+   "dep": "İstiklal",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434805"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-01",
+   "ev": "Beyoğluspor",
+   "dep": "Rami İdman Yurdu",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Beyoğluspor",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434806"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-01",
+   "ev": "Kasımpaşa",
+   "dep": "Doğu Spor Kulübü",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434807"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-29",
+   "ev": "Fenerbahçe",
+   "dep": "Galata",
+   "skor": [
+    7,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434808"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-29",
+   "ev": "İstanbulspor",
+   "dep": "Alemdar",
+   "skor": [
+    7,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434809"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-29",
+   "ev": "Vefa",
+   "dep": "Unkapanı",
+   "skor": [
+    6,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434810"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-29",
+   "ev": "Beykoz 1908",
+   "dep": "Anadoluhisarı İdman Yurdu",
+   "skor": [
+    6,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434812"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-11-29",
+   "ev": "Taksim",
+   "dep": "Eyüpspor",
+   "skor": [
+    4,
+    3
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434813"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-12-13",
+   "ev": "Haliçspor",
+   "dep": "Süleymaniye",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Süleymaniye",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434811"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-12-13",
+   "ev": "İstanbulspor",
+   "dep": "Kasımpaşa",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434814"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-12-13",
+   "ev": "Vefa",
+   "dep": "Hilal (İstanbul)",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434815"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-12-19",
+   "ev": "Beyoğluspor",
+   "dep": "Süleymaniye",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434816"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1942-12-19",
+   "ev": "Fenerbahçe",
+   "dep": "Davutpaşa",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434817"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-01-10",
+   "ev": "Fenerbahçe",
+   "dep": "Beykoz 1908",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434818"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-01-10",
+   "ev": "İstanbulspor",
+   "dep": "Beyoğluspor",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434819"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-01-10",
+   "ev": "Taksim",
+   "dep": "Beşiktaş",
+   "skor": [
+    0,
+    8
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434820"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-01-10",
+   "ev": "Vefa",
+   "dep": "Galatasaray",
+   "skor": [
+    0,
+    3
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434821"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-02-07",
+   "ev": "Fenerbahçe",
+   "dep": "Beşiktaş",
+   "skor": [
+    1,
+    2
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434822"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-02-07",
+   "ev": "Galatasaray",
+   "dep": "İstanbulspor",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434823"
+   ]
+  },
+  {
+   "sezon": "1942-1943",
+   "tarih": "1943-10-01",
+   "ev": "Beşiktaş",
+   "dep": "Galatasaray",
+   "skor": [
+    1,
+    3
+   ],
+   "tur": "Final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194219434824"
+   ],
+   "goller": [
+    [
+     "Gündüz Kılıç",
+     null,
+     null,
+     2
+    ],
+    [
+     "Gündüz Kılıç",
+     null,
+     null,
+     2
+    ],
+    [
+     "Cemil Gürgen Erlertürk",
+     null,
+     null,
+     2
+    ],
+    [
+     "Kemal Gülçelik",
+     null,
+     null,
+     1
+    ]
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-07",
+   "ev": "Elektrik",
+   "dep": "Feshane",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Fatih Stadı",
+   "durum": "w/o",
+   "not": "Hükmen Elektrik",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444801"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-07",
+   "ev": "Haliçspor",
+   "dep": "Beylerbeyi",
+   "skor": [
+    6,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444802"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-07",
+   "ev": "İstiklal",
+   "dep": "Anadolu",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Anadoluhisarı Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444803"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-07",
+   "ev": "Kurtuluş",
+   "dep": "Ortaköy",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444804"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-07",
+   "ev": "Sarıyer",
+   "dep": "Hasköy",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Anadoluhisarı Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444805"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-07",
+   "ev": "Unkapanı",
+   "dep": "Rumelihisarı",
+   "skor": [
+    8,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Anadoluhisarı Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444806"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-14",
+   "ev": "Galata",
+   "dep": "Elektrik",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Anadoluhisarı Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444808"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-14",
+   "ev": "Sarıyer",
+   "dep": "Topkapı",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "2. tur",
+   "stad": "Anadoluhisarı Sahası",
+   "durum": "w/o",
+   "not": "Hükmen Sarıyer",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444809"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-21",
+   "ev": "Beyoğluspor",
+   "dep": "Kurtuluş",
+   "skor": [
+    5,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444807"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-21",
+   "ev": "Haliçspor",
+   "dep": "Süleymaniye",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444810"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-21",
+   "ev": "İstiklal",
+   "dep": "Anadoluhisarı İdman Yurdu",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Fatih Stadı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444811"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Alemdar",
+   "dep": "Kasımpaşa",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "3. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444812"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Beşiktaş",
+   "dep": "İstiklal",
+   "skor": [
+    19,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444813"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Beyoğluspor",
+   "dep": "Beykoz 1908",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444814"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Davutpaşa",
+   "dep": "Galata",
+   "skor": [
+    2,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Fatih Stadı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444815"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Fenerbahçe",
+   "dep": "Taksim",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444816"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Galatasaray",
+   "dep": "Haliçspor",
+   "skor": [
+    11,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444817"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Sarıyer",
+   "dep": "İstanbulspor",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444818"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1943-11-28",
+   "ev": "Vefa",
+   "dep": "Eyüpspor",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Fatih Stadı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444819"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-01-09",
+   "ev": "Alemdar",
+   "dep": "Galatasaray",
+   "skor": [
+    0,
+    4
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444820"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-01-09",
+   "ev": "Fenerbahçe",
+   "dep": "Beyoğluspor",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444821"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-01-09",
+   "ev": "Sarıyer",
+   "dep": "Beşiktaş",
+   "skor": [
+    0,
+    16
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444822"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-01-09",
+   "ev": "Vefa",
+   "dep": "Davutpaşa",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444823"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-02-27",
+   "ev": "Beşiktaş",
+   "dep": "Galatasaray",
+   "skor": [
+    1,
+    1
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444824"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-02-27",
+   "ev": "Vefa",
+   "dep": "Fenerbahçe",
+   "skor": [
+    0,
+    3
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444825"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-03-05",
+   "ev": "Beşiktaş",
+   "dep": "Galatasaray",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Yarı final (tekrar)",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444826"
+   ]
+  },
+  {
+   "sezon": "1943-1944",
+   "tarih": "1944-09-10",
+   "ev": "Beşiktaş",
+   "dep": "Fenerbahçe",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "Final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194319444827"
+   ],
+   "goller": [
+    [
+     "Müzdat Yetkiner",
+     18,
+     null,
+     2
+    ],
+    [
+     "Sabri Gençsoy",
+     28,
+     null,
+     1
+    ],
+    [
+     "Hakkı Yeten",
+     50,
+     null,
+     1
+    ],
+    [
+     "Vecdi Çapa",
+     53,
+     null,
+     1
+    ]
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "Beylerbeyi",
+   "dep": "Doğu Spor Kulübü",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454801"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "Boğaziçi",
+   "dep": "İstiklal",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Boğaziçi",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454802"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "Elektrik",
+   "dep": "Emniyet",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454803"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "Hasköy",
+   "dep": "Unkapanı",
+   "skor": [
+    5,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454804"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "İstanbul Demirspor",
+   "dep": "Galata",
+   "skor": [
+    3,
+    5
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454805"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "Rumelihisarı",
+   "dep": "Eyüpspor",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454806"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-03",
+   "ev": "Topkapı",
+   "dep": "Ortaköy",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Ortaköy",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454807"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Alemdar",
+   "dep": "Beylerbeyi",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454808"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Anadolu",
+   "dep": "Davutpaşa",
+   "skor": [
+    5,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454809"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Anadoluhisarı İdman Yurdu",
+   "dep": "Rumelihisarı",
+   "skor": [
+    10,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454810"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Beyoğluspor",
+   "dep": "Hasköy",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454811"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Boğaziçi",
+   "dep": "Haliçspor",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454812"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Sarıyer",
+   "dep": "Elektrik",
+   "skor": [
+    1,
+    5
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454813"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-09-10",
+   "ev": "Taksim",
+   "dep": "Galata",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454814"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Beşiktaş",
+   "dep": "Anadolu",
+   "skor": [
+    6,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454815"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Beykoz 1908",
+   "dep": "Hilal (İstanbul)",
+   "skor": [
+    0,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Beykoz",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454816"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Elektrik",
+   "dep": "İstanbulspor",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454817"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Fenerbahçe",
+   "dep": "Anadoluhisarı İdman Yurdu",
+   "skor": [
+    6,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454818"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Galatasaray",
+   "dep": "Alemdar",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454819"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Süleymaniye",
+   "dep": "Boğaziçi",
+   "skor": [
+    6,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454820"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Taksim",
+   "dep": "Kasımpaşa",
+   "skor": [
+    2,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454821"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-10-15",
+   "ev": "Vefa",
+   "dep": "Beyoğluspor",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "3. tur",
+   "stad": "Vefa Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454822"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-11-26",
+   "ev": "Beşiktaş",
+   "dep": "Beykoz 1908",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454823"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-11-26",
+   "ev": "Fenerbahçe",
+   "dep": "Elektrik",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454824"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-11-26",
+   "ev": "Galatasaray",
+   "dep": "Taksim",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454825"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1944-11-26",
+   "ev": "Vefa",
+   "dep": "Süleymaniye",
+   "skor": [
+    1,
+    2
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Vefa Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454826"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1945-01-28",
+   "ev": "Beşiktaş",
+   "dep": "Süleymaniye",
+   "skor": [
+    7,
+    0
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454827"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1945-01-28",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    0,
+    0
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454828"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1945-09-23",
+   "ev": "Fenerbahçe",
+   "dep": "Galatasaray",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "Yarı final (tekrar)",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454829"
+   ]
+  },
+  {
+   "sezon": "1944-1945",
+   "tarih": "1945-11-16",
+   "ev": "Fenerbahçe",
+   "dep": "Beşiktaş",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "Final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194419454830"
+   ],
+   "goller": [
+    [
+     "Naci Bastoncu",
+     2,
+     null,
+     1
+    ]
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Anadoluhisarı İdman Yurdu",
+   "dep": "Hilal (İstanbul)",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464801"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Beyoğluspor",
+   "dep": "Hasköy",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464802"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Elektrik",
+   "dep": "Haliçspor",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464803"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Emniyet",
+   "dep": "Sümerspor",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464804"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Galata",
+   "dep": "Boğaziçi",
+   "skor": [
+    8,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464805"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "İstanbul Demirspor",
+   "dep": "Eyüpspor",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464806"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "İstanbul Denizgücü",
+   "dep": "Doğu Spor Kulübü",
+   "skor": [
+    6,
+    3
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464807"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "İstanbulspor",
+   "dep": "İstiklal",
+   "skor": [
+    7,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464808"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Kasımpaşa",
+   "dep": "Rami İdman Yurdu",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464809"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Ortaköy",
+   "dep": "Sarıyer",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Beykoz Stadı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464810"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Taksim",
+   "dep": "Beylerbeyi",
+   "skor": [
+    1,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Beykoz Stadı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464811"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Taşkızak",
+   "dep": "Alemdar",
+   "skor": [
+    8,
+    4
+   ],
+   "tur": "1. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464812"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Topkapı",
+   "dep": "Barutgücü",
+   "skor": [
+    6,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464813"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Unkapanı",
+   "dep": "Süleymaniye",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Unkapanı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464814"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-02",
+   "ev": "Vefa",
+   "dep": "Davutpaşa",
+   "skor": [
+    4,
+    4
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464815"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "Anadolu",
+   "dep": "Defterdar",
+   "skor": [
+    2,
+    5
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464816"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "Vefa",
+   "dep": "Davutpaşa",
+   "skor": [
+    0,
+    2
+   ],
+   "tur": "1. tur (tekrar)",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464817"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "Elektrik",
+   "dep": "Anadoluhisarı İdman Yurdu",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464818"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "Galata",
+   "dep": "Taşkızak",
+   "skor": [
+    5,
+    4
+   ],
+   "tur": "2. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464819"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "İstanbul Demirspor",
+   "dep": "Unkapanı",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464820"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "Kasımpaşa",
+   "dep": "İstanbul Denizgücü",
+   "skor": [
+    5,
+    4
+   ],
+   "tur": "2. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464821"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-09",
+   "ev": "Ortaköy",
+   "dep": "Taksim",
+   "skor": [
+    3,
+    6
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464822"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-16",
+   "ev": "Beyoğluspor",
+   "dep": "Defterdar",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464823"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-16",
+   "ev": "Davutpaşa",
+   "dep": "Topkapı",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464824"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-16",
+   "ev": "İstanbulspor",
+   "dep": "Emniyet",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464825"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-16",
+   "ev": "Taksim",
+   "dep": "İstanbul Demirspor",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464826"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-23",
+   "ev": "Beyoğluspor",
+   "dep": "Elektrik",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464827"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-23",
+   "ev": "Galata",
+   "dep": "Davutpaşa",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Davutpaşa",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464828"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-23",
+   "ev": "Kasımpaşa",
+   "dep": "İstanbulspor",
+   "skor": [
+    2,
+    2
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen İstanbulspor",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464829"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-30",
+   "ev": "Beşiktaş",
+   "dep": "Beyoğluspor",
+   "skor": [
+    8,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464830"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-30",
+   "ev": "Beykoz 1908",
+   "dep": "Davutpaşa",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464831"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1945-09-30",
+   "ev": "Galatasaray",
+   "dep": "Taksim",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464832"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1946-02-03",
+   "ev": "Fenerbahçe",
+   "dep": "İstanbulspor",
+   "skor": [
+    0,
+    1
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464833"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1946-02-10",
+   "ev": "Beşiktaş",
+   "dep": "İstanbulspor",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464834"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1946-02-10",
+   "ev": "Galatasaray",
+   "dep": "Beykoz 1908",
+   "skor": [
+    2,
+    3
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464835"
+   ]
+  },
+  {
+   "sezon": "1945-1946",
+   "tarih": "1946-02-17",
+   "ev": "Beşiktaş",
+   "dep": "Beykoz 1908",
+   "skor": [
+    5,
+    2
+   ],
+   "tur": "Final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194519464836"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Anadoluhisarı İdman Yurdu",
+   "dep": "Taşkızak",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Anadoluhisarı İdman Yurdu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474801"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Barutgücü",
+   "dep": "Sümerspor",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Barutgücü Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474802"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Cihangir",
+   "dep": "Galata",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Cihangir",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474803"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Davutpaşa",
+   "dep": "Beylerbeyi",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Davutpaşa",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474804"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Defterdar",
+   "dep": "Alemdar",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Defterdar",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474805"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Emniyet",
+   "dep": "Rami İdman Yurdu",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474807"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Haliçspor",
+   "dep": "Eyüpspor",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474808"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Hasköy",
+   "dep": "Ortaköy",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "1. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474809"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "İstanbul Demirspor",
+   "dep": "Anadolu",
+   "skor": [
+    2,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Barutgücü Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474810"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Rumelihisarı",
+   "dep": "Kurtuluş",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Rumelihisarı İdman Yurdu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474811"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Sarıyer",
+   "dep": "İstanbul Denizgücü",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "1. tur",
+   "stad": "Şeref Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Sarıyer",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474812"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-01",
+   "ev": "Unkapanı",
+   "dep": "İstiklal",
+   "skor": [
+    4,
+    0
+   ],
+   "tur": "1. tur",
+   "stad": "Barutgücü Sahası",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474813"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-08",
+   "ev": "Defterdar",
+   "dep": "Haliçspor",
+   "skor": [
+    6,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474814"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-08",
+   "ev": "Emniyet",
+   "dep": "İstanbul Demirspor",
+   "skor": [
+    4,
+    3
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474815"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-08",
+   "ev": "Hasköy",
+   "dep": "Cihangir",
+   "skor": [
+    4,
+    1
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474816"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-08",
+   "ev": "Sarıyer",
+   "dep": "Barutgücü",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474817"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-08",
+   "ev": "Taksim",
+   "dep": "Davutpaşa",
+   "skor": [
+    3,
+    2
+   ],
+   "tur": "2. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474818"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-08",
+   "ev": "Hilal (İstanbul)",
+   "dep": "Unkapanı",
+   "skor": [
+    null,
+    null
+   ],
+   "tur": "2. tur",
+   "stad": "Vefa Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Unkapanı",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474819"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-15",
+   "ev": "Beykoz 1908",
+   "dep": "Sarıyer",
+   "skor": [
+    3,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474820"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-15",
+   "ev": "Emniyet",
+   "dep": "Kasımpaşa",
+   "skor": [
+    2,
+    1
+   ],
+   "tur": "3. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474821"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-15",
+   "ev": "Fenerbahçe",
+   "dep": "Unkapanı",
+   "skor": [
+    9,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474822"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-15",
+   "ev": "Galatasaray",
+   "dep": "Hasköy",
+   "skor": [
+    6,
+    0
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474823"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-15",
+   "ev": "Süleymaniye",
+   "dep": "Taksim",
+   "skor": [
+    4,
+    2
+   ],
+   "tur": "3. tur",
+   "stad": "Mecidiyeköy Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474824"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-09-15",
+   "ev": "Vefa",
+   "dep": "Defterdar",
+   "skor": [
+    6,
+    2
+   ],
+   "tur": "3. tur",
+   "stad": "Vefa Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474825"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-10-26",
+   "ev": "Rumelihisarı",
+   "dep": "Beşiktaş",
+   "skor": [
+    0,
+    13
+   ],
+   "tur": "3. tur",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474826"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-10-27",
+   "ev": "Beşiktaş",
+   "dep": "Anadoluhisarı İdman Yurdu",
+   "skor": [
+    5,
+    0
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474827"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-10-27",
+   "ev": "Emniyet",
+   "dep": "Fenerbahçe",
+   "skor": [
+    2,
+    2
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474828"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-10-27",
+   "ev": "Galatasaray",
+   "dep": "Beykoz 1908",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474829"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-10-27",
+   "ev": "Vefa",
+   "dep": "Süleymaniye",
+   "skor": [
+    1,
+    1
+   ],
+   "tur": "Çeyrek final",
+   "stad": "Fenerbahçe Stadyumu",
+   "not": "Uzatmalarda",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474830"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-12-08",
+   "ev": "Emniyet",
+   "dep": "Fenerbahçe",
+   "skor": [
+    0,
+    4
+   ],
+   "tur": "Çeyrek final (tekrar)",
+   "stad": "Fenerbahçe Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474831"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-12-08",
+   "ev": "Vefa",
+   "dep": "Süleymaniye",
+   "skor": [
+    0,
+    1
+   ],
+   "tur": "Çeyrek final (tekrar)",
+   "stad": "Fenerbahçe Stadyumu",
+   "durum": "w/o",
+   "not": "Hükmen Süleymaniye",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474832"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-12-22",
+   "ev": "Beşiktaş",
+   "dep": "Süleymaniye",
+   "skor": [
+    3,
+    1
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474833"
+   ]
+  },
+  {
+   "sezon": "1946-1947",
+   "tarih": "1946-12-22",
+   "ev": "Galatasaray",
+   "dep": "Fenerbahçe",
+   "skor": [
+    1,
+    3
+   ],
+   "tur": "Yarı final",
+   "stad": "Şeref Stadyumu",
+   "kaynak": [
+    "Maç Anıları",
+    "https://www.macanilari.com/getir.php?fid=194619474834"
+   ]
+  }
+ ]
+}
