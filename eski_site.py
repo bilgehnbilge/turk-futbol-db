@@ -284,6 +284,9 @@ def main():
             if e.get("tarih") and not m.get("tarih"):
                 m["tarih"] = e["tarih"]
             m.update({k: e[k] for k in ("hakem", "stad", "sehir", "hikaye", "kaynak") if e.get(k)})
+            m.update({k: e[k] for k in ("durum",) if e.get(k)})   # ör. "Hük." (sahadaki skor kalır)
+            if e.get("mac_notu"):   # maç satırında görünen not ("not" alanı bu dosyada kayıt notudur)
+                m["not"] = e["mac_notu"]
             if e.get("goller"):
                 m["g_hazir"] = e["goller"]
         liste[no[m["ev"]]]["mac"] += 1; liste[no[m["dep"]]]["mac"] += 1
