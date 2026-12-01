@@ -466,6 +466,9 @@ def main():
     # kırmızı kart analizi: kirmizi.py yerelde (TFF maç sayfalarıyla) üretir; depodaki sonuç dosyası siteye kopyalanır
     if os.path.exists(os.path.join(KOK, "kirmizi_kart.json")):
         shutil.copy(os.path.join(KOK, "kirmizi_kart.json"), os.path.join(CIKTI, "kirmizi.json"))
+    # derbilerin resmî olmayan maçları (derbi_resmi_olmayan.py): yalnız karşılaştırma sayfasında, istatistiklere girmez
+    if os.path.exists(os.path.join(KOK, "derbi_resmi_olmayan.json")):
+        shutil.copy(os.path.join(KOK, "derbi_resmi_olmayan.json"), os.path.join(CIKTI, "resmi_olmayan.json"))
 
     # ---- kadın ligleri (kadin_site.py; raw/kadin.db) -> data/kadin/ (ayrı bölüm; kulupler.json'dan sonra: ortak kulüp adları)
     if os.path.exists(os.path.join(KOK, "raw", "kadin.db")):

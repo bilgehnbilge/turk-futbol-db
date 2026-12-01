@@ -401,6 +401,7 @@ details.seri-kart[open] > summary::after { content: "Gizle ▴"; }
   .hero-logo img { width: 48px; height: 48px; }
   .kulup-sekme { top: 104px; }
   .gizle-mobil { display: none; }
+  .gizle-masa { display: inline; }
   .tablo th, .tablo td { padding: 8px 8px; }
 }
 
@@ -1099,3 +1100,9 @@ kbd { font: 600 11px/1 Inter, system-ui, sans-serif; padding: 3px 5px; border-ra
 .donus-hepsi > summary::-webkit-details-marker { display: none; }
 .donus-hepsi > summary::after { content: " ▾"; }
 .donus-hepsi[open] > summary::after { content: " ▴"; }
+
+/* karşılaştırma: resmî olmayan maçlar (satıra tıklayınca ayrıntı) */
+.gizle-masa { display: none; }
+.ro-sat { cursor: pointer; }
+.ro-sat:hover td, .ro-sat:focus-visible td { background: var(--yuzey2, rgba(127,127,127,.08)); }
+.ro-ayr td { padding-top: 0; line-height: 1.6; }

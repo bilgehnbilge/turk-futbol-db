@@ -972,12 +972,45 @@ async function ikiliSayfa(a, b) {
       const sk = m.saha === "E" ? skorYaz(m.a, m.y, m.pa, m.py, m.durum) : skorYaz(m.y, m.a, m.py, m.pa, m.durum);
       return `<tr><td class="o"><span class="son ${m.s}">${m.s === "N" ? "–" : m.s}</span></td><td>${tarihYaz(m.tarih)}</td><td><a class="bag" href="${m.szh || `#/${K}sezon/${m.sezon}`}">${m.sezon}</a></td>
         <td class="gizle-mobil">${esc(m.lig || "")}${m.tur ? ` <span class="soluk">· ${esc(m.tur)}</span>` : ""}</td><td class="ad">${ev}</td><td class="s skor">${m.eh ? `<a class="skor bagli" href="${m.eh}">${sk}</a>` : skorBag(m.id, sk)}</td><td class="ad">${dep}</td></tr>`;
-    }).join("")}</tbody></table></div>`;
+    }).join("")}</tbody></table></div>
+    <div id="resmiOlmayan" class="bolum"></div>`;
+    if (!K) resmiOlmayan($("#resmiOlmayan"), a, b);
     icerik.querySelectorAll("[data-y]").forEach(x => x.addEventListener("click", () => { d.yar = x.dataset.y; ciz(); }));
     icerik.querySelectorAll("[data-s]").forEach(x => x.addEventListener("click", () => { d.saha = x.dataset.s; ciz(); }));
     EK.ikili($("#ikiliEk"), f.filter(m => m.tarih), a, b);   // grafik ve seriler tarih sırasıyla: tarihsiz eski maçlar dışarıda
   };
   ciz();
+}
+
+// derbilerin resmî olmayan maçları (data/resmi_olmayan.json, derbi_resmi_olmayan.py): yalnız burada görünür;
+// toplam, Elo, rekor ve istatistiklere girmez
+async function resmiOlmayan(kap, a, b) {
+  const R = await al(`data/resmi_olmayan.json?s=${OZET.surum || ""}`).catch(() => null);
+  const ms = (R?.maclar || []).filter(m => (m[2] === a && m[3] === b) || (m[2] === b && m[3] === a)).reverse();
+  if (!ms.length || !kap.isConnected) return;
+  const kAd = id => esc(KULUP.get(id)?.ad || ""), tk = id => logoImg(id, "logo-k", KULUP.get(id)?.ad) + kAd(id);
+  const dk = g => g[1] != null ? ` ${g[1]}'` : "", tip = g => g[2] === "pen" ? " (pen.)" : g[2] === "kk" ? " (k.k.)" : "";
+  const taraf = (m, t) => [...m[8].filter(g => g[3] === t).map(g => `${esc(g[0] || "?")}${dk(g)}${tip(g)}`),
+    ...m[9].filter(k => k[2] === t).map(k => `<span title="Kırmızı kart">🟥</span> ${esc(k[0] || "?")}${k[1] != null ? ` ${k[1]}'` : ""}`)].join(", ");
+  const say = { G: 0, B: 0, M: 0 };
+  for (const m of ms) if (m[4] != null) say[m[4] === m[5] ? "B" : (m[4] > m[5]) === (m[2] === a) ? "G" : "M"]++;
+  kap.innerHTML = `<h2>Resmî olmayan maçlar</h2>
+    <p class="aciklama soluk">Özel (hazırlık) maçları, TSYD Kupası, Donanma Kupası, İstanbul Şildi ve benzeri turnuvalar: ${ms.length} maç
+      (${kAd(a)} ${say.G} galibiyet, ${say.B} beraberlik, ${kAd(b)} ${say.M} galibiyet). Yukarıdaki toplamlara, Elo'ya, rekorlara ve istatistiklere dahil değildir.
+      Kaynak: Vikipedi'deki derbi maç listeleri. Satıra tıkla: gol atanlar ve notlar.</p>
+    <div class="tablo-kap"><table class="tablo ro-tablo"><thead><tr><th>Tarih</th><th class="gizle-mobil">Organizasyon</th><th>Ev sahibi</th><th class="s">Skor</th><th>Deplasman</th></tr></thead>
+    <tbody>${ms.map((m, i) => {
+      const ayr = [m[7] ? `Saha: ${esc(m[7])}` : "", m[6] ? "" : "Kaynakta ev sahibi belirtilmemiş; takımlar listedeki sırayla.", m[10] ? "Hükmen." : "",
+        m[11] ? esc(m[11]) : "", `Kaynak: Vikipedi, ${esc(m[12])}`].filter(Boolean);
+      const g1 = taraf(m, 1), g2 = taraf(m, 2);
+      return `<tr class="ro-sat" data-i="${i}" tabindex="0"><td>${tarihYaz(m[0])}</td><td class="gizle-mobil">${esc(m[1])}</td><td class="ad">${tk(m[2])}</td>
+        <td class="s skor">${m[4] == null ? "–" : `${m[4]}-${m[5]}`}</td><td class="ad">${tk(m[3])}</td></tr>
+        <tr class="ro-ayr" data-i="${i}" hidden><td colspan="5"><div class="soluk"><span class="gizle-masa">${esc(m[1])} · </span>${g1 || g2 ? `${kAd(m[2])}: ${g1 || "—"}<br>${kAd(m[3])}: ${g2 || "—"}<br>` : ""}${ayr.join(" ")}</div></td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  kap.querySelectorAll(".ro-sat").forEach(r => {
+    const ac = () => { const d = kap.querySelector(`.ro-ayr[data-i="${r.dataset.i}"]`); d.hidden = !d.hidden; };
+    r.addEventListener("click", ac); r.addEventListener("keydown", e => { if (e.key === "Enter") ac(); });
+  });
 }
 
 const karsilastirSecim = { a: null, b: null };
