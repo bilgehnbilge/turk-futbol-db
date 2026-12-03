@@ -341,6 +341,7 @@ function anaSayfa() {
       ${kapi("#/oyuncular", "Oyuncular", "Tüm zamanların golcüleri, en çok maça çıkanlar, sezon sezon gol kralları ve oyuncu karşılaştırma.", "Golcüler · krallar")}
       ${kapi("#/milli", "Milli Takım", "Erkek ve kadın A milli takımlarının bütün maçları, rakipler ve oyuncular.", "1923'ten bugüne")}
       ${kapi("#/kadin", "Kadın futbolu", "Kadın ligleri, kulüpler, oyuncular, gol kralları ve Avrupa maçları.", "2007'den bugüne")}
+      ${kapi("#/amator", "Amatör futbol", "PGL'nin altındaki kademeler: Süper Amatör, 1. Amatör ve 2. Amatör ligleri; puan tabloları, maçlar, kadrolar.", "6.-8. kademe")}
       ${kapi("#/elo", "Elo puanı", "Bütün maçlardan hesaplanan güç sıralaması, tüm zamanların zirveleri ve sürprizler.", "Güç sıralaması")}
       ${kapi("#/sayilar", "Sayılarla", "Dönemlere göre gol ortalaması, skorlar, derbiler ve kırmızı kartlar.", "İstatistik")}
       ${kapi("#/rekorlar", "Rekorlar", "En farklı skorlar, en uzun seriler ve tüm zamanlar puan tabloları.", "Tüm zamanlar")}

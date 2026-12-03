@@ -475,6 +475,10 @@ def main():
         import kadin_site
         kadin_site.aktar()
 
+    # ---- il amatör ligleri (amator_site.py; depodaki amator_maclar.json, amator_ayrinti.json.gz, amatorfutbol_maclar.json.gz) -> data/amator/ (ayrı bölüm)
+    import amator_site
+    amator_site.aktar()
+
     say = {r[0]: r[1] for r in c.execute("SELECT yarisma, COUNT(*) FROM mac GROUP BY 1")}
     kapsam = [list(r) for r in c.execute("SELECT kademe, sezon, grup, takim, bulunan, beklenen FROM kapsam")]
     yaz(os.path.join(CIKTI, "ozet.json"), {
