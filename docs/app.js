@@ -217,6 +217,19 @@ function kadinKulupAra(q, adet = 4) {
   return KADIN_ARA.map(k => [Math.max(...k._n.map(a => a === n ? 100 : a.startsWith(n) ? 80 : (" " + a).includes(" " + n) ? 60 : a.includes(n) ? 40 : 0)), k])
     .filter(x => x[0]).sort((a, b) => b[0] - a[0] || b[1].mac - a[1].mac).slice(0, adet).map(x => x[1]);
 }
+// amatör kulüpler de aramada: data/amator/ozet.json kulupler [kimlik, ad, il, maç, ilk sezon, son sezon], gerektiğinde bir kez yüklenir
+let AMATOR_ARA = null;
+async function amatorAraAl() {
+  if (AMATOR_ARA) return AMATOR_ARA;
+  const z = await al("data/amator/ozet.json", { cache: "no-cache" }).catch(() => ({ kulupler: [] }));
+  AMATOR_ARA = z.kulupler.map(([id, ad, il, mac, ilk, son]) => ({ id, ad, il, mac: mac || 0, ilk, son, _n: norm(ad) }));
+  return AMATOR_ARA;
+}
+function amatorKulupAra(q, adet = 5) {
+  const n = norm(q); if (!n || !AMATOR_ARA) return [];
+  return AMATOR_ARA.map(k => [k._n === n ? 100 : k._n.startsWith(n) ? 80 : (" " + k._n).includes(" " + n) ? 60 : k._n.includes(n) ? 40 : 0, k])
+    .filter(x => x[0]).sort((a, b) => b[0] - a[0] || b[1].mac - a[1].mac).slice(0, adet).map(x => x[1]);
+}
 function kulupAltYazi(k) {
   const yil = `${k.ilk.slice(0, 4)}–${k.son.slice(0, 4)}`;
   if (!k.yerli) return `Avrupa rakibi · ${k.mac} maç`;
@@ -229,17 +242,21 @@ function oneriKutusu(input, kutu, secince) {
     liste = kulupAra(input.value, 10);
     const oy = oyuncuVar ? oyuncuAra(input.value) : [];
     const kd = oyuncuVar && BOLUM === "erkek" ? kadinKulupAra(input.value) : [];
-    if (!liste.length && !oy.length && !kd.length) { kutu.hidden = true; return; }
+    const am = oyuncuVar && BOLUM === "erkek" ? amatorKulupAra(input.value) : [];
+    if (!liste.length && !oy.length && !kd.length && !am.length) { kutu.hidden = true; return; }
     kutu.innerHTML = liste.map((k, i) => `<a href="#/${K}kulup/${k.id}" data-i="${i}" class="${i === secili ? "sec" : ""}">
       <span>${logoImg(k.id)}${esc(k.ad)}${eskiAdIpucu(k, input.value)}</span><small>${esc(kulupAltYazi(k))}</small></a>`).join("") +
       (oy.length ? `<div class="oneri-baslik">Oyuncular</div>` + oy.map(o => `<a href="#/${K}oyuncu/k${o.kisi}" class="oyuncu-oneri">
         <span>${esc(o.ad)}</span><small>${o.ilk.slice(0, 4)}–${o.son.slice(5)} · ${o.mac} maç${o.gol ? ` · ${o.gol} gol` : ""}${KULUP.get(o.kulup) ? ` · ${esc(KULUP.get(o.kulup).ad)}` : ""}</small></a>`).join("") : "") +
       (kd.length ? `<div class="oneri-baslik">Kadın takımları</div>` + kd.map(k => `<a href="#/kadin/kulup/${k.id}">
-        <span>${k.logo ? `<img class="logo-k" src="logo/${k.logo}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(k.ad)}</span><small>${k.ilk.slice(0, 4)}–${k.son.slice(0, 4)} · ${sayiYaz(k.mac)} maç${k.enust === 1 ? " · Kadın Süper Ligi" : ""}</small></a>`).join("") : "");
+        <span>${k.logo ? `<img class="logo-k" src="logo/${k.logo}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(k.ad)}</span><small>${k.ilk.slice(0, 4)}–${k.son.slice(0, 4)} · ${sayiYaz(k.mac)} maç${k.enust === 1 ? " · Kadın Süper Ligi" : ""}</small></a>`).join("") : "") +
+      (am.length ? `<div class="oneri-baslik">Amatör kulüpler</div>` + am.map(k => `<a href="#/amator/kulup/${k.id}">
+        <span>${esc(k.ad)}</span><small>${k.il ? esc(k.il) + " · " : ""}${k.ilk ? `${k.ilk.slice(0, 4)}–${k.son.slice(5)} · ` : ""}${sayiYaz(k.mac)} maç</small></a>`).join("") : "");
     kutu.hidden = false;
   };
   input.addEventListener("input", () => { secili = -1; if (oyuncuVar && norm(input.value).length >= 3 && !OYUNCULAR) oyuncuDiziniAl().then(ciz);
-    if (oyuncuVar && BOLUM === "erkek" && !KADIN_ARA) kadinAraAl().then(ciz); ciz(); });
+    if (oyuncuVar && BOLUM === "erkek" && !KADIN_ARA) kadinAraAl().then(ciz);
+    if (oyuncuVar && BOLUM === "erkek" && !AMATOR_ARA) amatorAraAl().then(ciz); ciz(); });
   input.addEventListener("focus", () => input.value && ciz());
   input.addEventListener("keydown", e => {
     if (kutu.hidden) return;

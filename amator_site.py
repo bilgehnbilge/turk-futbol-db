@@ -176,7 +176,8 @@ def aktar():
     kulupler = []
     for k in sorted(set(kulup_mac) | set(kulup_duz)):
         il = kulup_il[k].most_common(1)[0][0] if kulup_il[k] else None
-        kulupler.append([k, T.get(k, "?"), il])
+        sz = sorted(x[1] for x in kulup_duz[k])
+        kulupler.append([k, T.get(k, "?"), il, len(kulup_mac[k]), sz[0], sz[-1]])   # arama kutusu için maç sayısı ve sezon aralığı
         yaz(os.path.join(CIKTI, "kulup", f"{k}.json"),
             {"maclar": sorted(kulup_mac[k], key=lambda r: (r[7] or "9", r[8] or "")), "duzey": sorted(kulup_duz[k])})
     # maç ayrıntıları: kova başına bir dosya, içinde geçen kişilerin adları
