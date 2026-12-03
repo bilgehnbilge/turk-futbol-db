@@ -129,7 +129,15 @@ async function kuluplerSayfa() {
 }
 
 // ---------------------------------------------------------------- kulüp sayfası
-async function kulupSayfa(id) {
+// amatör maçı -> app.js'in kulüp maçı biçimi (rekorHtml, seriler, tabelaSatir)
+function kulupMaci(m, id) {
+  const ev = m.ev === id, eg = m.uze ?? m.eg, dg = m.uzd ?? m.dg, [a, y] = ev ? [eg, dg] : [dg, eg];
+  return { id: null, tarih: m.tarih, sezon: m.sezon, saha: ev ? "E" : "D", kulup: id, takim: kAd(id), rakipId: null, rid: ev ? m.dep : m.ev, rakip: kAd(ev ? m.dep : m.ev),
+    a, y, pa: m.pe == null ? null : ev ? m.pe : m.pd, py: m.pe == null ? null : ev ? m.pd : m.pe, durum: m.huk ? "Hük." : "MS", s: sonuc(a, y),
+    lig: `${m.il || ""} ${DUZ_AD[m.dz]}`.trim(), tur: m.asama ? m.asama.replace(/^SPO$/, "Play-off") : m.grup, eh: `#/amator/mac/${m.id}`,
+    szh: `#/amator/${m.dz}/${m.sezon}${m.il ? "/" + ilKod(m.il) : ""}` };
+}
+async function kulupSayfa(id, sekme) {
   icerik.innerHTML = `<div class="yukleniyor">Yükleniyor…</div>`;
   await az();
   const k = AK.get(id);
@@ -147,11 +155,21 @@ async function kulupSayfa(id) {
     t.O++; t.A += a; t.Y += y; a > y ? t.G++ : a < y ? t.M++ : t.B++; return t; }, { O: 0, G: 0, B: 0, M: 0, A: 0, Y: 0 });
   const grup = new Map();
   for (const m of ms) { const g = `${m.sezon} · ${DUZ_AD[m.dz]}`; (grup.get(g) || grup.set(g, []).get(g)).push(m); }
-  icerik.innerHTML = `
+  const bas = `
   ${basOn(esc(k.ad), `<a class="bag" href="#/amator/kulupler">Amatör kulüpler</a>${k.il ? ` · ${esc(k.il)}` : ""}`)}
   <div class="kart bolum"><div class="ozet-sat">
     <div><b>${top.O}</b><span>Maç</span></div><div><b>${top.G}</b><span>Galibiyet</span></div><div><b>${top.B}</b><span>Beraberlik</span></div>
     <div><b>${top.M}</b><span>Mağlubiyet</span></div><div><b>${top.A}:${top.Y}</b><span>Gol</span></div></div></div>
+  <nav class="sekmeler">${[["", "Özet ve maçlar"], ["/rekorlar", "Rekorlar ve seriler"]].map(([y, a]) => `<a href="#/amator/kulup/${id}${y}" class="${(sekme ? "/" + sekme : "") === y ? "aktif" : ""}">${a}</a>`).join("")}</nav>`;
+  if (sekme === "rekorlar") {
+    const rm = ms.map(m => kulupMaci(m, id)).sort((a, b) => (a.tarih || "9").localeCompare(b.tarih || "9"));
+    icerik.innerHTML = `${bas}<div class="bolum">${rekorHtml(rm, { git: false, kulupHref: r => `#/amator/kulup/${r}`,
+      not: "Seriler kulübün bütün amatör lig maçlarının (Süper Amatör, 1. Amatör, 2. Amatör ve play-off'lar) tarih sırasıyla hesaplanır; kulüp bir sezon ya da daha uzun süre kaynaklarda yoksa (ör. 2020-21, salgın) seri kesilir. Penaltıyla biten maçlar beraberlik sayılır. Tarihi bilinmeyen maçlar serilere girmez." })}</div>
+    <p class="soluk not bolum">${NOT}</p>`;
+    $("#donusAlan")?.remove();
+    return;
+  }
+  icerik.innerHTML = `${bas}
   ${yerler.flat().length ? `<h2 class="bolum">Sezonlar</h2><div class="tablo-kap"><table class="tablo"><thead><tr><th>Sezon</th><th>Lig</th><th>Grup</th><th class="s">Sıra</th><th class="s">O</th><th class="s">P</th><th class="ek">Durum</th></tr></thead><tbody>
     ${yerler.flat().map(y => `<tr><td>${esc(y.s)}</td><td>${y.il ? `<a class="bag" href="#/amator/${y.dz}/${y.s}/${ilKod(y.il)}">${esc(y.il)} ${DUZ_AD[y.dz]}</a>` : DUZ_AD[y.dz]}</td>
       <td class="soluk">${y.asama ? esc(y.asama.replace(/^SPO$/, "Play-off")) + " · " : ""}${esc(y.grup)}</td><td class="s">${y.x[0]}</td><td class="s">${y.x[2]}</td><td class="s p">${y.x[8]}</td><td class="ek soluk">${esc(y.x[9] || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
@@ -194,7 +212,7 @@ async function macSayfa(id) {
 yollar.splice(yollar.length - 1, 0,
   [/^#\/amator$/, () => duzeySayfa("sal")],
   [/^#\/amator\/kulupler$/, kuluplerSayfa],
-  [/^#\/amator\/kulup\/([\w-]+)$/, id => kulupSayfa(id)],
+  [/^#\/amator\/kulup\/([\w-]+?)(?:\/(rekorlar))?$/, (id, s) => kulupSayfa(id, s)],
   [/^#\/amator\/mac\/([\w-]+)$/, id => macSayfa(id)],
   [/^#\/amator\/(sal|1a|2a)(?:\/([\d-]+))?$/, (dz, s) => duzeySayfa(dz, s)],
   [/^#\/amator\/(sal|1a|2a)\/([\d-]+)\/([^/]+)$/, (dz, s, il) => ilSayfa(dz, s, il)]);

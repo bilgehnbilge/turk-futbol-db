@@ -796,19 +796,20 @@ function sezonRekorHtml(ms) {
   </div>`;
 }
 // en çok yendiği ve yenildiği rakipler (seçili maçlardan); ayrıntısı Rakipler sekmesinde ve iki kulübün maçları sayfasında
-function rakipRekorHtml(ms) {
+function rakipRekorHtml(ms, o = {}) {
   const r = new Map();
   for (const m of ms) {
     if (m.s === "N") continue;
-    const k = m.rakipId ?? "ad:" + m.rakip;
-    const x = r.get(k) || { id: m.rakipId, ad: m.rakip, rlogo: m.rlogo, kulup: m.kulup, O: 0, G: 0, B: 0, M: 0, AG: 0, YG: 0 };
+    const k = m.rakipId ?? m.rid ?? "ad:" + m.rakip;
+    const x = r.get(k) || { id: m.rakipId, rid: m.rid, ad: m.rakip, rlogo: m.rlogo, kulup: m.kulup, O: 0, G: 0, B: 0, M: 0, AG: 0, YG: 0 };
     x.O++; x[m.s]++; x.AG += m.a; x.YG += m.y; r.set(k, x);
   }
   const l = [...r.values()];
   if (l.length < 2) return "";
-  const kim = x => x.id != null ? `${kulupBag(x.id)}` : rakipBag({ rakipId: null, rakip: x.ad, rlogo: x.rlogo });
+  // o.kulupHref: rakip kulüp sayfası (amatör bölümü gibi kendi kulüp kimlikleri olan bölümler; m.rid); o.git === false: sekme bağlantısı yok
+  const kim = x => o.kulupHref && x.rid != null ? `<a class="bag" href="${o.kulupHref(x.rid)}">${esc(x.ad)}</a>` : x.id != null ? `${kulupBag(x.id)}` : rakipBag({ rakipId: null, rakip: x.ad, rlogo: x.rlogo });
   const alt = x => `${x.O} maç · ${x.G}G ${x.B}B ${x.M}M · ${x.AG}-${x.YG}${x.id != null ? ` · <a class="bag" href="#/${K}h2h/${x.kulup}/${x.id}">maçlar</a>` : ""}`;
-  const kart = (baslik, aciklama, f) => `<div class="kart rekor-kart"><h3><a class="rekor-git" href="${location.hash.replace(/\/rekorlar$/, "")}/rakipler" title="Bütün rakipler">${baslik} <span aria-hidden="true">→</span></a></h3><p class="soluk aciklama">${aciklama}</p>
+  const kart = (baslik, aciklama, f) => `<div class="kart rekor-kart"><h3>${o.git === false ? baslik : `<a class="rekor-git" href="${location.hash.replace(/\/rekorlar$/, "")}/rakipler" title="Bütün rakipler">${baslik} <span aria-hidden="true">→</span></a>`}</h3><p class="soluk aciklama">${aciklama}</p>
     ${siraliListe([...l].sort((a, b) => f(b) - f(a) || a.O - b.O).filter(x => f(x) > 0).slice(0, 5).map(x => ({ kim: kim(x), alt: alt(x), n: f(x) })))}</div>`;
   return `<h2 class="bolum">Rakipler</h2>
   <div class="izgara iki ust-hiza">${kart("En çok yendiği rakipler", "Galibiyet sayısı", x => x.G)}${kart("En çok yenildiği rakipler", "Mağlubiyet sayısı", x => x.M)}</div>`;
@@ -837,7 +838,9 @@ async function donusCiz(kap, kid, ms) {
   </div>
   <p class="soluk" style="font-size:13px">Gollerin dakikası TFF maç sayfalarından (lig 1991-92'den, Türkiye Kupası 1991-2007) ve Maçkolik arşivinden; gol listesi skorla tutmayan maçlar hesaba girmez.</p>`;
 }
-function rekorHtml(ms0) {
+// o.git === false: kart başlıkları Maçlar/Rakipler sekmesine götürmez; o.kulupHref: rakip kulüp bağlantısı; o.not: alttaki açıklama
+function rekorHtml(ms0, o = {}) {
+  const G = x => o.git === false ? null : x;
   if (!ms0.filter(m => m.s !== "N").length) return `<div class="bos">Bu filtreye uyan maç yok.</div>`;
   const hukmenSay = ms0.filter(m => m.s !== "N" && HUKMEN_DURUM.has(m.durum)).length;
   const ms = ms0.filter(m => !HUKMEN_DURUM.has(m.durum));   // hükmen sonuçlar maç rekorlarına ve gol sayımlarına girmez
@@ -864,25 +867,25 @@ function rekorHtml(ms0) {
   // kalesini gole kapattığı maçlar: toplam, iç/dış, en iyi sezonlar
   const oy = ms.filter(m => m.s !== "N"), gy = oy.filter(m => m.y === 0);
   const sz = new Map();
-  for (const m of oy) { const x = sz.get(m.sezon) || { sezon: m.sezon, O: 0, GY: 0 }; x.O++; if (m.y === 0) x.GY++; sz.set(m.sezon, x); }
+  for (const m of oy) { const x = sz.get(m.sezon) || { sezon: m.sezon, h: m.szh || `#/${K}sezon/${m.sezon}`, O: 0, GY: 0 }; x.O++; if (m.y === 0) x.GY++; sz.set(m.sezon, x); }
   const enSezon = [...sz.values()].filter(x => x.O >= 5).sort((a, b) => b.GY - a.GY || b.GY / b.O - a.GY / a.O).slice(0, 5);
-  const gyKart = `<div class="kart rekor">${rekorBas("Kalesini gole kapattığı maç", { sonuc: "GY", sira: "yeni" })}
+  const gyKart = `<div class="kart rekor">${rekorBas("Kalesini gole kapattığı maç", G({ sonuc: "GY", sira: "yeni" }))}
       <span class="deger">${sayiYaz(gy.length)} <small class="soluk" style="font-size:1rem">/ ${sayiYaz(oy.length)} (%${yuzde(gy.length, oy.length)})</small></span>
       <span class="detay">İç sahada ${gy.filter(m => m.saha === "E").length}, deplasmanda ${gy.filter(m => m.saha === "D").length}</span></div>
     <div class="kart rekor"><span class="baslik">En çok gol yemediği sezonlar</span>
-      ${enSezon.map(x => `<span class="detay"><a class="bag" href="#/${K}sezon/${x.sezon}">${x.sezon}</a>: <b>${x.GY}</b> / ${x.O} maç</span>`).join("") || `<span class="soluk">—</span>`}</div>`;
+      ${enSezon.map(x => `<span class="detay"><a class="bag" href="${x.h}">${x.sezon}</a>: <b>${x.GY}</b> / ${x.O} maç</span>`).join("") || `<span class="soluk">—</span>`}</div>`;
   return `
   <h2>Kalesini gole kapattığı maçlar</h2>
   <div class="izgara iki ust-hiza">${gyKart}${seriKart(sr.find(s => s.k === "golyemeden"))}</div>
   <h2 class="bolum">En farklı sonuçlar</h2>
-  <div class="izgara iki ust-hiza">${rekorKart("En farklı galibiyet", gal, { sira: "fark" })}${rekorKart("En farklı mağlubiyet", mag, { sira: "farkm" })}${rekorKart("En gollü maç", gol, { sira: "gol" })}
-  ${rekorKart("İç sahada en farklı galibiyet", evG, { sira: "fark", saha: "E" })}${rekorKart("Deplasmanda en farklı galibiyet", depG, { sira: "fark", saha: "D" })}</div>
+  <div class="izgara iki ust-hiza">${rekorKart("En farklı galibiyet", gal, G({ sira: "fark" }))}${rekorKart("En farklı mağlubiyet", mag, G({ sira: "farkm" }))}${rekorKart("En gollü maç", gol, G({ sira: "gol" }))}
+  ${rekorKart("İç sahada en farklı galibiyet", evG, G({ sira: "fark", saha: "E" }))}${rekorKart("Deplasmanda en farklı galibiyet", depG, G({ sira: "fark", saha: "D" }))}</div>
   ${sezonRekorHtml(ms)}
-  ${rakipRekorHtml(ms)}
+  ${rakipRekorHtml(ms, o)}
   <div id="donusAlan"></div>
   <h2 class="bolum">Seriler <small class="soluk" style="font-weight:400;font-size:14px">— seçili maçlar art arda, sezonlar arası; en uzun 10 seri ve maçları için karta tıkla</small></h2>
   <div class="izgara iki ust-hiza">${sr.map(seriKart).join("")}</div>
-  <p class="soluk" style="font-size:13px;margin-top:16px">Seriler seçili filtredeki maçların tarih sırasıyla hesaplanır; kulüp seçili yarışmada bir sezon ya da daha uzun süre yoksa seri kesilir. Penaltıyla biten kupa maçları beraberlik sayılır. Hükmen sonuçlar${hukmenSay ? ` (${hukmenSay} maç)` : ""} rekorlara, serilere ve gol sayımlarına girmez. "İç saha" seçilirse ev sahibi yenilmezlik serisi gibi kayıtlar çıkar.</p>
+  <p class="soluk" style="font-size:13px;margin-top:16px">${o.not ?? `Seriler seçili filtredeki maçların tarih sırasıyla hesaplanır; kulüp seçili yarışmada bir sezon ya da daha uzun süre yoksa seri kesilir. Penaltıyla biten kupa maçları beraberlik sayılır.`} Hükmen sonuçlar${hukmenSay ? ` (${hukmenSay} maç)` : ""} rekorlara, serilere ve gol sayımlarına girmez.${o.not == null ? ` "İç saha" seçilirse ev sahibi yenilmezlik serisi gibi kayıtlar çıkar.` : ""}</p>
 `;
 }
 
