@@ -135,6 +135,9 @@ def curl_dosya(u, hedef):
         return True
     if os.path.exists(hedef + ".tmp"):
         os.remove(hedef + ".tmp")
+    if kod == "404":   # TFF'de dosya yok (ör. video karesi fotoğrafların küçük boyu): bir daha denenmez, hata sayılmaz
+        open(hedef + ".yok", "w").close()
+        return None
     print(f"  {u}: HTTP {kod or 'yok'}, atlandı", flush=True)
     return False
 
@@ -146,13 +149,13 @@ def foto():
         for u in sayfa_oku(gzip.open(f).read().decode("cp1254", "replace")).get("foto_url", []):
             for uu, ad in ((u, foto_ad(u)), (kucuk(u), "_t/" + foto_ad(u))):
                 hedef = os.path.join(FOTO, no, ad)
-                if not os.path.exists(hedef):
+                if not os.path.exists(hedef) and not os.path.exists(hedef + ".yok"):
                     is_.append((uu, hedef))
     print(f"{len(is_)} fotoğraf dosyası indirilecek (büyük ve küçük boy; ~{len(is_) * (BEKLE + 1) / 60:.0f} dk)", flush=True)
     hata = 0
     for i, (u, hedef) in enumerate(is_, 1):
         os.makedirs(os.path.dirname(hedef), exist_ok=True)
-        if curl_dosya(u, hedef):
+        if curl_dosya(u, hedef) is not False:
             hata = 0
         else:
             hata += 1
