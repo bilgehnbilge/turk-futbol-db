@@ -1370,7 +1370,7 @@ async function stadSayfa(no) {
   const ev = grupla(M, m => m.ev).map(([k, l]) => { const o = l.filter(m => m.a != null && m.durum !== "Hük." && m.durum !== "Çifte H");
     return { k, n: l.length, G: o.filter(m => m.a > m.y).length, B: o.filter(m => m.a === m.y).length, M: o.filter(m => m.a < m.y).length,
       ilk: l.at(-1).sezon, son: l[0].sezon }; }).sort((a, b) => b.n - a.n);
-  const evSatir = x => `<tr><td class="ad">${typeof x.k === "string" ? "" : logoImg(x.k, "logo-k", kAd(x.k))}${kBag(x.k)}</td><td class="soluk">${x.ilk.slice(0, 4)}–${x.son.slice(5) || x.son.slice(0, 4)}</td>
+  const evSatir = x => `<tr><td class="ad">${kBag(x.k)}</td><td class="soluk">${x.ilk.slice(0, 4)}–${x.son.slice(5) || x.son.slice(0, 4)}</td>
     <td class="s"><b>${x.n}</b></td><td class="s">${x.G}</td><td class="s">${x.B}</td><td class="s">${x.M}</td><td class="s">%${yuzde(x.G, x.G + x.B + x.M)}</td></tr>`;
   const sezonlar = grupla(M, m => m.sezon).sort((a, b) => b[0].localeCompare(a[0]));
   const sezSatir = ([sz, l]) => { const o = l.filter(m => m.a != null && m.durum !== "Hük." && m.durum !== "Çifte H"), g = o.reduce((t, m) => t + m.a + m.y, 0);
