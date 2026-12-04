@@ -60,6 +60,18 @@ function ust(dz) {
 }
 
 // ---------------------------------------------------------------- düzey sayfası: sezon seçimi ve iller
+// iller Sezonlar sayfasındaki kart diliyle, coğrafi bölgelere göre; il arama kutusu; kartlara yükselen ya da birinci kulüp
+// sezon dosyası (≈1 MB) arka planda gelince yazılır
+const BOLGE = {
+  "Marmara": "Balıkesir Bilecik Bursa Çanakkale Edirne İstanbul Kırklareli Kocaeli Sakarya Tekirdağ Yalova",
+  "Ege": "Afyonkarahisar Aydın Denizli İzmir Kütahya Manisa Muğla Uşak",
+  "Akdeniz": "Adana Antalya Burdur Hatay Isparta Kahramanmaraş Mersin Osmaniye",
+  "İç Anadolu": "Aksaray Ankara Çankırı Eskişehir Karaman Kayseri Kırıkkale Kırşehir Konya Nevşehir Niğde Sivas Yozgat",
+  "Karadeniz": "Amasya Artvin Bartın Bayburt Bolu Çorum Düzce Giresun Gümüşhane Karabük Kastamonu Ordu Rize Samsun Sinop Tokat Trabzon Zonguldak",
+  "Doğu Anadolu": "Ağrı Ardahan Bingöl Bitlis Elazığ Erzincan Erzurum Hakkari Iğdır Kars Malatya Muş Tunceli Van",
+  "Güneydoğu Anadolu": "Adıyaman Batman Diyarbakır Gaziantep Kilis Mardin Siirt Şanlıurfa Şırnak",
+};
+const bolgeBul = il => Object.keys(BOLGE).find(b => BOLGE[b].split(" ").includes(il)) || "Diğer";
 async function duzeySayfa(dz = "sal", sezon) {
   document.title = `${DUZ_AD[dz]} · Amatör Futbol · Türk Futbol Arşivi`;
   icerik.innerHTML = `<div class="yukleniyor">Amatör ligler yükleniyor…</div>`;
@@ -67,13 +79,42 @@ async function duzeySayfa(dz = "sal", sezon) {
   sezon = sezon && o[sezon] ? sezon : sz[0];
   const iller = Object.entries(o[sezon] || {}).filter(([il]) => il !== "?").sort((a, b) => a[0].localeCompare(b[0], "tr"));
   const tahmini = new Set(z.tahmini.filter(x => x.startsWith(sezon)).map(x => x.slice(10)));
+  const i = sz.indexOf(sezon), once = sz[i + 1], sonra = sz[i - 1];
+  const gruplu = new Map();
+  for (const x of iller) { const b = bolgeBul(x[0]); (gruplu.get(b) || gruplu.set(b, []).get(b)).push(x); }
+  const kart = ([il, [n, g]]) => `<a class="sezon-kart il-kart" href="#/amator/${dz}/${sezon}/${ilKod(il)}" data-il="${esc(il)}" data-n="${esc(norm(il))}">
+    <span class="sk-yil">${esc(il)}${tahmini.has(il) ? `<small title="Düzey önceki sezondan tahmin edildi">*</small>` : ""}</span>
+    <span class="sk-sp bos il-ust"><small>${sayiYaz(n)} maç${g.length > 1 ? ` · ${g.length} grup` : ""}</small></span>
+    <span class="sk-alt il-alt"><span class="soluk">…</span></span></a>`;
   icerik.innerHTML = `${ust(dz)}
-    <div class="cipler bolum" role="group" aria-label="Sezon">${sz.map(s => `<a class="cip${s === sezon ? " aktif" : ""}" href="#/amator/${dz}/${s}">${s}</a>`).join("")}</div>
+    <div class="filtre bolum amator-sezon">
+      <div class="yan-yana">${once ? `<a class="cip" href="#/amator/${dz}/${once}" aria-label="Önceki sezon">←</a>` : ""}
+        <label><span class="gorunmez">Sezon</span><select id="aSezon">${sz.map(s => `<option value="${s}" ${s === sezon ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+        ${sonra ? `<a class="cip" href="#/amator/${dz}/${sonra}" aria-label="Sonraki sezon">→</a>` : ""}</div>
+      <input id="aIlAra" type="search" placeholder="İl ara…" autocomplete="off" aria-label="İl ara">
+    </div>
     ${iller.length ? `<h2 class="bolum">${DUZ_AD[dz]} ${esc(sezon)} · ${iller.length} il</h2>
-    <div class="sezon-izgara">${iller.map(([il, [n, g]]) => `<a href="#/amator/${dz}/${sezon}/${ilKod(il)}" title="${n} maç${g.length ? ", " + g.length + " grup" : ""}">${esc(il === "?" ? "İl belirsiz" : il)}${tahmini.has(il) ? "*" : ""}<br><small class="soluk">${sayiYaz(n)} maç${g.length > 1 ? ` · ${g.length} grup` : ""}</small></a>`).join("")}</div>
+    <div class="sezon-zaman il-zaman">${Object.keys(BOLGE).concat("Diğer").filter(b => gruplu.has(b)).map(b => `<section class="sz-on"><h2>${b}</h2><div class="sezon-kartlar">${gruplu.get(b).map(kart).join("")}</div></section>`).join("")}</div>
     ${tahmini.size ? `<p class="soluk not">* Bu sezonun grup adlarında düzey yazmıyor; ilin düzeyi önceki sezondan tahmin edildi.</p>` : ""}`
     : `<div class="bos bolum">Bu düzeyde maç yok.</div>`}
     <p class="soluk not bolum">${NOT}</p>`;
+  $("#aSezon").addEventListener("change", e => { location.hash = `#/amator/${dz}/${e.target.value}`; });
+  $("#aIlAra").addEventListener("input", e => {
+    const q = norm(e.target.value);
+    icerik.querySelectorAll(".il-kart").forEach(k => { k.hidden = !!q && !k.dataset.n.includes(q); });
+    icerik.querySelectorAll(".il-zaman .sz-on").forEach(b => { b.hidden = ![...b.querySelectorAll(".il-kart")].some(k => !k.hidden); });
+  });
+  // arka planda: her ilin yükselen (Maçkolik "Yükselme") ya da tek gruplu ilde birinci kulübü
+  sezonAl(dz, sezon).then(d => {
+    const ilT = new Map();
+    for (const [il, , , satir] of d.tablolar) (ilT.get(il || "?") || ilT.set(il || "?", []).get(il || "?")).push(satir);
+    for (const k of icerik.querySelectorAll(".il-kart")) {
+      const t = ilT.get(k.dataset.il) || [], yuk = t.flat().filter(r => /^Yükselme$/i.test(r[9] || "")).map(r => r[1]);
+      const bir = !yuk.length && t.length === 1 && t[0][0] ? [t[0][0][1]] : [];
+      const alt = k.querySelector(".il-alt");
+      alt.innerHTML = yuk.length ? `<span class="il-yuk" title="Yükselen">↑ ${esc(yuk.map(kAd).join(", "))}</span>` : bir.length ? `<span>1. ${esc(kAd(bir[0]))}</span>` : `<span class="soluk">${t.length ? `${t.length} puan tablosu` : "tablo yok"}</span>`;
+    }
+  }).catch(() => icerik.querySelectorAll(".il-alt").forEach(a => a.innerHTML = ""));
 }
 
 // ---------------------------------------------------------------- il sayfası: grupların puan tabloları ve maçları
@@ -94,20 +135,32 @@ async function ilSayfa(dz, sezon, il) {
   }
   const kalan = ms.filter(m => !m.grup), asamalar = new Map();
   for (const m of kalan) (asamalar.get(m.asama || "Diğer maçlar") || asamalar.set(m.asama || "Diğer maçlar", []).get(m.asama || "Diğer maçlar")).push(m);
-  const tablo = satir => `<div class="tablo-kap"><table class="tablo"><thead><tr><th class="s">#</th><th>Kulüp</th><th class="s">O</th><th class="s ek2">G</th><th class="s ek2">B</th><th class="s ek2">M</th><th class="s ek">AG</th><th class="s ek">YG</th><th class="s">Av</th><th class="s">P</th></tr></thead>
-    <tbody>${satir.map(([sira, k, O, G, B, M, A, Y, P, bolge]) => `<tr${bolge ? ` title="${esc(bolge)}"` : ""}><td class="s soluk">${sira}</td><td class="takim">${kBag(k)}${bolge ? ` <small class="soluk">${esc(bolge)}</small>` : ""}</td>
-      <td class="s">${O}</td><td class="s ek2">${G}</td><td class="s ek2">${B}</td><td class="s ek2">${M}</td><td class="s ek">${A}</td><td class="s ek">${Y}</td><td class="s">${A - Y > 0 ? "+" : ""}${A - Y}</td><td class="s p">${P}</td></tr>`).join("")}</tbody></table></div>`;
-  const haftalar = l => { const h = new Map(); for (const m of l) { const k = m.hafta ? `${m.hafta}. hafta` : (m.asama || "Diğer"); (h.get(k) || h.set(k, []).get(k)).push(m); }
-    return [...h].map(([k, x]) => `<div class="kadro-bolum">${esc(k)}</div>${macListe(x)}`).join(""); };
+  // gruplar sitenin ortak lig bölümüyle (sezon.js ligBolumu): normal sezon ve play-off ayrı düğmeler, grup düğmeleri, hafta
+  // kaydırıcılı tablo (son haftada Maçkolik'in resmî tablosu), sıralama yarışı, hafta hafta maçlar ve sonuç matrisi
+  const cevir = m => ({ id: m.id, tarih: m.tarih, saat: m.saat, ev: m.ev, evAd: kAd(m.ev), dep: m.dep, depAd: kAd(m.dep),
+    eg: m.uze ?? m.eg, dg: m.uzd ?? m.dg, ep: m.pe, dp: m.pd, durum: m.huk ? "Hük." : m.uze != null ? "UZ" : null, _m: m });
+  const gruplar = bolumler.map(b => { const po = /play|spo|final/i.test(b.baslik) && /^(SPO|.*[Pp]lay)/.test(b.baslik);
+    return { yar: "L", kademe: po ? 2 : 1, lig: po ? "Play-off" : DUZ_AD[dz], grup: b.baslik.replace(/^(SPO|Play-off) · /, ""), ms: b.ms.map(cevir),
+      resmi: b.hesap ? null : b.satir.map(([sira, k, O, G, B, M, A, Y, P, bolge]) => ({ id: k, ad: kAd(k), O, G, B, M, AG: A, YG: Y, Av: A - Y, P, bolge })) }; })
+    .filter(g => g.ms.length || g.resmi?.length).sort((a, b) => a.kademe - b.kademe);
+  const bolgeAl = (g, id) => g.resmi?.find(r => r.id === id)?.bolge || "";
+  const sec = {
+    bag: (id, ad) => `<a class="bag" href="#/amator/kulup/${id}">${esc(ad)}</a>`, ad: kAd,
+    skor: (m, h) => `<a class="skor bagli" href="#/amator/mac/${m.id}" title="${m._m?.ayr ? "Kadro ve goller" : "Maç bilgisi"}">${h}</a>`,
+    isaret: (g, id) => { const b = bolgeAl(g, id); return /^Yükselme$/i.test(b) ? ["c", "↑", b] : /Düşme/i.test(b) ? ["d", "↓", b] : /Çekildi/i.test(b) ? ["a", "×", b] : /play-?off/i.test(b) ? ["po", "P", b] : null; },
+    bolgeler: l => { const c = [], d = [], a = []; for (const g of l) for (const r of g.resmi || []) (/^Yükselme$/i.test(r.bolge) ? c : /Düşme/i.test(r.bolge) ? d : /Çekildi/i.test(r.bolge) ? a : []).push(r.id); return { c, d, a }; },
+  };
   icerik.innerHTML = `
   <div class="sayfa-bas"><div><h1>${esc(il)} ${DUZ_AD[dz]} ${esc(sezon)}</h1>
     <p class="soluk"><a class="bag" href="#/amator/${dz}/${sezon}">${DUZ_AD[dz]} ${esc(sezon)}</a> · ${ms.length} maç${tablolar.length ? ` · ${tablolar.length} puan tablosu` : ""}</p></div>
     <div class="yan-yana">${once ? `<a class="cip" href="#/amator/${dz}/${once}/${ilKod(il)}">← ${once}</a>` : ""}${sonra ? `<a class="cip" href="#/amator/${dz}/${sonra}/${ilKod(il)}">${sonra} →</a>` : ""}</div></div>
-  ${bolumler.map(b => `<div class="kart bolum"><h2 class="h3">${esc(b.baslik)}</h2>${tablo(b.satir)}${b.hesap ? `<p class="soluk not">Kaynak: amatorfutbol.org · tablo maç sonuçlarından hesaplandı (3-1-0; puan silme yansımaz).</p>` : ""}
-    ${b.ms.length ? `<details class="bolum"><summary>Maçlar (${b.ms.length})</summary>${haftalar(b.ms)}</details>` : ""}</div>`).join("")}
+  <section class="sezon-ozet" id="aOzet" aria-label="Özet (seçili lig)" aria-live="polite"></section>
+  <div id="aLig"></div>
   ${[...asamalar].map(([a, l]) => `<div class="kart bolum"><h2 class="h3">${esc(a === "SPO" ? "Play-off" : a)}</h2>${macListe(l)}</div>`).join("")}
   ${!ms.length && !tablolar.length ? `<div class="bos bolum">Bu il için maç yok.</div>` : ""}
+  ${bolumler.some(b => b.hesap) ? `<p class="soluk not">amatorfutbol.org gruplarının tabloları maç sonuçlarından hesaplandı (3-1-0; puan silme yansımaz). Maçkolik gruplarında son haftadaki tablo Maçkolik'in kendi tablosudur; önceki haftalar sonuçlardan hesaplanır.</p>` : `<p class="soluk not">Son haftadaki tablo Maçkolik'in kendi tablosudur; önceki haftalar maç sonuçlarından hesaplanır.</p>`}
   <p class="soluk not bolum">${NOT}</p>`;
+  if (gruplar.length) ligBolumu($("#aLig"), sezon, gruplar, {}, { ...sec, ozet: $("#aOzet") });
 }
 
 // ---------------------------------------------------------------- kulüpler: arama

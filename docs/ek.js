@@ -132,6 +132,8 @@ function kralCizelgesi(kap, krallar, kd) {
     <svg class="grafik-svg kral-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sezon sezon gol kralları, ${S.length} sezon">${h}</svg>`;
   const svg = kap.querySelector("svg"), ip = ipucu(kap);
   svg.addEventListener("pointermove", e => {
+    const t = e.target.closest(".tm");
+    if (t) { const r = HR[+t.dataset.j]; ip.goster(e, `<div class="ipucu-bas">${tarihYaz(r[0])}</div><div class="ipucu-satir"><span>${esc(typeof r[2] === "number" ? HAREKET_TUR[r[2]] : r[2])}</span></div><div class="ipucu-satir"><b>${esc(typeof r[1] === "number" ? KULUP.get(r[1])?.ad || "?" : r[1] || "")}</b></div>`); return; }
     const g = e.target.closest(".kr"); if (!g) { ip.gizle(); return; }
     const s = S[+g.dataset.i], l = krallar[s][kd], esit = l.filter(x => x[2] === l[0][2]), sonra = l.filter(x => x[2] !== l[0][2]);
     svg.querySelectorAll(".kr.on").forEach(x => x.classList.remove("on")); g.classList.add("on");
@@ -144,13 +146,17 @@ function kralCizelgesi(kap, krallar, kd) {
 
 // ---------------------------------------------------------------- oyuncu sayfası: kariyer şeridi
 // üstte kulüp şeridi (sezonda birden çok kulüp varsa maç sayısına göre bölünür), altında sezon sezon maç ve gol çubukları
-function kariyer(kap, S, kaleci) {
+// hareket: TFF lisans hareketleri [tarih, kulüp, tür, ...]; kulüp değiştiren işlemler şeridin üstünde ▼ işaretiyle
+const KULUP_DEGISEN = new Set([0, 2, 7, 9]);
+const tarihSezon = t => { const y = +t.slice(0, 4), a = +t.slice(5, 7); return a >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`; };
+function kariyer(kap, S, kaleci, hareket = []) {
   const say = new Map();
   for (const r of S) { const s = say.get(r.sezon) || { mac: 0, gol: 0, gy: 0, kmac: 0, k: new Map() }; s.mac += r.mac; s.gol += r.gol; s.gy += r.gy; s.kmac += r.kmac; s.k.set(r.kulup, (s.k.get(r.kulup) || 0) + r.mac); say.set(r.sezon, s); }
   const ilk = [...say.keys()].sort()[0], son = [...say.keys()].sort().at(-1);
   const sezonlar = OZET.sezonlar.filter(s => s >= ilk && s <= son && s.length > 4);
   if (sezonlar.length < 2) { kap.remove(); return; }
-  const W = genislik(kap), sol = 30, sag = 8, bandY = 6, bandH = 22, ust = 44, H = 200, alt = 22;
+  const HR = (hareket || []).filter(r => r[0] && KULUP_DEGISEN.has(r[2]));
+  const W = genislik(kap), sol = 30, sag = 8, bandY = HR.length ? 16 : 6, bandH = 22, ust = HR.length ? 54 : 44, H = HR.length ? 210 : 200, alt = 22;
   const bw = (W - sol - sag) / sezonlar.length, enMac = Math.max(...[...say.values()].map(s => s.mac), 1);
   const Y = v => ust + (1 - v / enMac) * (H - ust - alt);
   let h = "";
@@ -169,7 +175,12 @@ function kariyer(kap, S, kaleci) {
       <rect class="hit" x="${x}" y="0" width="${bw}" height="${H - alt}" fill="transparent"/></g>`;
   });
   const kulupler = [...new Map(S.map(r => [r.kulup, 0]))].map(([k]) => k);
-  kap.innerHTML = `<h3>Kariyer</h3><p class="aciklama soluk">Üstteki şerit sezon sezon kulübü; çubuklar maç (açık) ve ${kaleci ? "kaleci olarak başladığı maçlar dahil toplam maç" : "gol (koyu)"}.</p>
+  // transfer işaretleri: sezonun sütununda, aynı sezonda birden çok işlem yan yana
+  const tsay = new Map();
+  HR.forEach((r, j) => { const sz = tarihSezon(r[0]), i = sezonlar.indexOf(sz); if (i < 0) return; const n = tsay.get(sz) || 0; tsay.set(sz, n + 1);
+    const x = sol + i * bw + bw / 2 + (n ? (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 7 : 0);
+    h += `<g class="tm" data-j="${j}"><path d="M${(x - 5).toFixed(1)},2 L${(x + 5).toFixed(1)},2 L${x.toFixed(1)},11 Z"/><rect class="hit" x="${(x - 7).toFixed(1)}" y="0" width="14" height="14" fill="transparent"/></g>`; });
+  kap.innerHTML = `<h3>Kariyer</h3><p class="aciklama soluk">Üstteki şerit sezon sezon kulübü; çubuklar maç (açık) ve ${kaleci ? "kaleci olarak başladığı maçlar dahil toplam maç" : "gol (koyu)"}.${HR.length ? " ▼ işaretleri TFF'ye göre kulüp değiştirdiği işlemler (transfer, kiralık)." : ""}</p>
     <svg class="grafik-svg kariyer-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kariyer: ${sezonlar.length} sezon, ${kulupler.length} kulüp">${h}</svg>
     <div class="lejant">${kulupler.map(k => `<span class="tr-renk" style="${renk(k)}"><i class="anahtar kare" style="background:var(--c)"></i>${esc(KULUP.get(k)?.ad || "?")}</span>`).join("")}</div>`;
   const svg = kap.querySelector("svg"), ip = ipucu(kap);
@@ -344,5 +355,93 @@ function derbiler(kap) {
     <span class="dk-logo tr-renk" style="${renk(x)}">${logoImg(x)}</span><span class="dk-ad"><b>${esc(KULUP.get(x).ad)} – ${esc(KULUP.get(y).ad)}</b><small>${ad}</small></span><span class="dk-logo tr-renk" style="${renk(y)}">${logoImg(y)}</span></a>`).join("")}</div>`;
 }
 
-return { eloYarisi, beklenti, ikili, derbiler, rekorZaman, ipucu, renk, siralanir, oyuncuListesi, golcuYarisi, kralCizelgesi, kariyer, genislik, sezonYil, kisaSz, azHareket };
+// ---------------------------------------------------------------- stadyum: ev sahibi kulüpler şeridi (kariyer şeridi biçimi)
+// her sezon bir sütun; sütun ev sahibi kulüplerin o sezonki maç sayısına göre kulüp renginde bölünür
+function evSahipleri(kap, M, adAl) {
+  if (!kap) return;
+  const say = new Map();
+  for (const m of M) { if (!m.sezon) continue; const s = say.get(m.sezon) || new Map(); s.set(m.ev, (s.get(m.ev) || 0) + 1); say.set(m.sezon, s); }
+  const sz = [...say.keys()].sort(), ilk = sz[0], son = sz.at(-1);
+  const sezonlar = OZET.sezonlar.filter(s => s >= ilk && s <= son && s.length > 4);
+  if (sezonlar.length < 2) { kap.remove(); return; }
+  const W = genislik(kap), sol = 6, sag = 6, H = 96, alt = 20, bw = (W - sol - sag) / sezonlar.length;
+  const toplam = new Map(); for (const s of say.values()) for (const [k, n] of s) toplam.set(k, (toplam.get(k) || 0) + n);
+  const enCok = Math.max(...[...say.values()].map(s => [...s.values()].reduce((a, b) => a + b, 0)), 1);
+  const renkK = k => typeof k === "number" ? renk(k) : "--ca:#8a919c;--ck:#8a919c";
+  let h = "";
+  const adim = sezonlar.length > 24 ? 5 : sezonlar.length > 10 ? 2 : 1;
+  sezonlar.forEach((s, i) => {
+    const x = sol + i * bw, z = say.get(s);
+    if (i % adim === 0) h += `<text class="eksen-yazi" x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${kisaSz(s)}</text>`;
+    if (!z) return;
+    const n = [...z.values()].reduce((a, b) => a + b, 0), boy = (H - alt - 6) * n / enCok;
+    let oy = H - alt;
+    for (const [k, c] of [...z].sort((a, b) => (toplam.get(b[0]) || 0) - (toplam.get(a[0]) || 0))) { const hh = boy * c / n; oy -= hh;
+      h += `<rect class="tr-renk band" style="${renkK(k)}" x="${(x + bw * .08).toFixed(1)}" y="${oy.toFixed(1)}" width="${Math.max(1, bw * .84).toFixed(1)}" height="${Math.max(.5, hh - .5).toFixed(1)}"/>`; }
+    h += `<rect class="hit es-hit" data-s="${s}" x="${x}" y="0" width="${bw}" height="${H - alt}" fill="transparent"/>`;
+  });
+  const ust = [...toplam].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  kap.innerHTML = `<p class="aciklama soluk">Sezon sezon bu stadyumda ev sahibi olan kulüpler; çubuk boyu o sezondaki maç sayısı, renkler kulüp.</p>
+    <svg class="grafik-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ev sahibi kulüpler, sezon sezon">${h}</svg>
+    <div class="lejant">${ust.map(([k]) => `<span class="tr-renk" style="${renkK(k)}"><i class="anahtar kare" style="background:var(--c)"></i>${esc(adAl(k))}</span>`).join("")}</div>`;
+  const svg = kap.querySelector("svg"), ip = ipucu(kap);
+  svg.addEventListener("pointermove", e => { const r = e.target.closest(".es-hit"); if (!r) { ip.gizle(); return; }
+    const z = say.get(r.dataset.s);
+    ip.goster(e, `<div class="ipucu-bas">${r.dataset.s}</div>${z ? [...z].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="ipucu-satir"><b>${n}</b><span>${esc(adAl(k))}</span></div>`).join("") : `<div class="soluk">maç yok</div>`}`); });
+  svg.addEventListener("pointerleave", () => ip.gizle());
+}
+
+// tıklayınca büyüyen fotoğraf galerisi (dialog): ← → ile gezilir, Esc ya da dışına tıklayınca kapanır
+function galeri(kap, buyukler, ad) {
+  if (!kap) return;
+  const dlg = document.createElement("dialog"); dlg.className = "galeri"; dlg.setAttribute("aria-label", `${ad} fotoğrafları`);
+  dlg.innerHTML = `<img alt=""><div class="gl-alt"><button type="button" class="dugme gl-onc" aria-label="Önceki fotoğraf">←</button><span class="gl-say"></span><button type="button" class="dugme gl-son" aria-label="Sonraki fotoğraf">→</button><button type="button" class="dugme gl-kapat">Kapat</button></div>`;
+  document.body.appendChild(dlg);
+  let i = 0;
+  const goster = j => { i = (j + buyukler.length) % buyukler.length; const im = dlg.querySelector("img"); im.src = buyukler[i]; im.alt = `${ad} fotoğrafı ${i + 1}`; dlg.querySelector(".gl-say").textContent = `${i + 1} / ${buyukler.length}`; };
+  kap.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; goster(+b.dataset.i); dlg.showModal(); });
+  dlg.querySelector(".gl-onc").onclick = () => goster(i - 1); dlg.querySelector(".gl-son").onclick = () => goster(i + 1); dlg.querySelector(".gl-kapat").onclick = () => dlg.close();
+  dlg.addEventListener("keydown", e => { if (e.key === "ArrowLeft") goster(i - 1); else if (e.key === "ArrowRight") goster(i + 1); });
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  addEventListener("hashchange", () => { dlg.close(); dlg.remove(); }, { once: true });
+}
+
+// ---------------------------------------------------------------- hakem: sezon sezon görevler (kariyer şeridi biçimi)
+// çubuk: orta hakem (koyu) ve öbür görevler (açık) üst üste; çizgi: orta hakemlikte maç başı sarı kart (sağ eksen)
+function hakemGrafik(kap, M) {
+  if (!kap) return;
+  const say = new Map();
+  for (const m of M) { if (!m.sezon) continue; const s = say.get(m.sezon) || { o: 0, d: 0, sari: 0 }; if (m.orta) { s.o++; s.sari += m.sari; } else s.d++; say.set(m.sezon, s); }
+  const sz = [...say.keys()].sort(), sezonlar = OZET.sezonlar.filter(s => s >= sz[0] && s <= sz.at(-1) && s.length > 4);
+  if (sezonlar.length < 2) { kap.remove(); return; }
+  const W = genislik(kap), sol = 30, sag = 34, ust = 12, H = 190, alt = 22, bw = (W - sol - sag) / sezonlar.length;
+  const enb = Math.max(...[...say.values()].map(s => s.o + s.d), 1), Y = v => ust + (1 - v / enb) * (H - ust - alt);
+  const oran = sezonlar.map(s => { const z = say.get(s); return z?.o >= 3 ? z.sari / z.o : null; }), enO = Math.max(4, ...oran.filter(v => v != null));
+  const Y2 = v => ust + (1 - v / enO) * (H - ust - alt);
+  let h = "";
+  for (let v = 0; v <= enb; v += enb > 30 ? 10 : 5) h += `<line class="izgara-cizgi" x1="${sol}" x2="${W - sag}" y1="${Y(v)}" y2="${Y(v)}"/><text class="eksen-yazi" x="${sol - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let v = 0; v <= enO; v += 2) h += `<text class="eksen-yazi" x="${W - sag + 6}" y="${Y2(v) + 4}">${v}</text>`;
+  const adim = sezonlar.length > 24 ? 5 : sezonlar.length > 10 ? 2 : 1;
+  sezonlar.forEach((s, i) => {
+    const x = sol + i * bw, z = say.get(s), cx = (x + bw * .16).toFixed(1), cw = Math.max(1, bw * .68).toFixed(1);
+    if (i % adim === 0) h += `<text class="eksen-yazi" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${kisaSz(s)}</text>`;
+    if (!z) return;
+    h += `<g class="kr hk" data-s="${s}">${z.d ? `<rect class="hk-d" x="${cx}" y="${Y(z.o + z.d).toFixed(1)}" width="${cw}" height="${(Y(z.o) - Y(z.o + z.d)).toFixed(1)}" rx="2"/>` : ""}
+      ${z.o ? `<rect class="hk-o" x="${cx}" y="${Y(z.o).toFixed(1)}" width="${cw}" height="${(H - alt - Y(z.o)).toFixed(1)}" rx="2"/>` : ""}<rect class="hit" x="${x}" y="0" width="${bw}" height="${H - alt}" fill="transparent"/></g>`;
+  });
+  let d = "", ac = false;
+  oran.forEach((v, i) => { if (v == null) { ac = false; return; } d += `${ac ? "L" : "M"}${(sol + i * bw + bw / 2).toFixed(1)},${Y2(v).toFixed(1)}`; ac = true; });
+  if (d) h += `<path class="cizgi hk-cizgi" d="${d}"/>`;
+  kap.innerHTML = `<h3>Sezon sezon</h3><p class="aciklama soluk">Çubuk: yönettiği (koyu) ve yardımcı, dördüncü hakem ya da VAR olduğu (açık) maçlar. Çizgi: orta hakemlikte maç başı sarı kart (sağ eksen; en az 3 maç).</p>
+    <div class="lejant"><span><i class="anahtar kare" style="background:var(--vurgu)"></i>Orta hakem</span><span><i class="anahtar kare" style="background:color-mix(in srgb, var(--vurgu) 30%, transparent)"></i>Diğer görevler</span><span><i class="anahtar" style="background:var(--s4)"></i>Sarı / maç</span></div>
+    <svg class="grafik-svg hakem-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sezon sezon hakemlik görevleri">${h}</svg>`;
+  const svg = kap.querySelector("svg"), ip = ipucu(kap);
+  svg.addEventListener("pointermove", e => { const g = e.target.closest(".kr"); if (!g) { ip.gizle(); return; }
+    const z = say.get(g.dataset.s);
+    ip.goster(e, `<div class="ipucu-bas">${g.dataset.s}</div><div class="ipucu-satir"><b>${z.o}</b><span>orta hakem</span></div><div class="ipucu-satir"><b>${z.d}</b><span>diğer görev</span></div>${z.o ? `<div class="ipucu-satir"><b>${(z.sari / z.o).toFixed(2)}</b><span>sarı / maç</span></div>` : ""}`); });
+  svg.addEventListener("pointerleave", () => ip.gizle());
+  svg.addEventListener("click", e => { const g = e.target.closest(".kr"); if (g) location.hash = `#/sezon/${g.dataset.s}`; });
+}
+
+return { hakemGrafik, evSahipleri, galeri, eloYarisi, beklenti, ikili, derbiler, rekorZaman, ipucu, renk, siralanir, oyuncuListesi, golcuYarisi, kralCizelgesi, kariyer, genislik, sezonYil, kisaSz, azHareket };
 })();

@@ -6,6 +6,11 @@
    takımınkinden büyüğü. Puan tablosu ve yarış grafiği bu haftalarla geri sarılır. */
 (() => {
 const SVGNS = "http://www.w3.org/2000/svg";
+// başka bölümlerin (amatör) kulüp ve maç bağlantıları: ligBolumu'nun sec seçenekleri (bag, skor, ad, isaret, bolgeler);
+// kulüp kimliği sayı değilse (amatör "af…", yabancı "a…") bağlantı bunlarla kurulur
+let SEC = {};
+const bagH = (id, ad) => typeof id === "number" ? kulupBag(id, ad) : SEC.bag ? SEC.bag(id, ad) : esc(ad);
+const skorH = (m, html) => SEC.skor ? SEC.skor(m, html) : skorBag(m.id, html);
 const azHareket = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tid = (m, s) => s === "ev" ? (m.ev ?? "a" + m.evAd) : (m.dep ?? "a" + m.depAd);
 
@@ -55,9 +60,10 @@ const lh = (g, sezon) => LH.get(g) || (LH.set(g, ligHesapla(g, sezon)), LH.get(g
 const ligEk = (ad, yon) => /Ligi$/.test(ad) ? `${ad}'${yon === "e" ? "ne" : "nden"}` : `${ad}'${yon === "e" ? "e" : "den"}`;
 async function ozetCiz(kap, sezon, l, o, sec) {
   if (!kap) return;
-  const g0 = l[0], kd = g0.kademe, lig = l.length > 1 ? g0.lig.replace(/\s*[-–·]\s*\S+$/, "") || g0.lig : g0.lig;
-  const kul = id => typeof id === "number" ? KULUP.get(id)?.ad ?? "?" : String(id).slice(1);
-  const kutu = (baslik, id, ek = "") => id != null ? `<${typeof id === "number" ? `a href="#/${K}kulup/${id}"` : "div"} class="oz-kutu" style="${typeof id === "number" ? formaSerit(id) : ""}">${typeof id === "number" ? logoImg(id) : ""}<span><small>${baslik}</small><b>${esc(kul(id))}</b>${ek}</span></${typeof id === "number" ? "a" : "div"}>` : "";
+  const g0 = l[0], kd = g0.kademe, lig = l.length > 1 ? g0.lig.replace(/\s+[-–·]\s+\S+$/, "") || g0.lig : g0.lig;
+  const kul = id => typeof id === "number" ? KULUP.get(id)?.ad ?? "?" : SEC.ad ? SEC.ad(id) : String(id).slice(1);
+  const kutu = (baslik, id, ek = "") => id == null ? "" : typeof id === "number" ? `<a href="#/${K}kulup/${id}" class="oz-kutu" style="${formaSerit(id)}">${logoImg(id)}<span><small>${baslik}</small><b>${esc(kul(id))}</b>${ek}</span></a>`
+    : `<div class="oz-kutu"><span><small>${baslik}</small><b>${bagH(id, kul(id))}</b>${ek}</span></div>`;
   // 8'den uzun listeler kısaltılır: ilk 6 kulüp, gerisi "+N kulüp daha" düğmesiyle açılır; başlıkta toplam sayı
   const liste = (ids, cls, baslik, ek = () => "") => {
     if (!ids?.length) return "";
@@ -77,7 +83,7 @@ async function ozetCiz(kap, sezon, l, o, sec) {
       ${uzun ? `<button type="button" class="oz-daha" aria-expanded="false">+${bir.length - 6} grup daha</button>` : ""}</span></div>` : ""; }
   const ms = Ls.flatMap(L => L.ms), oyn = ms.filter(m => m.eg != null), takim = new Set(Ls.flatMap(L => L.takimlar));
   const ort = oyn.length ? (oyn.reduce((t, m) => t + m.eg + m.dg, 0) / oyn.length).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null;
-  const k = o.k || {}, bu = k[String(kd)] || {};
+  const k = o.k || {}, bu = SEC.bolgeler ? SEC.bolgeler(l) : k[String(kd)] || {};
   kap.innerHTML = `${bas}
     ${kd === 1 && sec.kupa != null ? kutu("Türkiye Kupası", sec.kupa) : ""}
     <div class="oz-kutu kral" hidden></div>
@@ -96,11 +102,12 @@ async function ozetCiz(kap, sezon, l, o, sec) {
 }
 
 function ligBolumu(kap, sezon, sirali, Z, sec = {}) {
+  SEC = sec;
   const o = Z[sezon] || {};
   // seviyeler: aynı yarışma + kademe bir düğme; grupları ayrı düğmeler
   const seviyeler = new Map();
   for (const g of sirali) { const k = `${g.yar}|${g.kademe ?? 9}`; (seviyeler.get(k) || seviyeler.set(k, []).get(k)).push(g); }
-  const svAd = l => l[0].yar === "T" ? `${l[0].lig}` : (l.length > 1 && /grup|·/i.test(l[0].lig) ? l[0].lig : l[0].lig.replace(/\s*[-–·]\s*\S+$/, "") || l[0].lig);
+  const svAd = l => l[0].yar === "T" ? `${l[0].lig}` : (l.length > 1 && /grup|·/i.test(l[0].lig) ? l[0].lig : l[0].lig.replace(/\s+[-–·]\s+\S+$/, "") || l[0].lig);
   const durum = { sv: [...seviyeler.keys()][0], gi: 0, takim: null, gorunum: "hafta", hafta: null };
   kap.innerHTML = `<div class="cipler lig-sec" role="tablist" aria-label="Lig">${[...seviyeler].map(([k, l]) => `<button class="cip" role="tab" data-sv="${k}">${esc(svAd(l))}${l.length > 1 ? ` <small>${l.length} grup</small>` : ""}</button>`).join("")}</div>
     <div class="cipler grup-sec" role="tablist" aria-label="Grup"></div><div class="lig-govde"></div>`;
@@ -126,8 +133,8 @@ function ligBolumu(kap, sezon, sirali, Z, sec = {}) {
     const L = lh(g, sezon);
     durum.hafta = L.sonHafta;
     const bolge = o.k?.[String(g.kademe)] || {};
-    const isaret = id => o.sampiyon === id && g.kademe === 1 && g.yar === "L" && L.sonHafta === L.toplamHafta ? ["sp", "★", "Şampiyon"]
-      : bolge.c?.includes(id) ? ["c", "↑", "Bir üst lige çıktı"] : bolge.d?.includes(id) ? ["d", "↓", "Bir alt lige düştü"] : bolge.a?.includes(id) ? ["a", "↓", "Ertesi sezon profesyonel liglerde yok"] : null;
+    const isaret = id => SEC.isaret?.(g, id) || (o.sampiyon === id && g.kademe === 1 && g.yar === "L" && L.sonHafta === L.toplamHafta ? ["sp", "★", "Şampiyon"]
+      : bolge.c?.includes(id) ? ["c", "↑", "Bir üst lige çıktı"] : bolge.d?.includes(id) ? ["d", "↓", "Bir alt lige düştü"] : bolge.a?.includes(id) ? ["a", "↓", "Ertesi sezon profesyonel liglerde yok"] : null);
     const oynanmamis = L.ms.filter(m => m.eg == null && m.durum !== "Çifte H").length;
     govde.innerHTML = `
       <div class="lig-duzen">
@@ -148,10 +155,13 @@ function ligBolumu(kap, sezon, sirali, Z, sec = {}) {
     const tbody = govde.querySelector(".lig-tablo tbody"), rng = govde.querySelector(".hafta-sec input"), out = govde.querySelector(".hafta-sec output");
     const yarisKap = govde.querySelector(".yaris"), macKap = govde.querySelector(".maclar-ic");
     const tabloCiz = () => {
-      const l = L.durum(durum.hafta), son = durum.hafta === L.sonHafta;
+      const son = durum.hafta === L.sonHafta;
+      // son haftada kaynağın resmî tablosu varsa (amatör: Maçkolik) sıra ve puanlar ondan; son 5 maç hesaplanandan
+      const hes = L.durum(durum.hafta), hm = new Map(hes.map(x => [x.id, x]));
+      const l = son && g.resmi?.length ? g.resmi.map(r => ({ ...(hm.get(r.id) || { son: [] }), ...r, ad: hm.get(r.id)?.ad ?? r.ad })) : hes;
       tbody.innerHTML = l.map((x, i) => { const s = son ? isaret(x.id) : null;
         return `<tr data-t="${esc(x.id)}" class="${s ? "bolge-" + s[0] : ""}${durum.takim === x.id ? " secili" : ""}" tabindex="0"><td class="s soluk">${i + 1}</td>
-        <td class="takim" title="${esc(x.ad)}">${s ? `<span class="bolge ${s[0]}" title="${s[2]}" aria-label="${s[2]}">${s[1]}</span>` : ""}${typeof x.id === "number" ? kulupBag(x.id, adKisa(L, x.id)) : esc(adKisa(L, x.id))}</td>
+        <td class="takim" title="${esc(x.ad)}">${s ? `<span class="bolge ${s[0]}" title="${s[2]}" aria-label="${s[2]}">${s[1]}</span>` : ""}${bagH(x.id, adKisa(L, x.id))}</td>
         <td class="s">${x.O}</td><td class="s ek2">${x.G}</td><td class="s ek2">${x.B}</td><td class="s ek2">${x.M}</td><td class="s ek">${x.AG}</td><td class="s ek">${x.YG}</td><td class="s">${x.Av > 0 ? "+" : ""}${x.Av}</td><td class="s p">${x.P}</td>
         <td class="ek form">${x.son.slice(-5).map(r => `<i class="son ${r}" aria-label="${{ G: "galibiyet", B: "beraberlik", M: "mağlubiyet" }[r]}">${r}</i>`).join("")}</td></tr>`; }).join("");
       if (out) out.innerHTML = `<b>${durum.hafta}.</b> hafta sonu${durum.hafta < L.sonHafta ? ` <button type="button" class="bag sifirla">son duruma dön</button>` : ""}`;
@@ -182,8 +192,8 @@ function ligBolumu(kap, sezon, sirali, Z, sec = {}) {
     // maçlar
     let macHafta = Math.min(L.sonHafta || 1, L.toplamHafta || 1);
     const satir = m => `<div class="tabela${durum.takim != null ? " sonuclu" : ""}">${durum.takim != null ? `<span class="son ${sonucBak(m, durum.takim)}">${sonucBak(m, durum.takim)}</span>` : ""}<span class="tarih">${tarihYaz(m.tarih)}${m.saat ? `<span class="saat">${esc(m.saat)}</span>` : ""}${durum.takim != null && m.hafta ? ` · ${m.hafta}. h` : ""}</span>
-      <span class="ev">${typeof m.ev === "number" ? logoImg(m.ev) : ""}<span>${esc(kisaAd(m.ev, m.evAd))}</span></span>${skorBag(m.id, `<b class="skor">${skorYaz(m.eg, m.dg, m.ep, m.dp, m.durum)}</b>`)}
-      <span class="dep"><span>${esc(kisaAd(m.dep, m.depAd))}</span>${typeof m.dep === "number" ? logoImg(m.dep) : ""}</span></div>`;
+      <span class="ev">${typeof m.ev === "number" ? logoImg(m.ev) : ""}<span>${typeof m.ev === "number" ? esc(kisaAd(m.ev, m.evAd)) : bagH(m.ev, m.evAd)}</span></span>${skorH(m, `<b class="skor">${skorYaz(m.eg, m.dg, m.ep, m.dp, m.durum)}</b>`)}
+      <span class="dep"><span>${typeof m.dep === "number" ? esc(kisaAd(m.dep, m.depAd)) : bagH(m.dep, m.depAd)}</span>${typeof m.dep === "number" ? logoImg(m.dep) : ""}</span></div>`;
     const sonucBak = (m, id) => { if (m.eg == null) return "N"; const ev = tid(m, "ev") === id; const a = ev ? m.eg : m.dg, b = ev ? m.dg : m.eg; return a > b ? "G" : a < b ? "M" : "B"; };
     const macCiz = () => {
       govde.querySelectorAll(".maclar-kart .gorunum .cip").forEach(b => b.classList.toggle("aktif", b.dataset.g === durum.gorunum));
@@ -299,7 +309,7 @@ function matrisHtml(L, durum) {
     if (a === b) return `<td class="mt-bos" data-r="${r}" data-c="${c}"></td>`;
     const l = hucre.get(`${a}|${b}`) || [];
     if (!l.length) return `<td data-r="${r}" data-c="${c}"></td>`;
-    return `<td data-r="${r}" data-c="${c}" class="mt ${l.length === 1 ? (l[0].eg == null ? "N" : l[0].eg > l[0].dg ? "G" : l[0].eg < l[0].dg ? "M" : "B") : "cok"}${durum.takim === a || durum.takim === b ? " secili" : ""}" title="${esc(adKisa(L, a))} – ${esc(adKisa(L, b))}${l.map(m => `\n${tarihYaz(m.tarih)}: ${m.eg ?? "–"}-${m.dg ?? "–"}`).join("")}">${l.map(m => skorBag(m.id, m.eg == null ? "·" : `${m.eg}-${m.dg}`)).join("<br>")}</td>`;
+    return `<td data-r="${r}" data-c="${c}" class="mt ${l.length === 1 ? (l[0].eg == null ? "N" : l[0].eg > l[0].dg ? "G" : l[0].eg < l[0].dg ? "M" : "B") : "cok"}${durum.takim === a || durum.takim === b ? " secili" : ""}" title="${esc(adKisa(L, a))} – ${esc(adKisa(L, b))}${l.map(m => `\n${tarihYaz(m.tarih)}: ${m.eg ?? "–"}-${m.dg ?? "–"}`).join("")}">${l.map(m => skorH(m, m.eg == null ? "·" : `${m.eg}-${m.dg}`)).join("<br>")}</td>`;
   }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 

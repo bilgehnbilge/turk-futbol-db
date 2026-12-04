@@ -1114,3 +1114,88 @@ kbd { font: 600 11px/1 Inter, system-ui, sans-serif; padding: 3px 5px; border-ra
 .iki-sutun { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .iki-sutun h3 { margin-top: 0; }
 @media (max-width: 600px) { .stad-foto img { height: 130px; } }
+.bolge.po { background: color-mix(in srgb, var(--s1) 16%, transparent); color: var(--s1); }
+/* Amatör: il kartları (Sezonlar kart dili) */
+.amator-sezon { justify-content: space-between; }
+.amator-sezon select { padding: 7px 30px 7px 12px; }
+.amator-sezon input[type=search] { max-width: 240px; }
+.il-zaman .sz-on { grid-template-columns: 150px 1fr; }
+.il-zaman .sz-on h2 { font-size: .98rem; }
+.il-kart { gap: 6px; padding-top: 12px; }
+.il-kart .sk-yil { font-size: 1.12rem; letter-spacing: -.02em; }
+.il-kart .sk-yil small { color: var(--vurgu); }
+.il-kart .il-ust { min-height: 0; }
+.il-yuk { color: var(--g); font-weight: 600; white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 720px) { .il-zaman .sz-on { grid-template-columns: 1fr; } }
+.il-kart .il-ust { display: block; text-align: left; }
+.il-kart .il-ust small { display: block; text-align: left; }
+.il-zaman .sezon-kartlar { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+/* ---------------------------------------------------------------- 1959 öncesi: zaman şeridi, yarışma başına sezon kartları, tur maçları */
+.eski-serit { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--r); box-shadow: var(--golge); padding: 14px 16px 10px; overflow-x: auto; }
+.es-sat, .es-eksen-sat { display: grid; grid-template-columns: 190px 1fr; gap: 10px; align-items: center; min-width: 720px; }
+.es-sat + .es-sat { margin-top: 4px; }
+.es-ad { font-size: 12.5px; font-weight: 600; color: var(--yazi2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 3px 0 0 var(--yr); padding-left: 8px; }
+.es-yillar, .es-eksen { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; }
+.es-eksen { margin: 0 0 6px 200px; min-width: 520px; font-size: 11px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.es-yillar a { height: 16px; border-radius: 2px; background: var(--yuzey3); }
+.es-yillar a.sp { background: color-mix(in srgb, var(--soluk) 55%, var(--yuzey3)); }
+.es-yillar a.renkli { background: linear-gradient(180deg, var(--f1) 0 60%, var(--f2) 60%); }
+.es-yillar a:hover, .es-yillar a:focus-visible { outline: 2px solid var(--yazi); outline-offset: 0; position: relative; z-index: 1; }
+.eski-yar h2 { display: flex; align-items: baseline; gap: 10px; box-shadow: inset 4px 0 0 var(--yr); padding-left: 12px; margin-bottom: 4px; }
+.eski-yar h2 small { font-size: 13px; font-weight: 500; }
+.eski-yar .not { margin: 0 0 12px; }
+.eski-turlar .po-tur + .po-tur { margin-top: 16px; }
+.eski-turlar .tabelalar { margin-top: 6px; }
+.eski-ayr { margin: -2px 0 6px; padding-left: 88px; font-size: 12.5px; }
+@media (max-width: 520px) { .eski-ayr { padding-left: 0; } }
+
+/* ---------------------------------------------------------------- stadyum: kulüp başlığı gibi görsel başlık, galeri, kartlar */
+.stad-hero { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; min-height: 300px; padding: 26px 28px;
+  border-radius: 20px; overflow: hidden; color: #fff; isolation: isolate; box-shadow: var(--golge2); margin: -4px 0 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .05) 30%, rgba(0, 0, 0, .72)), var(--foto) center / cover no-repeat, #26302b; }
+.stad-hero h1 { color: #fff; margin: 0 0 6px; font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -.04em; text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+.stad-meta { margin: 0; font-size: 15px; color: rgba(255, 255, 255, .88); }
+.stad-meta b { color: #fff; }
+.stad-hero .dugme { background: rgba(0, 0, 0, .38); border-color: rgba(255, 255, 255, .45); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.stad-hero .dugme:hover { background: rgba(0, 0, 0, .55); }
+@media (max-width: 720px) { .stad-hero { min-height: 220px; padding: 18px; border-radius: 16px; } }
+.stad-foto { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.stad-foto button { flex: none; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 10px; overflow: hidden; }
+.stad-foto button img { display: block; height: 96px; width: auto; transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+.stad-foto button:hover img, .stad-foto button:focus-visible img { transform: scale(1.05); }
+.stad-foto button:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+dialog.galeri { padding: 0; border: 0; border-radius: 14px; background: #0d0f0e; max-width: min(1100px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: hidden; }
+dialog.galeri::backdrop { background: rgba(5, 7, 6, .8); }
+dialog.galeri img { display: block; max-width: 100%; max-height: calc(100vh - 110px); margin: 0 auto; }
+.gl-alt { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; color: #ddd; font-size: 14px; }
+.gl-alt .dugme { background: #222; color: #fff; border-color: #333; }
+@media (prefers-reduced-motion: reduce) { .stad-foto button img { transition: none; } }
+.stad-kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.stad-kart { position: relative; display: block; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--yuzey2); color: #fff; box-shadow: var(--golge);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s; }
+.stad-kart img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stad-kart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .78)); }
+.stk-ic { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+.stk-ic b { font-size: 15px; line-height: 1.25; }
+.stk-ic small { font-size: 12.5px; color: rgba(255, 255, 255, .85); }
+.stad-kart:hover, .stad-kart:focus-visible { transform: translateY(-3px); box-shadow: var(--golge2); }
+@media (prefers-reduced-motion: reduce) { .stad-kart { transition: none; } }
+#evSerit { margin-bottom: 12px; }
+#evSerit .aciklama { font-size: 13px; margin: 0 0 6px; }
+/* hakem: sezon grafiği, kulüp tablosunda G-B-M çubuğu; kariyerde transfer işaretleri */
+.hakem-svg .hk-o { fill: var(--vurgu); }
+.hakem-svg .hk-d { fill: color-mix(in srgb, var(--vurgu) 30%, transparent); }
+.hakem-svg .kr.on rect:not(.hit), .hakem-svg .kr:hover rect:not(.hit) { stroke: var(--yazi); stroke-width: 1; }
+.hakem-svg .hk-cizgi { stroke: var(--s4); stroke-width: 2; fill: none; }
+.gbm-hucre { width: 22%; min-width: 90px; }
+.gbm-hucre .rm-cubuk { height: 6px; margin: 0; }
+.kariyer-svg .tm path { fill: var(--yazi2); }
+.kariyer-svg .tm:hover path { fill: var(--vurgu); }
+.rakip-mozaik .rm.secili { outline: 2px solid var(--yazi); outline-offset: 1px; }
+.rm-ad img.bayrak { margin-right: 4px; }
+.il-kart .il-ust { padding: 0; min-height: 0; }
+.il-kart .il-ust small { width: auto; max-width: none; }
+@media (max-width: 720px) { .es-sat { grid-template-columns: 110px 1fr; min-width: 560px; } .es-eksen { margin-left: 120px; min-width: 430px; } }
+/* kartlardaki boş şampiyon alanı sitenin genel .bos (boş durum: iç boşluk, ortalı) stilini almasın */
+.sezon-kart .sk-sp.bos { padding: 0; text-align: left; color: inherit; }
