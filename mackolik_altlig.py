@@ -8,6 +8,8 @@ oynanmış maçın kadro verisi istenir.
 
   python3 mackolik_altlig.py ornekle   # yarıda kalırsa aynı komut kaldığı yerden sürer
   python3 mackolik_altlig.py rapor     # ağa çıkmadan: sezon / kademe / grup başına örnek sonuçları
+  python3 mackolik_altlig.py plan      # ağa çıkmadan: tam indirmede hangi gruplar, kaç maç (tahmini), ne kadar sürer
+  python3 mackolik_altlig.py tam       # örneklemede kadro çıkan grupların BÜTÜN maçları; kaldığı yerden sürer
 
 Grup başına ~6 istek (hafta listesi, 1-2 hafta maç listesi, 4 kadro); 40 sn arayla 169 grup ~11 saat.
 Maç listeleri: raw/mackolik_altlig/fikstur/<sezon>/ ; kadrolar mackolik_kadro.py ile aynı yere
@@ -108,20 +110,36 @@ def ornekle():
     print("Bitti.", flush=True)
 
 
+def grup_durum(e, s):
+    """(inen örnek, kadrolu, olaylı, durum) — diskte o an hangi haftalar varsa onlara bakar."""
+    k = os.path.join(FIKSTUR, e)
+    if not os.path.exists(os.path.join(k, f"g{s}_haftalar.txt")):
+        return "", "", "", "denenmedi"
+    ms = [m for m, _ in grup_maclari(e, s)]
+    r = [x for x in (sonuc(m) for m in ms) if x is not None]
+    kad = sum(1 for x in r if x[0]); olay = sum(1 for x in r if x[1])
+    durum = "boş" if r and not kad else "dolu" if r and kad == len(r) else "karışık" if r else "örnek yok"
+    return len(r), kad, olay, durum
+
+
+def grup_maclari(e, s):
+    """Diskteki hafta dosyalarından grubun bitmiş maçları [(maç no, ad)], hafta sırasıyla."""
+    k = os.path.join(FIKSTUR, e)
+    hyol = os.path.join(k, f"g{s}_haftalar.txt")
+    if not os.path.exists(hyol):
+        return []
+    out, gorulen = [], set()
+    for hf in M.js_dizi(open(hyol, encoding="utf-8").read()):
+        yol = os.path.join(k, f"g{s}_h{hf[0]}.txt")
+        if os.path.exists(yol):
+            for x in M.js_dizi(open(yol, encoding="utf-8").read()):
+                if str(x[8]) in K.BITTI and str(x[0]) not in gorulen:
+                    gorulen.add(str(x[0])); out.append((str(x[0]), f"{x[4]} - {x[6]}"))
+    return out
+
+
 def rapor():
-    satir = []
-    for e, s, a, kd in gruplar():
-        k = os.path.join(FIKSTUR, e)
-        if not os.path.exists(os.path.join(k, f"g{s}_haftalar.txt")):
-            satir.append((e, kd, a, "", "", "", "denenmedi")); continue
-        ms = []
-        for f in sorted(os.listdir(k)):
-            if f.startswith(f"g{s}_h") and f != f"g{s}_haftalar.txt":
-                ms += [str(x[0]) for x in M.js_dizi(open(os.path.join(k, f), encoding="utf-8").read()) if str(x[8]) in K.BITTI]
-        r = [x for x in (sonuc(m) for m in ms) if x is not None]
-        kad = sum(1 for x in r if x[0]); olay = sum(1 for x in r if x[1])
-        durum = "boş" if r and not kad else "dolu" if r and kad == len(r) else "karışık" if r else "örnek yok"
-        satir.append((e, kd, a, len(r), kad, olay, durum))
+    satir = [(e, kd, a, *grup_durum(e, s)) for e, s, a, kd in gruplar()]
     os.makedirs(HAM, exist_ok=True)
     with open(RAPOR, "w", encoding="utf-8") as f:
         f.write("sezon\tkademe\tgrup\törnek\tkadrolu\tolaylı\tdurum\n")
@@ -133,6 +151,94 @@ def rapor():
     print(" · ".join(f"{k}: {v}" for k, v in say.items()), f"-> {RAPOR}")
 
 
+# ---- Tam indirme ------------------------------------------------------------------------------------------------
+# Seçim: örneklemede en az bir kadrolu maç çıkan gruplar (dolu / karışık). Ayrıca "boş" çıkan ama aynı kademede hem bir
+# önceki hem bir sonraki sezonu dolu olan gruplara (ör. 1987-88 2. Lig) sezonun son çeyreğinden ikinci bir örnek
+# bakılır; orada kadro çıkarsa onlar da indirilir. Sıra: 1990-91'den geriye. İnmiş maçlar yeniden istenmez.
+
+def secim(ag=False):
+    """[(sezon, sId, ad, kademe, neden)] tam indirilecek gruplar. ag=True: şüpheli boş gruplara ikinci örnek bakılır."""
+    gr = gruplar()
+    dd = {(e, s): grup_durum(e, s)[3] for e, s, a, kd in gr}
+    dolu_sezon = {(e, kd) for e, s, a, kd in gr if dd[(e, s)] in ("dolu", "karışık")}
+    def komsu(e, kd):
+        y = int(e[:4])
+        return (f"{y - 1}-{y}", kd) in dolu_sezon and (f"{y + 1}-{y + 2}", kd) in dolu_sezon
+    out = []
+    for e, s, a, kd in gr:
+        if dd[(e, s)] in ("dolu", "karışık"):
+            out.append((e, s, a, kd, dd[(e, s)]))
+        elif dd[(e, s)] == "boş" and komsu(e, kd):
+            if ag:
+                ikinci_ornek(e, s, a)
+                if grup_durum(e, s)[1]:
+                    out.append((e, s, a, kd, "ikinci örnekte kadro var")); continue
+                print(f"  {e} {a}: ikinci örnek de boş, atlanıyor", flush=True)
+            else:
+                out.append((e, s, a, kd, "şüpheli boş (ikinci örneğe bakılacak)"))
+    return sorted(out, key=lambda x: (x[0], x[3]), reverse=True)
+
+
+def ikinci_ornek(e, s, a):
+    """Sezonun son çeyreğindeki haftadan ÖRNEK kadar maç."""
+    k = os.path.join(FIKSTUR, e)
+    hf = M.js_dizi(open(os.path.join(k, f"g{s}_haftalar.txt"), encoding="utf-8").read())
+    if not hf:
+        return
+    h = hf[len(hf) * 3 // 4][0]
+    t, ag = metin(os.path.join(k, f"g{s}_h{h}.txt"),
+                  f"{M.ARSIV}/AjaxHandlers/FixtureHandler.aspx?command=getMatches&id={s}&week={h}")
+    if ag: bekle()
+    ms = [(str(x[0]), f"{x[4]} - {x[6]}") for x in M.js_dizi(t or "[]") if str(x[8]) in K.BITTI][:ORNEK]
+    for mid, ad in ms:
+        if sonuc(mid) is None:
+            K.mac_indir(mid, ad); bekle()
+    print(f"  {e} {a}: ikinci örnek (hafta {h}) {sum(1 for m, _ in ms if (sonuc(m) or (0,))[0])}/{len(ms)} kadrolu", flush=True)
+
+
+def tahmin(e, s):
+    """(hafta sayısı, tahmini maç, inen maç listesi haftası, inmiş kadro)"""
+    k = os.path.join(FIKSTUR, e)
+    hf = M.js_dizi(open(os.path.join(k, f"g{s}_haftalar.txt"), encoding="utf-8").read())
+    inen = [f for f in os.listdir(k) if f.startswith(f"g{s}_h") and not f.endswith("haftalar.txt")]
+    ms = grup_maclari(e, s)
+    ort = len(ms) / max(1, len(inen))
+    return len(hf), round(ort * len(hf)), len(inen), sum(1 for m, _ in ms if os.path.exists(K.mac_yol(m)))
+
+
+def plan():
+    sec = secim()
+    top_istek = 0
+    print(f"{'sezon':<10} kd  {'grup':<34} {'hafta':>5} {'~maç':>5} {'kalan istek':>11}  neden")
+    for e, s, a, kd, neden in sec:
+        h, m, inen_h, inen_m = tahmin(e, s)
+        kalan = (h - inen_h) + max(0, m - inen_m)
+        top_istek += kalan
+        print(f"{e:<10} {kd}.  {a:<34} {h:>5} {m:>5} {kalan:>11}  {neden}")
+    sure = top_istek * (BEKLE + 2.5) / 3600
+    print(f"{len(sec)} grup, ~{top_istek} istek -> ~{sure:.0f} saat (~{sure / 24:.1f} gün)")
+
+
+def tam():
+    sec = secim(ag=True)
+    print(f"{len(sec)} grup tam indirilecek {time.strftime('%d.%m %H:%M')}", flush=True)
+    for n, (e, s, a, kd, _) in enumerate(sec, 1):
+        k = os.path.join(FIKSTUR, e)
+        M.arsiv_gruplari_indir(k, [(s, a)])              # hafta hafta maç listeleri (inmişler atlanır)
+        ms = grup_maclari(e, s)
+        eksik = [x for x in ms if not os.path.exists(K.mac_yol(x[0]))]
+        print(f"[{n}/{len(sec)}] {e} {a}: {len(ms)} maç, {len(eksik)} indirilecek {time.strftime('%d.%m %H:%M')}", flush=True)
+        for i, (mid, ad) in enumerate(eksik, 1):
+            K.mac_indir(mid, ad)
+            if i % 50 == 0:
+                print(f"  {i}/{len(eksik)} {time.strftime('%H:%M')}", flush=True)
+            bekle()
+        r = [sonuc(m) for m, _ in ms]
+        print(f"  {e} {a}: bitti, {sum(1 for x in r if x and x[0])}/{len(ms)} kadrolu, "
+              f"{sum(1 for x in r if x is None)} inmedi {time.strftime('%H:%M')}", flush=True)
+    print("Bitti.", flush=True)
+
+
 if __name__ == "__main__":
     komut = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"ornekle": ornekle, "rapor": rapor}.get(komut, lambda: print(__doc__))()
+    {"ornekle": ornekle, "rapor": rapor, "plan": plan, "tam": tam}.get(komut, lambda: print(__doc__))()
