@@ -11,7 +11,7 @@ değişse de dosyalar geçerli kalır:
 
 raw/oyuncu.db yoksa (GitHub Actions) yalnız dizin.json yeniden yazılır; diğer dosyalar olduğu gibi kalır.
 """
-import collections, datetime, json, os, shutil, sqlite3
+import collections, datetime, json, os, re, shutil, sqlite3
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 # elle düzeltilen TFF doğum tarihleri (TFF kişi no -> tarih)
@@ -326,12 +326,8 @@ HAREKET_TUR = ["Amatör Transfer", "Filiz Lisans", "Yurt İçi Transfer", "Karş
 HAREKET_ATLA = {"Amatör Vize", "Vize"}   # her sezon yenilenen vizeler: kulüp değişmez, sayfayı şişirir
 
 
-def hareketler(c, kisi_db, okunur_kulup):
-    """TFF lisans hareketleri (kisi.db hareket; tff_kisi_ek.py ayikla) -> {kisi: [[veriliş, kulüp, tür, sözleşme baş., bitiş, yurt dışı]]}.
-    kulüp: futbol.db kulüp no (TFF kulüp numarasından, o tarihteki sezona göre) ya da bağlanamayan kulübün adı (çoğu amatör kulüp);
-    tür: HAREKET_TUR sırası ya da listede yoksa adı. Vizeler alınmaz. Sondaki boş alanlar kırpılır."""
-    if not os.path.exists(kisi_db) or not sqlite3.connect(kisi_db).execute("SELECT 1 FROM sqlite_master WHERE name='hareket'").fetchone():
-        return {}
+def tff_kulup(c):
+    """TFF kulüp no + tarih -> futbol.db kulüp no (o tarihteki sezona göre; aynı TFF numarasını sırayla iki kulüp kullanmış olabilir)."""
     tk = collections.defaultdict(list)
     for kid, no, s1, s2 in c.execute("SELECT kulup_id, kaynak_id, ilk_sezon, son_sezon FROM kulup_kimlik WHERE kaynak='tff'"):
         tk[int(str(no).split("-")[0])].append((s1 or "", s2 or "9999", kid))   # "2434-once": aynı TFF no, önceki kulüp
@@ -346,6 +342,51 @@ def hareketler(c, kisi_db, okunur_kulup):
                 if s1 <= sz <= s2:
                     return kid
         return max(l)[2]
+    return kulup
+
+
+KISALTMA = {"PGL", "AKDL", "BGGL", "BAL", "TFF", "PAF", "VAR", "U.E.F.A.", "UEFA", "FIFA"}   # ve rakamlı sözcükler (U16, U-19, A2)
+GOREV_YAZIM = {"TEKNIK": "TEKNİK", "KALECI": "KALECİ", "LIGI": "LİGİ", "FITNESS": "FİTNESS", "IDARI": "İDARİ", "ANTRENOR": "ANTRENÖR",
+               "GELIŞIM": "GELİŞİM", "ANALIST": "ANALİST", "ATLETIK": "ATLETİK"}
+
+
+def gorev_okunur(s):
+    """TFF'nin büyük harfli görev adı -> "Profesyonel takım teknik sorumlusu" (kısaltmalar korunur)."""
+    s = (s or "").strip()
+    for a, b in GOREV_YAZIM.items():
+        s = re.sub(rf"\b{a}", b, s)
+    out = []
+    for w in s.split():
+        out.append(w if w in KISALTMA or any(ch.isdigit() for ch in w) else w.replace("I", "ı").replace("İ", "i").lower())
+    r = " ".join(out)
+    return ("İ" if r[:1] == "i" else r[:1].upper()) + r[1:]
+
+
+def td_gorevleri(c, kisi_db, okunur_kulup, kisiler):
+    """TFF teknik adam görev geçmişi (kisi.db td_gorev; tff_kisi_ek.py ayikla) -> {kisi: [[kulüp, görev, başlangıç, bitiş, fesih]]},
+    en yeni görev başta. kulüp: futbol.db kulüp no ya da bağlanamayan kulübün adı. Sondaki boş alanlar kırpılır."""
+    if not os.path.exists(kisi_db) or not sqlite3.connect(kisi_db).execute("SELECT 1 FROM sqlite_master WHERE name='td_gorev'").fetchone():
+        return {}
+    kulup = tff_kulup(c)
+    out = collections.defaultdict(list)
+    for kisi, no, kad, gorev, bas, bit, fesih in sqlite3.connect(kisi_db).execute(
+            "SELECT kisi, kulup_tff, kulup_ad, gorev, bas, bit, fesih FROM td_gorev ORDER BY kisi, sira"):
+        if kisi not in kisiler:
+            continue
+        r = [kulup(no, bas) or okunur_kulup(kad or ""), gorev_okunur(gorev), bas or "", bit or "", fesih or ""]
+        while r and r[-1] == "":
+            r.pop()
+        out[kisi].append(r)
+    return out
+
+
+def hareketler(c, kisi_db, okunur_kulup):
+    """TFF lisans hareketleri (kisi.db hareket; tff_kisi_ek.py ayikla) -> {kisi: [[veriliş, kulüp, tür, sözleşme baş., bitiş, yurt dışı]]}.
+    kulüp: futbol.db kulüp no (TFF kulüp numarasından, o tarihteki sezona göre) ya da bağlanamayan kulübün adı (çoğu amatör kulüp);
+    tür: HAREKET_TUR sırası ya da listede yoksa adı. Vizeler alınmaz. Sondaki boş alanlar kırpılır."""
+    if not os.path.exists(kisi_db) or not sqlite3.connect(kisi_db).execute("SELECT 1 FROM sqlite_master WHERE name='hareket'").fetchone():
+        return {}
+    kulup = tff_kulup(c)
     tur = {t: i for i, t in enumerate(HAREKET_TUR)}
     out = collections.defaultdict(list)
     for kisi, no, kad, bas, bit, t, ver, yd in sqlite3.connect(kisi_db).execute(
@@ -357,6 +398,57 @@ def hareketler(c, kisi_db, okunur_kulup):
             r.pop()
         out[kisi].append(r)
     return out
+
+
+def tr_baslik(s):
+    """İSTANBUL -> İstanbul, AFYONKARAHİSAR -> Afyonkarahisar"""
+    return " ".join(w[:1] + w[1:].replace("I", "ı").replace("İ", "i").lower() for w in s.split())
+
+
+HAKEM_ROL = ["Hakem", "1. Yardımcı Hakem", "2. Yardımcı Hakem", "Dördüncü Hakem", "VAR", "AVAR", "5. Hakem", "6. Hakem"]
+
+
+def hakemleri_yaz(hakem, tersi, m_, olay, tff):
+    """Hakem sayfaları: tff/h/<kişi no % 200>.json {kişi: {ad, d: [doğum, yer], kk: [klasman, bölge], m: [[maç, tarih, sezon,
+    yarışma, kademe, ev, deplasman, ev gol, dep gol, durum, görev, sarı, kırmızı], ...]}}. Görev HAKEM_ROL sırası (listede yoksa adı);
+    kartlar yalnız orta hakem olduğu maçlarda (TFF maç sayfasındaki kartlar)."""
+    kisi_db = os.path.join(KOK, "raw", "kisi.db")
+    kc = sqlite3.connect(kisi_db) if os.path.exists(kisi_db) else None
+    tablo = lambda a: kc is not None and kc.execute("SELECT 1 FROM sqlite_master WHERE name=?", (a,)).fetchone()
+    kb = {k: (DOGUM_DUZELT.get(k, d), y) for k, d, y in kc.execute("SELECT kisi, dogum, yer FROM kisi")} if tablo("kisi") else {}
+    kart = {k: (kl, b) for k, kl, b in kc.execute("SELECT kisi, klasman, bolge FROM hakem_kart")} if tablo("hakem_kart") else {}
+    rol = {r: i for i, r in enumerate(HAKEM_ROL)}
+    H = {}
+    for t, l in hakem.items():
+        f = tersi[t][0]
+        m = m_[f]
+        for x in l:
+            if len(x) < 3:
+                continue
+            ad, g, kisi = x
+            h = H.setdefault(kisi, {"ad": ad, "m": []})
+            if (m["tarih"] or "") >= h.get("_t", ""):
+                h["ad"], h["_t"] = ad, m["tarih"] or ""
+            r = [f, m["tarih"], m["sezon"], YAR[m["yarisma"]], m["kademe"] or 0, m["ev_kulup"], m["dep_kulup"], m["ev_gol"], m["dep_gol"],
+                 m["durum"] or "", rol.get(g, g)]
+            if g == "Hakem":
+                r += [sum(1 for o_ in olay.get(t, ()) if o_[1] == "Y"), sum(1 for o_ in olay.get(t, ()) if o_[1] in ("R", "YR"))]
+            H[kisi]["m"].append(r)
+    kova = collections.defaultdict(dict)
+    for kisi, h in H.items():
+        h.pop("_t", None)
+        h["m"].sort(key=lambda r: (r[1] or "", r[0]), reverse=True)
+        if kisi in kb and any(kb[kisi]):
+            h["d"] = list(kb[kisi])
+        if kisi in kart:
+            h["kk"] = [kart[kisi][0] or "", tr_baslik(kart[kisi][1] or "")]
+        kova[kisi % 200][kisi] = h
+    hdir = os.path.join(tff, "h")
+    if os.path.isdir(hdir):
+        shutil.rmtree(hdir)
+    for b, d in kova.items():
+        yaz(os.path.join(hdir, f"{b}.json"), {"hakem": d})
+    print(f"hakem sayfaları: {len(H)} kişi, {sum(len(h['m']) for h in H.values())} görev")
 
 
 def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
@@ -467,7 +559,7 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
     hakem = collections.defaultdict(list)
     for mac, kisi, a, gorev in o.execute("SELECT mac, kisi, ad, gorev FROM hakem"):
         if int(mac) in tersi:
-            hakem[int(mac)].append([okunur(a), (gorev or "").split("(")[-1]])
+            hakem[int(mac)].append([okunur(a), (gorev or "").split("(")[-1], *([kisi] if kisi else [])])
     bilgi = {int(m): (s, u) for m, s, u in o.execute("SELECT mac, stad, gol_uyum FROM mac_bilgi")}
 
     # ---- maç dosyaları
@@ -504,6 +596,9 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
         kisiler = {p[1] for r in d.values() for taraf in r["k"] for p in taraf} | {x[4] for r in d.values() for x in r["o"]} | \
                   {x[5] for r in d.values() for x in r["o"] if x[5]}
         yaz(os.path.join(mdir, f"{b}.json"), {"ad": {k_: okunur(ad.get(k_, "")) for k_ in kisiler if k_}, "mac": d})
+
+    if erkek:
+        hakemleri_yaz(hakem, tersi, m_, olay, tff)
 
     # ---- oyuncu kariyerleri: sezon x kulüp x yarışma
     O = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 12))   # kisi -> anahtar -> [mac, ilk11, gol, pen, kk, sari, kirmizi, dakika, yedek, kaleci maç, gol yemeden, yenen gol]

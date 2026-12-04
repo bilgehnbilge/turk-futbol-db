@@ -284,7 +284,15 @@ def teknik_aktar(maclar, okunur):
                 elif once and ((len(once) == 1 and once[0][2] >= 10) or (once[0][2] >= 30 and all(r[2] <= 3 for r in once[1:]))):   # teknik direktörlükten önce başlamış tek oyuncu ya da çok maçlı tek oyuncu (ötekiler 1-3 maçlık adaş)
                     oy_[k_] = once[0][0]
     print(f"teknik direktör - oyuncu birleşmesi: {len(oy_)} kişi")
-    yaz(os.path.join(CIKTI, "teknik.json"), {"kisi": kisi, "tff": ant_, "oyuncu": oy_, "alanlar": ["kisi", "mac", "kulup", "sezon", "yarisma", "attigi", "yedigi", "tarih"],
+    # TFF görev geçmişi (kisi.db td_gorev): kişi anahtarı -> [[kulüp, görev, başlangıç, bitiş, fesih], ...] en yeni başta
+    gorev = {}
+    if ant_:
+        g_ = tff_detay.td_gorevleri(sqlite3.connect(DB), os.path.join(KOK, "raw", "kisi.db"), okunur, {int(a) for a in ant_ if a.isdigit()})
+        for a, k_ in ant_.items():
+            if a.isdigit() and int(a) in g_:
+                gorev.setdefault(k_, g_[int(a)])
+    print(f"teknik direktör görev geçmişi: {len(gorev)} kişi, {sum(map(len, gorev.values()))} görev")
+    yaz(os.path.join(CIKTI, "teknik.json"), {"kisi": kisi, "tff": ant_, "oyuncu": oy_, "gorev": gorev, "alanlar": ["kisi", "mac", "kulup", "sezon", "yarisma", "attigi", "yedigi", "tarih"],
                                              "maclar": sorted(satir, key=lambda x: (x[0], x[7] or ""))})
 
 

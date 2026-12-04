@@ -293,6 +293,7 @@ const yollar = [
   [/^#\/oyuncu\/(a\d+)$/, id => oyuncuSayfa(null, id)],
   [/^#\/karsilastir$/, karsilastirSayfa],
   [/^#\/oyuncular(?:\/(\w+))?(?:\/(\w+))?$/, (s, k) => oyuncularSayfa(s || "gol", k || "tum")],
+  [/^#\/hakem\/(\d+)$/, id => hakemSayfa(+id)],
   [/^#\/hakkinda$/, hakkindaSayfa],
 ];
 async function yonlendir() {
@@ -1083,7 +1084,7 @@ async function tffMacAl(id) {
   const ilkGorev = r.h.find(h => h[1] === "Hakem");
   return {
     id, tarih, saat, sezon, lig, tur, ev, dep, skor, stad: r.s, kaynak: r.q || "TFF", olayKaynak: r.oq, tff: t, uyum: r.u, oyuncuOnek: "k",
-    hakem: ilkGorev ? ilkGorev[0] : null, hakemler: r.h,
+    hakem: ilkGorev ? ilkGorev[0] : null, hakemNo: ilkGorev?.[2], hakemler: r.h,
     kadro: r.k.map(l => l.map(([forma, k, ilk11]) => [forma, ad(k), ilk11, 0, k])),
     teknik: r.t.map(l => l.map(([k, a]) => BOLUM === "erkek" ? [a, "a" + k] : a)),   // kadın bölümünde teknik direktör sayfası yok
     olay: r.o.map(([taraf, tur, dk, ek, k1, k2, tip]) => [taraf, TUR[tur], dk, ek || null, ad(k1), k2 ? ad(k2) : null,
@@ -1181,9 +1182,9 @@ function macCiz(d) {
       <span><i aria-hidden="true">📅</i>${tarihYaz(d.tarih)}${d.saat ? ` · ${esc(d.saat)}` : ""}</span>
       ${d.stad ? `<span><i aria-hidden="true">🏟</i>${esc(d.stad)}${d.sehir ? `, ${esc(d.sehir)}` : ""}</span>` : ""}
       ${d.seyirci ? `<span><i aria-hidden="true">👥</i>${sayiYaz(d.seyirci)} seyirci</span>` : ""}
-      ${d.hakem ? `<span><i aria-hidden="true">🧑‍⚖️</i>${esc(d.hakem)}${d.hakem_ulke && ULKE[d.hakem_ulke] ? ` <small class="soluk">(${ULKE[d.hakem_ulke][0]})</small>` : ""}</span>` : ""}
+      ${d.hakem ? `<span><i aria-hidden="true">🧑‍⚖️</i>${hakemBag(d.hakem, d.hakemNo)}${d.hakem_ulke && ULKE[d.hakem_ulke] ? ` <small class="soluk">(${ULKE[d.hakem_ulke][0]})</small>` : ""}</span>` : ""}
     </div>
-    ${d.hakemler && d.hakemler.length > 1 ? `<div class="mac-hakemler soluk">${d.hakemler.filter(h => h[1] !== "Hakem").map(h => `${esc(h[1])}: ${esc(h[0])}`).join(" · ")}</div>` : ""}
+    ${d.hakemler && d.hakemler.length > 1 ? `<div class="mac-hakemler soluk">${d.hakemler.filter(h => h[1] !== "Hakem").map(h => `${esc(h[1])}: ${hakemBag(h[0], h[2])}`).join(" · ")}</div>` : ""}
   </div>
   ${d.uyum === "uyumsuz" ? `<p class="uyari bolum">TFF'nin bu maç için verdiği gol listesi skorla uyuşmuyor; kaynakta bir yazım hatası var. Goller TFF'de yazıldığı gibi gösteriliyor.</p>` : ""}
   ${d.uyum === "yok" ? `<p class="soluk not bolum">TFF bu maçın gollerini kaydetmemiş.</p>` : ""}
@@ -1288,6 +1289,87 @@ function kadinAvrupaHtml(l, M) {
 // TFF lisans hareketleri (oyuncu sayfası): [veriliş, kulüp no ya da adı, tür (HAREKET_TUR sırası ya da adı), sözleşme baş., bitiş, yurt dışına çıkış]
 const HAREKET_TUR = ["Amatör transfer", "Filiz lisans", "Yurt içi transfer", "Karşılıklı sona erdirme", "Profesyonelliğe geçiş",
   "Sözleşme yenileme", "Amatöre dönüş", "Geçici transfer (kiralık)", "Uzatma", "Yurt dışı transfer", "Tedbir kaldırma", "Fesih"];
+// teknik direktörün TFF görev geçmişi (data/teknik.json gorev): [kulüp, görev, başlangıç, bitiş, fesih], en yeni başta
+function gorevHtml(l) {
+  if (!l.length) return "";
+  const satir = ([k, g, b, s, f]) => `<tr><td class="ad">${typeof k === "number" ? kulupBag(k) : esc(k || "")}</td><td class="ad">${esc(g || "")}</td>
+    <td class="soluk">${b ? tarihYaz(b) : "…"} – ${f ? `${tarihYaz(f)} <small>(fesih)</small>` : s ? tarihYaz(s) : "…"}</td></tr>`;
+  const bas = `<thead><tr><th class="ad">Kulüp</th><th class="ad">Görev</th><th>Tarih</th></tr></thead>`;
+  return `<h2 class="bolum">Görev geçmişi <small class="soluk" style="font-weight:400;font-size:14px">— TFF kayıtları, altyapı ve amatör takımlar dahil</small></h2>
+  <div class="tablo-kap"><table class="tablo">${bas}<tbody>${l.slice(0, 15).map(satir).join("")}</tbody></table></div>
+  ${l.length > 15 ? `<details class="donus-hepsi"><summary>${l.length - 15} görev daha</summary><div class="tablo-kap"><table class="tablo"><tbody>${l.slice(15).map(satir).join("")}</tbody></table></div></details>` : ""}`;
+}
+// ---------------------------------------------------------------- hakem sayfası (data/tff/h: TFF maç sayfalarındaki hakem kadroları)
+const HAKEM_ROL = ["Hakem", "1. Yardımcı Hakem", "2. Yardımcı Hakem", "Dördüncü Hakem", "VAR", "AVAR", "5. Hakem", "6. Hakem"];
+const hakemBag = (ad, no) => BOLUM === "erkek" && no ? `<a class="bag" href="#/hakem/${no}">${esc(ad)}</a>` : esc(ad);
+async function hakemSayfa(kisi) {
+  icerik.innerHTML = `<div class="yukleniyor">Yükleniyor…</div>`;
+  const h = (await al(`data/tff/h/${kisi % 200}.json?s=${OZET.surum || ""}`).catch(() => ({ hakem: {} }))).hakem[kisi];
+  if (!h) { icerik.innerHTML = `<div class="bos">Hakem bulunamadı.</div>`; return; }
+  document.title = `${h.ad} · Hakem · Türk Futbol Arşivi`;
+  const M = h.m.map(([id, tarih, sezon, yar, kademe, ev, dep, a, y, durum, rol, sari, kirmizi]) =>
+    ({ id, tarih, sezon, yar, kademe, ev, dep, a, y, durum, rol: typeof rol === "number" ? HAKEM_ROL[rol] : rol, orta: rol === 0, sari: sari || 0, kirmizi: kirmizi || 0 }));
+  const O = M.filter(m => m.orta);
+  const say = (l, f) => l.filter(f).length;
+  const yard = m => m.rol === "1. Yardımcı Hakem" || m.rol === "2. Yardımcı Hakem", var_ = m => m.rol === "VAR" || m.rol === "AVAR", dord = m => m.rol === "Dördüncü Hakem";
+  const sarı = O.reduce((t, m) => t + m.sari, 0), kirm = O.reduce((t, m) => t + m.kirmizi, 0);
+  const ilk = M.at(-1)?.sezon || "", son = M[0]?.sezon || "";
+  const [dg, dyer] = h.d || [], [klasman, bolge] = h.kk || [];
+  const dogumYaz = dg ? (["01-01", "07-01"].includes(dg.slice(5)) ? dg.slice(0, 4) : tarihYaz(dg)) : null;
+  const yarAd = m => tffYarAd(m.yar, m.kademe);
+  const grupla = (l, f) => [...l.reduce((g, m) => { const k = f(m); return g.set(k, [...(g.get(k) || []), m]); }, new Map())];
+  const evdeki = l => ({ e: say(l, m => m.a > m.y), b: say(l, m => m.a != null && m.a === m.y), d: say(l, m => m.a < m.y) });
+  // sezon sezon: görevlerine göre maç sayısı, orta hakemlikte kart
+  const sezonlar = grupla(M, m => m.sezon).sort((a, b) => b[0].localeCompare(a[0]));
+  const sezSatir = ([sz, l]) => { const o = l.filter(m => m.orta);
+    return `<tr><td><a class="bag" href="#/sezon/${sz}">${sz}</a></td><td class="ad soluk">${[...new Set([...l].sort((a, b) => (a.yar === "L" ? "L" + a.kademe : a.yar).localeCompare(b.yar === "L" ? "L" + b.kademe : b.yar)).map(yarAd))].join(", ")}</td>
+      <td class="s"><b>${o.length || ""}</b></td><td class="s">${say(l, yard) || ""}</td><td class="s">${say(l, dord) || ""}</td><td class="s">${say(l, var_) || ""}</td>
+      <td class="s">${o.reduce((t, m) => t + m.sari, 0) || ""}</td><td class="s">${o.reduce((t, m) => t + m.kirmizi, 0) || ""}</td></tr>`; };
+  // yarışmaya göre (orta hakem): ev sahibi / beraberlik / deplasman, kart
+  const yarlar = grupla(O, m => m.yar === "L" ? "L" + m.kademe : m.yar).sort((a, b) => a[0].localeCompare(b[0]));
+  const yarSatir = (bas, l) => { const e = evdeki(l), s = l.reduce((t, m) => t + m.sari, 0), k = l.reduce((t, m) => t + m.kirmizi, 0);
+    return `<tr><td class="ad">${bas}</td><td class="s"><b>${l.length}</b></td><td class="s">${e.e}</td><td class="s">${e.b}</td><td class="s">${e.d}</td>
+      <td class="s">%${yuzde(e.e, l.length)}</td><td class="s">${s}</td><td class="s">${k}</td><td class="s">${l.length ? (s / l.length).toFixed(2) : "–"}</td></tr>`; };
+  // kulüplere göre (orta hakem): o kulübün maçlarındaki sonuçları
+  const kul = [...O.reduce((g, m) => { for (const [k, biz, onlar] of [[m.ev, m.a, m.y], [m.dep, m.y, m.a]]) { const x = g.get(k) || { O: 0, G: 0, B: 0, M: 0 };
+      x.O++; if (biz != null) x[sonuc(biz, onlar)]++; g.set(k, x); } return g; }, new Map())].sort((a, b) => b[1].O - a[1].O || a[0] - b[0]);
+  const kulSatir = ([k, x]) => `<tr><td class="ad">${kulupBag(k)}</td><td class="s"><b>${x.O}</b></td><td class="s">${x.G}</td><td class="s">${x.B}</td><td class="s">${x.M}</td><td class="s">%${yuzde(x.G, x.O)}</td></tr>`;
+  const kb = id => id != null && KULUP.has(id) ? `<a class="bag" href="#/kulup/${id}">${esc(kulupAd(id))}</a>` : `<span>${esc(kulupAd(id))}</span>`;
+  const macSatir = m => { const skor = m.a == null ? "–" : `${m.a} - ${m.y}${m.durum === "Hük." ? ` <small class="soluk">(H)</small>` : ""}`;
+    return `<div class="tabela" title="${esc(yarAd(m))}${m.orta ? "" : " · " + esc(m.rol)}"><span class="tarih">${tarihYaz(m.tarih)}</span>
+      <span class="ev">${logoImg(m.ev, "logo-k", kulupAd(m.ev))}${kb(m.ev)}</span>
+      ${detayVar(m.id) ? `<a class="skor bagli" href="#/mac/${m.id}" title="Maç ayrıntısı">${skor}</a>` : `<b class="skor">${skor}</b>`}
+      <span class="dep">${kb(m.dep)}${logoImg(m.dep, "logo-k", kulupAd(m.dep))}</span></div>`; };
+  const macListe = (l, n) => `<div class="tabelalar">${l.slice(0, n).map(macSatir).join("")}</div>
+    ${l.length > n ? `<details class="donus-hepsi"><summary>${l.length - n} maç daha</summary><div class="tabelalar">${l.slice(n).map(macSatir).join("")}</div></details>` : ""}`;
+  const diger = M.filter(m => !m.orta);
+  icerik.innerHTML = `
+  <div class="sayfa-bas"><div><h1>${esc(h.ad)}</h1>
+    <p class="soluk">Hakem · ${ilk.slice(0, 4)}–${son.slice(5) || son.slice(0, 4)}${klasman ? ` · ${esc(klasman)}` : ""}${bolge ? ` · ${esc(bolge)}` : ""}</p>
+    ${dogumYaz || dyer ? `<p class="soluk">Doğum: ${[dogumYaz, dyer ? esc(okunurYer(dyer)) : ""].filter(Boolean).join(", ")}</p>` : ""}</div></div>
+  <div class="kart bolum"><div class="ozet-sat">
+    <div><b>${sayiYaz(O.length)}</b><span>Orta hakem</span></div><div><b>${sayiYaz(say(M, yard))}</b><span>Yardımcı hakem</span></div>
+    <div><b>${sayiYaz(say(M, dord))}</b><span>Dördüncü hakem</span></div>${say(M, var_) ? `<div><b>${say(M, var_)}</b><span>VAR / AVAR</span></div>` : ""}
+    ${O.length ? `<div><b>${sayiYaz(sarı)}</b><span>Sarı kart</span></div><div><b>${kirm}</b><span>Kırmızı kart</span></div>
+      <div><b>${(sarı / O.length).toFixed(2)}</b><span>Maç başı sarı</span></div>` : ""}</div></div>
+  ${O.length ? `<h2 class="bolum">Orta hakem olarak</h2>
+  <div class="tablo-kap"><table class="tablo"><thead><tr><th class="ad">Yarışma</th><th class="s">Maç</th><th class="s" title="Ev sahibi kazandı">Ev</th><th class="s" title="Beraberlik">B</th>
+    <th class="s" title="Deplasman kazandı">Dep.</th><th class="s" title="Ev sahibinin kazandığı maçların oranı">Ev %</th><th class="s">Sarı</th><th class="s" title="Kırmızı kart (ikinci sarıdan dahil)">Kırm.</th><th class="s">Sarı / maç</th></tr></thead>
+    <tbody>${yarlar.map(([, l]) => yarSatir(esc(yarAd(l[0])), l)).join("")}${yarlar.length > 1 ? yarSatir("<b>Toplam</b>", O).replace("<tr>", '<tr class="toplam">') : ""}</tbody></table></div>
+  <h3 class="bolum">Kulüplere göre <small class="soluk" style="font-weight:400">— yönettiği maçlarda kulübün sonuçları</small></h3>
+  <div class="tablo-kap"><table class="tablo"><thead><tr><th class="ad">Kulüp</th><th class="s">Maç</th><th class="s">G</th><th class="s">B</th><th class="s">M</th><th class="s">G%</th></tr></thead>
+    <tbody>${kul.slice(0, 12).map(kulSatir).join("")}</tbody></table></div>
+  ${kul.length > 12 ? `<details class="donus-hepsi"><summary>${kul.length - 12} kulüp daha</summary><div class="tablo-kap"><table class="tablo"><tbody>${kul.slice(12).map(kulSatir).join("")}</tbody></table></div></details>` : ""}` : ""}
+  <h2 class="bolum">Sezon sezon</h2>
+  <div class="tablo-kap"><table class="tablo"><thead><tr><th>Sezon</th><th class="ad">Yarışma</th><th class="s">Orta hakem</th><th class="s">Yardımcı</th><th class="s" title="Dördüncü hakem">4. hakem</th>
+    <th class="s">VAR</th><th class="s" title="Orta hakem olduğu maçlarda">Sarı</th><th class="s" title="Orta hakem olduğu maçlarda">Kırm.</th></tr></thead>
+    <tbody>${sezonlar.map(sezSatir).join("")}</tbody></table></div>
+  ${O.length ? `<h2 class="bolum">Yönettiği maçlar</h2>${macListe(O, 20)}` : ""}
+  ${diger.length ? `<h2 class="bolum">Diğer görevleri <small class="soluk" style="font-weight:400;font-size:14px">— yardımcı, dördüncü hakem, VAR</small></h2>${macListe(diger, 10)}` : ""}
+  <p class="soluk not bolum">Kaynak: TFF maç sayfaları (profesyonel ligler 1990-91'den, Profesyonelliğe Geçiş Ligi, Türkiye Kupası) ve
+    <a class="bag" href="https://www.tff.org/Default.aspx?pageId=72&hakemId=${kisi}" target="_blank" rel="noopener">TFF hakem sayfası</a> (klasman ve bölge bugünkü kayıttır).
+    Kartlar TFF maç sayfasında yazanlardır; ikinci sarıdan kırmızı, kırmızı olarak sayıldı.</p>`;
+}
 function lisansHtml(h) {
   if (!h || !h.length) return "";
   const satir = r => {
@@ -1699,6 +1781,7 @@ async function oyuncuSayfa(no, tdNo, hedef) {
       const [sz, kid] = k.split("|");
       return satirT(`<a class="bag" href="#/${K}sezon/${sz}">${sz}</a>`, ozetle(l), `<td class="ad">${kulupBag(+kid)}</td><td class="soluk">${[...new Set(l.map(m => YAR_TD[m.yar]))].join(", ")}</td>`);
     }).join("")}</tbody></table></div>
+    ${gorevHtml([...tKeys].flatMap(k => T.gorev?.[k] || []))}
     <p class="soluk not">Lig ve kupa maçları TFF maç sayfalarından (dört profesyonel lig 1990-91'den, Türkiye Kupası 1990-2007 ve 2007 sonrası özel kupalar${MK_NOT()}), Avrupa maçları UEFA'dan. Maç başı puan bütün sezonlarda galibiyet 3 puanla hesaplandı; hükmen maçlar dahil değil.</p>`;
   })();
   const html = `
