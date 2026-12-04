@@ -1106,3 +1106,11 @@ kbd { font: 600 11px/1 Inter, system-ui, sans-serif; padding: 3px 5px; border-ra
 .ro-sat { cursor: pointer; }
 .ro-sat:hover td, .ro-sat:focus-visible td { background: var(--yuzey2, rgba(127,127,127,.08)); }
 .ro-ayr td { padding-top: 0; line-height: 1.6; }
+/* stadyum sayfası: fotoğraf şeridi, iki sütun */
+.stad-foto { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.stad-foto a { flex: 0 0 auto; scroll-snap-align: start; border-radius: var(--r2); overflow: hidden; background: var(--yuzey2); }
+.stad-foto img { display: block; height: 180px; width: auto; max-width: 320px; object-fit: cover; transition: transform .25s; }
+.stad-foto a:hover img { transform: scale(1.04); }
+.iki-sutun { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.iki-sutun h3 { margin-top: 0; }
+@media (max-width: 600px) { .stad-foto img { height: 130px; } }

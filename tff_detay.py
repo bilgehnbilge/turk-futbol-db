@@ -463,6 +463,84 @@ def hakemleri_yaz(hakem, tersi, m_, olay, tff, kadin=False, okunur_kulup=lambda 
     print(f"hakem sayfaları: {len(H)} kişi, {sum(len(h['m']) for h in H.values())} görev")
 
 
+STAD_TFF = os.path.join(KOK, "stad_tff.json")   # tff_stad.py ayikla: TFF stadyum bilgileri, maç -> stadyum bağlantısı
+
+
+def stad_bagla(bilgi, tersi):
+    """TFF maç no -> TFF stadyum no. Önce indirilmiş maç sayfalarındaki bağlantı (stad_tff.json "mac"), yoksa (botun yeni
+    maçları) maç sayfasındaki stad adı yalnız tek stadyuma gidiyorsa ("ad")."""
+    if not os.path.exists(STAD_TFF):
+        return {}, {}
+    S = json.load(open(STAD_TFF, encoding="utf-8"))
+    no_ = {}
+    for no, l in S["mac"].items():
+        t = 0
+        for d in l:
+            t += d
+            no_[t] = no
+    out = {}
+    for t in tersi:
+        no = no_.get(t) or S["ad"].get((bilgi.get(t) or (None,))[0] or "")
+        if no:
+            out[t] = no
+    return out, S["stad"]
+
+
+def stadlari_yaz(stad_no, stad_bilgi, bilgi, tersi, m_, tff, kadin=False, okunur_kulup=lambda a: a):
+    """Stadyum sayfaları: tff/st/<no % 100>.json {"stad": {no: {ad, sehir, b: {TFF bilgileri}, f: fotoğraf sayısı,
+    m: [[maç, tarih, sezon, yarışma, kademe, ev, deplasman, ev gol, dep gol, durum], ...]}}} (kadında yarışma "W", kademe
+    yerine lig adı, dosyada kulüp adları). Fotoğraflar docs/stadfoto/<no>/<sıra>.jpg (tff_stad.py site).
+    Dizin: tff/stadlar.json {"stad": [[no, ad, şehir, kapasite, ilk sezon, son sezon, maç, fotoğraf]]}"""
+    St = {}
+    adlar = collections.defaultdict(collections.Counter)
+    for t, no in stad_no.items():
+        f = tersi[t][0]
+        m = m_[f]
+        s = St.setdefault(no, {"m": []})
+        a = (bilgi.get(t) or (None,))[0]
+        if a:
+            adlar[no][a] += 1
+        s["m"].append([f, m["tarih"], m["sezon"], *(["W", m["lig"]] if kadin else [YAR[m["yarisma"]], m["kademe"] or 0]),
+                       m["ev_kulup"], m["dep_kulup"], m["ev_gol"], m["dep_gol"], m["durum"] or ""])
+    kova = collections.defaultdict(dict)
+    dizin = []
+    kul_ad = {}
+    for no, s in St.items():
+        s["m"].sort(key=lambda r: (r[1] or "", r[0]), reverse=True)
+        b = {k: v for k, v in (stad_bilgi.get(no) or {}).items() if k not in ("mac", "foto", "ad")}
+        a_ = adlar[no].most_common(1)[0][0] if adlar[no] else ""
+        parca = [x.strip() for x in a_.split(" - ")]
+        if stad_bilgi.get(no, {}).get("ad"):
+            s["ad"] = okunur_kulup(stad_bilgi[no]["ad"])
+        else:
+            s["ad"] = okunur_kulup(parca[0] or a_)
+        sehir = b.pop("sehir", None) or (parca[1] if len(parca) > 1 else "")
+        if sehir:
+            s["sehir"] = tr_baslik(sehir)
+        for k in ("aciklama", "koltuk"):
+            if k in b:
+                b[k] = b[k][:1].upper() + b[k][1:]
+        if b:
+            s["b"] = b
+        nf = len(stad_bilgi.get(no, {}).get("foto") or [])
+        if nf:
+            s["f"] = nf
+        if kadin:
+            for r in s["m"]:
+                for i, k in ((5, "ev_adi"), (6, "dep_adi")):
+                    kul_ad.setdefault(r[i], okunur_kulup(m_[r[0]][k]))
+        kova[int(no) % 100][no] = s
+        dizin.append([int(no), s["ad"], s.get("sehir", ""), b.get("kapasite") or 0, s["m"][-1][2], s["m"][0][2], len(s["m"]), nf])
+    sdir = os.path.join(tff, "st")
+    if os.path.isdir(sdir):
+        shutil.rmtree(sdir)
+    for k, d in kova.items():
+        kl = {r[i] for s in d.values() for r in s["m"] for i in (5, 6)}
+        yaz(os.path.join(sdir, f"{k}.json"), {"stad": d, **({"kulup": {x: kul_ad[x] for x in kl if x in kul_ad}} if kadin else {})})
+    yaz(os.path.join(tff, "stadlar.json"), {"stad": sorted(dizin, key=lambda x: -x[6])})
+    print(f"stadyum sayfaları: {len(St)} stadyum, {len(stad_no)} maç")
+
+
 def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
     okunur = kisi_okunur_kur(o, okunur_kulup)
     m_ = {m["id"]: m for m in maclar}
@@ -573,6 +651,7 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
         if int(mac) in tersi:
             hakem[int(mac)].append([okunur(a), (gorev or "").split("(")[-1], *([kisi] if kisi else [])])
     bilgi = {int(m): (s, u) for m, s, u in o.execute("SELECT mac, stad, gol_uyum FROM mac_bilgi")}
+    stad_no, stad_bilgi = stad_bagla(bilgi, tersi)
 
     # ---- maç dosyaları
     kova = collections.defaultdict(dict)
@@ -593,6 +672,8 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
                  "k": [k[0], k[1]], "o": ol, "t": [tk[0], tk[1]], "h": hakem[t]}
         if stad:
             kayit["s"] = okunur_kulup(stad)
+        if t in stad_no:
+            kayit["sn"] = int(stad_no[t])
         if uyum in ("uyumsuz", "yok") and t not in mk_olay and t not in mk_kadro:
             kayit["u"] = uyum
         if t in mk_kadro:
@@ -610,6 +691,7 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
         yaz(os.path.join(mdir, f"{b}.json"), {"ad": {k_: okunur(ad.get(k_, "")) for k_ in kisiler if k_}, "mac": d})
 
     hakemleri_yaz(hakem, tersi, m_, olay, tff, kadin=not erkek, okunur_kulup=okunur_kulup)
+    stadlari_yaz(stad_no, stad_bilgi, bilgi, tersi, m_, tff, kadin=not erkek, okunur_kulup=okunur_kulup)
 
     # ---- oyuncu kariyerleri: sezon x kulüp x yarışma
     O = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 12))   # kisi -> anahtar -> [mac, ilk11, gol, pen, kk, sari, kirmizi, dakika, yedek, kaleci maç, gol yemeden, yenen gol]
