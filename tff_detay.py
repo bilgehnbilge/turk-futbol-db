@@ -408,10 +408,12 @@ def tr_baslik(s):
 HAKEM_ROL = ["Hakem", "1. Yardımcı Hakem", "2. Yardımcı Hakem", "Dördüncü Hakem", "VAR", "AVAR", "5. Hakem", "6. Hakem"]
 
 
-def hakemleri_yaz(hakem, tersi, m_, olay, tff):
+def hakemleri_yaz(hakem, tersi, m_, olay, tff, kadin=False, okunur_kulup=lambda a: a):
     """Hakem sayfaları: tff/h/<kişi no % 200>.json {kişi: {ad, d: [doğum, yer], kk: [klasman, bölge], m: [[maç, tarih, sezon,
     yarışma, kademe, ev, deplasman, ev gol, dep gol, durum, görev, sarı, kırmızı], ...]}}. Görev HAKEM_ROL sırası (listede yoksa adı);
-    kartlar yalnız orta hakem olduğu maçlarda (TFF maç sayfasındaki kartlar)."""
+    kartlar yalnız orta hakem olduğu maçlarda (TFF maç sayfasındaki kartlar). Kadın bölümünde (kadin/tff/h) yarışma "W", kademe yerine
+    lig adı; dosyada kulüp adları da ("kulup": {no: ad}) — site hakem sayfası iki bölümü birleştirir.
+    Arama dizini: tff/hakemler.json {"hakem": [[kişi, ad, ilk sezon, son sezon, orta hakem maçı, bütün görevler], ...]}"""
     kisi_db = os.path.join(KOK, "raw", "kisi.db")
     kc = sqlite3.connect(kisi_db) if os.path.exists(kisi_db) else None
     tablo = lambda a: kc is not None and kc.execute("SELECT 1 FROM sqlite_master WHERE name=?", (a,)).fetchone()
@@ -429,7 +431,8 @@ def hakemleri_yaz(hakem, tersi, m_, olay, tff):
             h = H.setdefault(kisi, {"ad": ad, "m": []})
             if (m["tarih"] or "") >= h.get("_t", ""):
                 h["ad"], h["_t"] = ad, m["tarih"] or ""
-            r = [f, m["tarih"], m["sezon"], YAR[m["yarisma"]], m["kademe"] or 0, m["ev_kulup"], m["dep_kulup"], m["ev_gol"], m["dep_gol"],
+            r = [f, m["tarih"], m["sezon"], *(["W", m["lig"]] if kadin else [YAR[m["yarisma"]], m["kademe"] or 0]),
+                 m["ev_kulup"], m["dep_kulup"], m["ev_gol"], m["dep_gol"],
                  m["durum"] or "", rol.get(g, g)]
             if g == "Hakem":
                 r += [sum(1 for o_ in olay.get(t, ()) if o_[1] == "Y"), sum(1 for o_ in olay.get(t, ()) if o_[1] in ("R", "YR"))]
@@ -446,8 +449,17 @@ def hakemleri_yaz(hakem, tersi, m_, olay, tff):
     hdir = os.path.join(tff, "h")
     if os.path.isdir(hdir):
         shutil.rmtree(hdir)
+    kul_ad = {}
+    if kadin:
+        for h in H.values():
+            for r in h["m"]:
+                for i, a in ((5, "ev_adi"), (6, "dep_adi")):
+                    kul_ad.setdefault(r[i], okunur_kulup(m_[r[0]][a]))
     for b, d in kova.items():
-        yaz(os.path.join(hdir, f"{b}.json"), {"hakem": d})
+        kl = {r[i] for h in d.values() for r in h["m"] for i in (5, 6)}
+        yaz(os.path.join(hdir, f"{b}.json"), {"hakem": d, **({"kulup": {k: kul_ad[k] for k in kl if k in kul_ad}} if kadin else {})})
+    dizin = [[k, h["ad"], h["m"][-1][2], h["m"][0][2], sum(1 for r in h["m"] if r[10] == 0), len(h["m"])] for k, h in H.items()]
+    yaz(os.path.join(tff, "hakemler.json"), {"hakem": sorted(dizin, key=lambda x: -x[5])})
     print(f"hakem sayfaları: {len(H)} kişi, {sum(len(h['m']) for h in H.values())} görev")
 
 
@@ -597,8 +609,7 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
                   {x[5] for r in d.values() for x in r["o"] if x[5]}
         yaz(os.path.join(mdir, f"{b}.json"), {"ad": {k_: okunur(ad.get(k_, "")) for k_ in kisiler if k_}, "mac": d})
 
-    if erkek:
-        hakemleri_yaz(hakem, tersi, m_, olay, tff)
+    hakemleri_yaz(hakem, tersi, m_, olay, tff, kadin=not erkek, okunur_kulup=okunur_kulup)
 
     # ---- oyuncu kariyerleri: sezon x kulüp x yarışma
     O = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 12))   # kisi -> anahtar -> [mac, ilk11, gol, pen, kk, sari, kirmizi, dakika, yedek, kaleci maç, gol yemeden, yenen gol]
