@@ -410,7 +410,7 @@ HAKEM_ROL = ["Hakem", "1. Yardımcı Hakem", "2. Yardımcı Hakem", "Dördüncü
 
 def hakemleri_yaz(hakem, tersi, m_, olay, tff, kadin=False, okunur_kulup=lambda a: a):
     """Hakem sayfaları: tff/h/<kişi no % 200>.json {kişi: {ad, d: [doğum, yer], kk: [klasman, bölge], m: [[maç, tarih, sezon,
-    yarışma, kademe, ev, deplasman, ev gol, dep gol, durum, görev, sarı, kırmızı], ...]}}. Görev HAKEM_ROL sırası (listede yoksa adı);
+    yarışma, kademe, ev, deplasman, ev gol, dep gol, durum, görev, sarı, kırmızı, ev sarı, ev kırmızı], ...]}}. Görev HAKEM_ROL sırası (listede yoksa adı);
     kartlar yalnız orta hakem olduğu maçlarda (TFF maç sayfasındaki kartlar). Kadın bölümünde (kadin/tff/h) yarışma "W", kademe yerine
     lig adı; dosyada kulüp adları da ("kulup": {no: ad}) — site hakem sayfası iki bölümü birleştirir.
     Arama dizini: tff/hakemler.json {"hakem": [[kişi, ad, ilk sezon, son sezon, orta hakem maçı, bütün görevler], ...]}"""
@@ -434,8 +434,11 @@ def hakemleri_yaz(hakem, tersi, m_, olay, tff, kadin=False, okunur_kulup=lambda 
             r = [f, m["tarih"], m["sezon"], *(["W", m["lig"]] if kadin else [YAR[m["yarisma"]], m["kademe"] or 0]),
                  m["ev_kulup"], m["dep_kulup"], m["ev_gol"], m["dep_gol"],
                  m["durum"] or "", rol.get(g, g)]
-            if g == "Hakem":
-                r += [sum(1 for o_ in olay.get(t, ()) if o_[1] == "Y"), sum(1 for o_ in olay.get(t, ()) if o_[1] in ("R", "YR"))]
+            if g == "Hakem":   # sarı, kırmızı; ardından ev sahibinin (sitedeki yönüyle) sarı ve kırmızısı — deplasmanınki fark
+                ol_ = olay.get(t, ())
+                ev_ = 2 if tersi[t][1] else 1
+                r += [sum(1 for o_ in ol_ if o_[1] == "Y"), sum(1 for o_ in ol_ if o_[1] in ("R", "YR")),
+                      sum(1 for o_ in ol_ if o_[1] == "Y" and o_[0] == ev_), sum(1 for o_ in ol_ if o_[1] in ("R", "YR") and o_[0] == ev_)]
             H[kisi]["m"].append(r)
     kova = collections.defaultdict(dict)
     for kisi, h in H.items():

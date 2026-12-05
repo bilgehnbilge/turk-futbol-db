@@ -474,6 +474,14 @@ def main():
     # kırmızı kart analizi: kirmizi.py yerelde (TFF maç sayfalarıyla) üretir; depodaki sonuç dosyası siteye kopyalanır
     if os.path.exists(os.path.join(KOK, "kirmizi_kart.json")):
         shutil.copy(os.path.join(KOK, "kirmizi_kart.json"), os.path.join(CIKTI, "kirmizi.json"))
+    # TFF kulüp künyeleri (tff_kulup.py ayikla; depodaki tff_kulup.json) -> data/kunye/<TFF kulüp no % 20>.json
+    ky = os.path.join(KOK, "tff_kulup.json")
+    if os.path.exists(ky):
+        kova = collections.defaultdict(dict)
+        for no, k in json.load(open(ky, encoding="utf-8")).items():
+            kova[int(no) % 20][no] = k
+        for b, d in kova.items():
+            yaz(os.path.join(CIKTI, "kunye", f"{b}.json"), d)
     # derbilerin resmî olmayan maçları (derbi_resmi_olmayan.py): yalnız karşılaştırma sayfasında, istatistiklere girmez
     if os.path.exists(os.path.join(KOK, "derbi_resmi_olmayan.json")):
         shutil.copy(os.path.join(KOK, "derbi_resmi_olmayan.json"), os.path.join(CIKTI, "resmi_olmayan.json"))

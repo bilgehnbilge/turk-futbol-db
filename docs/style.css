@@ -1199,3 +1199,19 @@ dialog.galeri img { display: block; max-width: 100%; max-height: calc(100vh - 11
 @media (max-width: 720px) { .es-sat { grid-template-columns: 110px 1fr; min-width: 560px; } .es-eksen { margin-left: 120px; min-width: 430px; } }
 /* kartlardaki boş şampiyon alanı sitenin genel .bos (boş durum: iç boşluk, ortalı) stilini almasın */
 .sezon-kart .sk-sp.bos { padding: 0; text-align: left; color: inherit; }
+
+/* TFF kulüp künyesi (kulüp sayfası, başlığın altında) */
+.kunye { display: grid; gap: 12px 24px; }
+.kunye.formali { grid-template-columns: 1fr auto; }
+.kunye dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 20px; }
+.kunye dt { font-size: 12px; color: var(--soluk); }
+.kunye dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.kunye .not { grid-column: 1 / -1; margin: 0; font-size: 12px; }
+.formalar { display: flex; gap: 14px; align-items: flex-start; }
+.forma { margin: 0; display: flex; flex-direction: column; align-items: center; width: 64px; }
+.forma img { width: 64px; height: auto; display: block; }
+.forma img + img { margin-top: -4px; }
+.forma img:nth-child(2) { width: 50px; }
+.forma img:nth-child(3) { width: 38px; }
+.forma figcaption { font-size: 11px; color: var(--soluk); margin-top: 4px; }
+@media (max-width: 640px) { .kunye.formali { grid-template-columns: 1fr; } }
