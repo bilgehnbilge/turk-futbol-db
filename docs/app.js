@@ -605,6 +605,8 @@ async function kulupSayfa(id, sekme) {
   icerik.innerHTML = `<div class="yukleniyor">${esc(k.ad)} yükleniyor…</div>`;
   const durum = kulupDurum.get(id) || { ...FILTRE_VARSAYILAN, yar: k.yerli ? "L" : "" };
   kulupDurum.set(id, durum);
+  // Rekorlar ve seriler ilk açılışta bütün maçlarla (öteki sekmelerin varsayılanı lig); sonra seçilen süzgeç korunur
+  if (sekme === "rekorlar" && !durum.rekorAcildi) { durum.rekorAcildi = true; if (durum.yar === "L") durum.yar = ""; }
   const kendi = await kulupMaclari(id);
   const onculler = oncul(id);
   let tum = kendi;

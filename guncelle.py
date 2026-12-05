@@ -4,7 +4,7 @@
   python3 guncelle.py --yayinla   # ayrıca GitHub'a gönderir (site birkaç dakikada yenilenir)
   python3 guncelle.py --sezon 2026-2027
 
-Lig: TFF (~250 sayfa x 2 sn). Maç ayrıntıları, kadın ligleri ve kişi sayfaları: detay_guncel.py (GitHub'da girdiler
+Lig: TFF (~250 sayfa x 2 sn). Türkiye Kupası: TFF güncel kupa sayfası (kupa_guncel.py). Maç ayrıntıları, kadın ligleri ve kişi sayfaları: detay_guncel.py (GitHub'da girdiler
 Releases'ten gelir ve geri yüklenir: girdiler.py). Avrupa kupaları: UEFA'nın maç verisi (avrupa.py uefa; takım eşlemesi uefa_kimlik.json).
 Süre: ~10 dakika indirme + 3 dakika birleştirme. Tam kurulum (topla.py kur) gerekmez.
 TFF'nin güncel sezon sayfaları (arşive geçmeden önce): Süper Lig 198, 1. Lig 142, 2. Lig 976, 3. Lig 971,
@@ -60,6 +60,11 @@ def main():
         print("BAL indirilen sayfa:", bal.guncel(a.sezon), flush=True)
     except (Exception, SystemExit) as e:   # indirici art arda hatada sys.exit yapıyor; bot durmasın
         print("BAL güncellenemedi:", e, flush=True)
+    try:   # Türkiye Kupası: güncel sezon TFF'den (Maçkolik GitHub'a 403 veriyor); birlestir.py Maçkolik satırlarını günceller
+        import kupa_guncel
+        print("Kupa indirilen sayfa:", kupa_guncel.indir(a.sezon), flush=True)
+    except (Exception, SystemExit) as e:
+        print("Kupa güncellenemedi:", e, flush=True)
     try:   # Avrupa kupaları: UEFA'nın maç verisi (Maçkolik GitHub sunucularına 403 veriyor); alınamazsa eski veri kalır
         import avrupa
         ue = avrupa.uefa_guncel(a.sezon)

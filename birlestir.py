@@ -185,6 +185,79 @@ def uuid_tff(mk, tff):
     return esl, oy, mac_tff, sez_oy
 
 
+# ---------------------------------------------------------------- 1b. guncel sezonun kupasi TFF'den
+def kupa_tur(g):
+    """Maçkolik'in güncel sezon tur adı ("Kupa 4.Tur") -> arşivdeki biçim ("4. Tur")."""
+    g = re.sub(r"^Kupa\s+", "", g or "")
+    return re.sub(r"^(\d+)\.\s*Tur$", r"\1. Tur", g)
+
+
+def kupa_tff(mk, tff, u2t):
+    """Maçkolik kupa verisi indirildiği gün kalır (bot Maçkolik'e erişemiyor). TFF'de sayfası olan en yeni kupa sezonu
+    Maçkolik'tekinden eski değilse (kupa_guncel.py; bot her çalışmada indirir): Maçkolik'in o sezonki satırları TFF'nin
+    skor/tarih/saatiyle güncellenir (tur + iki takım eşleşmesi), Maçkolik'te olmayan maçlar TFF satırı olarak eklenir."""
+    import kupa_guncel
+    sezonlar = {re.match(r"kupa_(\d{4}-\d{4})_", os.path.basename(f)).group(1)
+                for f in glob.glob(os.path.join(KOK, "raw", "tff_kupa", "kupa_*_*.html"))}
+    mk_son = max((x["sezon"] for x in mk if x["yarisma"] == "kupa"), default="")
+    son = max(sezonlar, default="")
+    if not son or son < mk_son:
+        return
+    tm = kupa_guncel.maclar(son)
+    if not tm:
+        return
+    mks = [x for x in mk if x["yarisma"] == "kupa" and x["sezon"] == son]
+    for x in mks:
+        x["grup"] = kupa_tur(x["grup"])
+    es = {u: set(v) for u, v in u2t.items()}
+    bos = set(range(len(tm)))
+    eslesen = {}
+
+    def uyar(u, t):
+        return None if u not in es else t in es[u]
+    for _ in range(3):   # bilinmeyen kulüp (ilk kez kupada) diğer takım ve turla eşleşince öğrenilir
+        for i, x in enumerate(mks):
+            if i in eslesen:
+                continue
+            ad = []
+            for j in bos:
+                m = tm[j]
+                if m["tur"] != x["grup"]:
+                    continue
+                a, b = uyar(x["ev_id"], m["ev_tff"]), uyar(x["dep_id"], m["dep_tff"])
+                if a is not False and b is not False and (a or b):
+                    ad.append(j)
+            if len(ad) == 1:
+                j = ad[0]
+                eslesen[i] = j
+                bos.discard(j)
+                es.setdefault(mks[i]["ev_id"], {tm[j]["ev_tff"]})
+                es.setdefault(mks[i]["dep_id"], {tm[j]["dep_tff"]})
+    for i, j in eslesen.items():
+        x, m = mks[i], tm[j]
+        if x["ev_gol"] not in ("", None):   # Maçkolik'te sonucu olan maç kalır (uzatma ve penaltı ayrımı onda var)
+            continue
+        if m["ev_gol"] is None:
+            if m["tarih"]:   # oynanmamış: yalnız tarih/saat (erteleme)
+                x["tarih"], x["saat"] = m["tarih"], m["saat"] or ""
+            continue
+        x.update(tarih=m["tarih"] or x["tarih"], saat=m["saat"] or x["saat"], ev_gol=m["ev_gol"], dep_gol=m["dep_gol"],
+                 ev_90="" if m["ev_90"] is None else m["ev_90"], dep_90="" if m["dep_90"] is None else m["dep_90"],
+                 ev_pen="", dep_pen="", durum="MS",
+                 kazanan={"ev": x["ev_adi"], "dep": x["dep_adi"]}.get(m["kazanan"], ""))
+        if m["not_"]:
+            x["not"] = m["not_"]
+    for j in sorted(bos):
+        m = tm[j]
+        tff.append(dict(kaynak="tff", kaynak_id=m["kaynak_id"], yarisma="kupa", kademe=None, lig="Türkiye Kupası", sezon=son,
+                        grup=m["tur"], asama="kupa", hafta=None, tarih=m["tarih"], saat=m["saat"], ev_tff=m["ev_tff"],
+                        dep_tff=m["dep_tff"], ev_adi=m["ev_adi"], dep_adi=m["dep_adi"], ev_gol=m["ev_gol"], dep_gol=m["dep_gol"],
+                        ev_90=m["ev_90"], dep_90=m["dep_90"], ev_pen=None, dep_pen=None, ham_skor=None, durum=m["durum"],
+                        kazanan_taraf=m["kazanan"], not_=m["not_"]))
+    yaz(f"1b) Kupa {son} TFF'den: {len(tm)} maç, Maçkolik satırıyla eşleşen {len(eslesen)}/{len(mks)}, "
+        f"TFF'den eklenen {len(bos)}")
+
+
 # ---------------------------------------------------------------- 2. arsiv id <-> uuid (puan tablosu imzasi)
 def arsiv_uuid(mk):
     sid_bilgi = {}
@@ -261,6 +334,7 @@ def main():
     mk, av, tff = mackolik_oku(), avrupa_oku(), tff_oku()
     yaz(f"Kaynaklar: Mackolik {len(mk)} mac, Avrupa {len(av)}, TFF {len(tff)}")
     u2t, u2t_oy, mac_tff, sez_oy = uuid_tff(mk, tff)
+    kupa_tff(mk, tff, u2t)
     a2u, donem_adi, sez_ar = arsiv_uuid(mk)
     dz = json.load(open(DUZELTME, encoding="utf-8")) if os.path.exists(DUZELTME) else {}
 
@@ -590,8 +664,16 @@ def main():
         yarisma = "kupa" if x["yarisma"] == "kupa" else "terfi" if x["yarisma"] == "terfi" else "lig"
         satir.append((x["kaynak"], x["kaynak_id"], yarisma, x["lig"], int(x["kademe"]) if x["kademe"] else None, x["sezon"],
                       x["grup"] or None, x["asama"], None, x["tarih"] or None, x["saat"] or None, ek, dk, ea, da,
-                      x["ev_adi"], x["dep_adi"], *gol(x), x["durum"] or None, x["kazanan"] or None, None))
+                      x["ev_adi"], x["dep_adi"], *gol(x), x["durum"] or None, x["kazanan"] or None, x.get("not") or None))
     for m in tff:
+        if m.get("yarisma") == "kupa":   # güncel sezonun Maçkolik'te olmayan kupa maçları (kupa_tff)
+            ek, dk = kulup_no("tff", m["ev_tff"]), kulup_no("tff", m["dep_tff"])
+            ea = kupa_adi(ek, m["sezon"], kes_adi(m["ev_tff"], m["ev_adi"]))
+            da = kupa_adi(dk, m["sezon"], kes_adi(m["dep_tff"], m["dep_adi"]))
+            satir.append(("tff", m["kaynak_id"], "kupa", m["lig"], None, m["sezon"], m["grup"], "kupa", None, m["tarih"],
+                          m["saat"], ek, dk, ea, da, m["ev_adi"], m["dep_adi"], m["ev_gol"], m["dep_gol"], m["ev_90"],
+                          m["dep_90"], None, None, m["durum"], {"ev": ea, "dep": da}.get(m["kazanan_taraf"]), m["not_"]))
+            continue
         hafta_tur = m["asama"] if m["asama"] not in ("lig", "play-off", "final") else None
         if m.get("yarisma") == "ozel_kupa":
             hafta_tur = "Final"
