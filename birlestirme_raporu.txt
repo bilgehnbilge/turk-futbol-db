@@ -1,6 +1,7 @@
   TFF ek maclar (play-off/baraj, ozel kupalar): 130
 Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131179
 1) Mackolik<->TFF: 4721 ortak mac adayi, 410 Mackolik kulubu TFF numarasina baglandi
+1b) Kupa 2026-2027 TFF'den: 114 maç, Maçkolik satırıyla eşleşen 114/114, TFF'den eklenen 0
 2) Arsiv<->Mackolik: puan tablosundaki 2907 takim satirinin 2803'i imzayla eslendi, 274 arsiv kimligi
    Mackolik'ten TFF'de de bulunan lig sezonlari cikarildi: 884 mac
 3) Sinir (arsiv<->TFF): 298 aday, 252 eslesme (tam ad disindakiler raporda: 18), 0 supheli
