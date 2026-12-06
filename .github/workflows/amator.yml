@@ -1,0 +1,74 @@
+name: Amatör ligleri güncelle
+
+# amatorfutbol.org'dan il amatör liglerinin (Süper Amatör, 1. ve 2. Amatör) güncel sezonu: kullanıcının indirme betiği
+# (amatorfutbol_scraper.py). ~3.500 sayfa x 2 sn = 2-3 saat; bu yüzden ana bottan ayrı ve haftada bir (maçlar hafta sonu).
+# İndirme kilitsiz koşar; yalnız birleştirme + yayın ana botla aynı sırada (concurrency "guncelle") yapılır.
+on:
+  schedule:
+    - cron: "37 5 * * 1"    # pazartesi 08:37 TSİ
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "beautifulsoup4>=4.12,<5" "requests>=2.31,<3"
+      - name: Güncel sezonu indir
+        run: |
+          python -u amatorfutbol_scraper.py --season auto --levels super,1,2 --delay 2 --output af \
+            --user-agent "turk-futbol-db/0.1 (kisisel arsiv)" > af_indirme.log 2>&1 || true
+          tail -3 af_indirme.log
+          mkdir -p af; cp af_indirme.log af/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amatorfutbol
+          path: |
+            af/matches.csv
+            af/errors.log
+            af/af_indirme.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  yayinla:
+    needs: indir
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: guncelle
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: amatorfutbol
+          path: af
+      - name: Birleştir ve site verisini üret
+        run: |
+          python3 -B amatorfutbol_al.py --ekle af
+          python3 -B amator_site.py
+      - name: Yayınla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add amatorfutbol_maclar.json.gz docs/data/amator
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -q -m "Amatör ligleri: $(date +%d.%m.%Y) itibarıyla (amatorfutbol.org)"
+          for i in 1 2 3; do
+            git push -q && break
+            git pull -q --rebase -X theirs
+          done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
