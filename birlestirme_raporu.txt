@@ -32,7 +32,7 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131179
    Elle mac duzeltmesi (2026-2027 2026-11-07): 1 mac
    Ligden cekilme (tff:1211 2000-2001): 32 mac hukmen
    Resmi puan durumu: 898 tablo okundu, 672 lig grubuna baglandi; puan silme/ek puan satiri: 337
-   Resmi tabloda sayilmayan maclar: 47 play-off, 6 gecersiz
+   Resmi tabloda sayilmayan maclar: 47 play-off, 12 gecersiz
    Hukmen: 32 skorsuz maca resmi tablodan sonuc yazildi, 929 oynanmamis mac eklendi
    Gruptan cekilme (tff:17 2009-2010 3. Klasman Grubu): 5 mac hukmen yazildi, 11 mac eklendi
    Guvenilmez Mackolik saati silindi: 33115
@@ -80,7 +80,7 @@ Birden cok TFF numarasi ya da birden cok Mackolik kimligi tek kulupte birlesen k
 
 1990 sinirinda emin olunamayan eslesmeler (BAGLANMADI):
 
-Sezon tamligi: 876 lig grubunun 822'inde mac sayisi tam (n*(n-1)). Tutmayanlar (kademe, sezon, grup, takim, bulunan, beklenen):
+Sezon tamligi: 876 lig grubunun 821'inde mac sayisi tam (n*(n-1)). Tutmayanlar (kademe, sezon, grup, takim, bulunan, beklenen):
    (3, '1979-1980', 'A Grubu', 8, 112, 56)
    (3, '1979-1980', 'Grup B', 10, 180, 90)
    (3, '1997-1998', '01', 16, 241, 240)
@@ -134,6 +134,7 @@ Sezon tamligi: 876 lig grubunun 822'inde mac sayisi tam (n*(n-1)). Tutmayanlar (
    (5, '2023-2024', '9.GRUP', 13, 155, 156)
    (5, '2025-2026', '1. GRUP', 14, 181, 182)
    (5, '2025-2026', '3.GRUP', 15, 209, 210)
+   (4, '2026-2027', '03', 18, 300, 306)
    (5, '2026-2027', '12. GRUP', 13, 111, 156)
 
 Kulubu bulunamayan mac tarafi: 62
