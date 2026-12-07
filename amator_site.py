@@ -136,7 +136,8 @@ def aktar():
     mk_say = {"mac": collections.Counter((m[0], m[2], m[3]) for m in d["maclar"] if m[11] is not None),
               "kulup_il": {(m[2], k) for m in d["maclar"] for k in (m[9], m[10]) if m[2]}}
     af_satir, af_tablolar, af_bagli, kulup_af, takma = af_oku(T, mk_say)
-    pro = json.load(open(AF_ESLE, encoding="utf-8"))["pro"] if os.path.exists(AF_ESLE) else {}
+    _e = json.load(open(AF_ESLE, encoding="utf-8")) if os.path.exists(AF_ESLE) else {}
+    pro, pro_lig = _e.get("pro", {}), {int(k): set(v) for k, v in _e.get("pro_lig", {}).items()}
     af_logo = json.load(open(AF_LOGO, encoding="utf-8")) if os.path.exists(AF_LOGO) else {}
     logo = {k: next((af_logo[str(i)] for i in l if str(i) in af_logo), None) for k, l in kulup_af.items()}
 
@@ -194,6 +195,15 @@ def aktar():
     for (dz, sezon), v in dosya.items():
         v["maclar"].sort(key=lambda r: (r[5] or "9", r[6] or "", r[0]))
         yaz(os.path.join(CIKTI, "s", f"{dz}_{sezon}.json"), v)
+    # bir kulüp bir sezonda tek ligde oynar: iki kaynak birleştikten sonra amatör sezonu profesyonel kaydın lig sezonuyla
+    # çakışan bağ düşer (amator_esle.py aynı kuralı kendi gördüğü sezonlarla uygular)
+    dus = 0
+    for k in list(pro):
+        yil = {int(s_[:4]) for _, s_ in kulup_duz.get(k, ())}
+        kal = [p_ for p_ in pro[k] if not (yil & pro_lig.get(p_, set()))]
+        dus += len(pro[k]) - len(kal)
+        if kal: pro[k] = kal
+        else: del pro[k]
     kulupler, pro_am, pro_yol = [], collections.defaultdict(list), collections.defaultdict(dict)
     KADEME = {"sal": 6, "1a": 7, "2a": 8}
     for k in sorted(set(kulup_mac) | set(kulup_duz)):
@@ -237,7 +247,7 @@ def aktar():
         "mac": sum(len(v["maclar"]) for v in dosya.values()), "ayrintili": len(aym), "kulupler": kulupler, "takma": takma,
         "af_mac": len(af_satir)})
     toplam = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(CIKTI) for f in fs)
-    print(f"amatör: {sum(len(v['maclar']) for v in dosya.values())} maç (amatorfutbol.org {len(af_satir)}, {af_bagli} kulüp Maçkolik'e bağlandı), {len(kulupler)} kulüp ({sum(1 for k in kulupler if len(k) > 6 and k[6])} logolu, {len(pro_am) and sum(1 for k in kulupler if len(k) > 7)} profesyonel kulübe bağlı), {len(aym)} ayrıntılı maç -> {CIKTI} ({toplam / 1e6:.1f} MB)")
+    print(f"amatör: {sum(len(v['maclar']) for v in dosya.values())} maç (amatorfutbol.org {len(af_satir)}, {af_bagli} kulüp Maçkolik'e bağlandı), {len(kulupler)} kulüp ({sum(1 for k in kulupler if len(k) > 6 and k[6])} logolu, {len(pro_am) and sum(1 for k in kulupler if len(k) > 7)} profesyonel kulübe bağlı; aynı sezon iki ligde olduğu için {dus} bağ düştü), {len(aym)} ayrıntılı maç -> {CIKTI} ({toplam / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

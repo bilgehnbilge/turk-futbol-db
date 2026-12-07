@@ -138,7 +138,7 @@ def pro_kulupler():
     """futbol.db kulüp kimliği -> {ad, adlar: {ad: [ilk, son]}, il, sezon: {yıl: kademe kümesi}, mk: Maçkolik kimlikleri}"""
     db = sqlite3.connect(f"file:{os.path.join(KOK, 'futbol.db')}?mode=ro", uri=True)
     tk = json.load(open(os.path.join(KOK, "tff_kulup.json"), encoding="utf-8"))
-    P = {kid: {"ad": ad, "adlar": {}, "il": None, "sezon": collections.defaultdict(set), "mk": set()} for kid, ad in db.execute("select id, ad from kulup")}
+    P = {kid: {"ad": ad, "adlar": {}, "il": None, "sezon": collections.defaultdict(set), "lig": set(), "mk": set()} for kid, ad in db.execute("select id, ad from kulup")}
     for kid, ad, ilk, son in db.execute("select kulup_id, ad, ilk_sezon, son_sezon from kulup_adi"):
         if kid in P: P[kid]["adlar"][ad] = [sz(ilk), sz(son)]
     for kid, kaynak, kid2 in db.execute("select kulup_id, kaynak, kaynak_id from kulup_kimlik"):
@@ -148,6 +148,10 @@ def pro_kulupler():
     for kid_e, kid_d, kademe, sezon in db.execute("select ev_kulup, dep_kulup, kademe, sezon from mac where yarisma in ('lig', 'terfi') and kademe is not null"):
         for k in (kid_e, kid_d):
             if k in P: P[k]["sezon"][sz(sezon)].add(kademe)
+    # normal sezonunu oynadığı lig sezonları (play-off ve terfi maçları hariç: amatör şampiyonlar PGL'ye terfi için oynar)
+    for kid_e, kid_d, sezon in db.execute("select ev_kulup, dep_kulup, sezon from mac where yarisma = 'lig' and asama = 'lig'"):
+        for k in (kid_e, kid_d):
+            if k in P: P[k]["lig"].add(sz(sezon))
     return P
 
 
@@ -199,10 +203,12 @@ def pro_ad_yil(p, y):
 def sec(K, P, aday, elle):
     """Bütün adaylar bağlanır (futbol.db'de aynı kulübün birden çok kaydı ve aynı adlı eski kulüpler olabilir);
     elle: {"<amatör>": {"-": [pro, ...], "+": [pro, ...]}} ya da {"<amatör>": null} (hiç bağlama).
-    Dönüş: {amatör: [(pro, sınıf, açıklama, ad çelişkisi)]}, inceleme (çoklu ya da çelişkili)."""
+    Bir kulüp bir sezonda tek ligde oynar: amatör kulüp, profesyonel kaydın normal lig sezonu oynadığı bir sezonda amatör
+    ligde de görünüyorsa ikisi aynı kulüp değildir (aday reddedilir; elle "+" ile eklenmiş olsa bile çakışma raporlanır).
+    Dönüş: {amatör: [(pro, sınıf, açıklama, ad çelişkisi)]}, inceleme (çoklu ya da çelişkili), red [(amatör, pro, çakışan sezonlar)]."""
     by = collections.defaultdict(list)
     for x in aday: by[x[0]].append(x)
-    sonuc, incele = {}, []
+    sonuc, incele, red = {}, [], []
     for k in set(by) | set(elle):
         e = elle.get(k, {})
         if k in elle and e is None: continue
@@ -210,6 +216,8 @@ def sec(K, P, aday, elle):
         for (_, kid, yol, r, cak, bitis, il) in by.get(k, []):
             if kid in e.get("-", []): continue
             p, x = P[kid], K[k]
+            cakisan = sorted(set(x["sezon"]) & p["lig"])
+            if cakisan: red.append((k, kid, cakisan)); continue
             if yol == "maçkolik":
                 sec_.append((kid, "A", "aynı Maçkolik kimliği", False)); continue
             bosluk, celiski, aciklama = 99, False, ""
@@ -229,7 +237,7 @@ def sec(K, P, aday, elle):
             if kid in P and kid not in [t[0] for t in sec_]: sec_.append((kid, "elle", "elle eklendi", False))
         if len(sec_) > 1 or any(t[3] for t in sec_): incele.append((k, sec_))
         if sec_: sonuc[k] = sec_
-    return sonuc, incele
+    return sonuc, incele, red
 
 
 if __name__ == "__main__":
@@ -239,9 +247,12 @@ if __name__ == "__main__":
     P = pro_kulupler()
     aday = aday_bul(K, P, {il for x in K.values() for il in x["il"]})
     elle = {k: v for k, v in json.load(open(ELLE, encoding="utf-8")).items() if not k.startswith("_")} if os.path.exists(ELLE) else {}
-    sonuc, incele = sec(K, P, aday, elle)
+    sonuc, incele, red = sec(K, P, aday, elle)
     json.dump({"af_mk": {f"{il}|{af}": m for (il, af), m in sorted(esle.items(), key=lambda kv: (kv[0][0], int(kv[0][1])))},
-               "pro": {k: sorted({t[0] for t in v}) for k, v in sorted(sonuc.items())}},
+               "pro": {k: sorted({t[0] for t in v}) for k, v in sorted(sonuc.items())},
+               # bağlı profesyonel kulüplerin normal lig sezonları (yıl): amator_site.py iki kaynağın birleşmesinden sonra
+               # çakışmayı yeniden denetler (bir kulüp bir sezonda tek ligde oynar)
+               "pro_lig": {str(kid): sorted(P[kid]["lig"]) for kid in sorted({t[0] for v in sonuc.values() for t in v}) if P[kid]["lig"]}},
               open(CIKTI, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     def ad(k): return " / ".join(sorted(K[k]["adlar"], key=lambda n: K[k]["adlar"][n][1]))
     def il(k): return K[k]["il"].most_common(1)[0][0] if K[k]["il"] else ""
@@ -251,9 +262,12 @@ if __name__ == "__main__":
         for k, sec_ in incele:
             for kid, sinif, ac, cel in sec_:
                 f.write(f"{'ad çelişkisi' if cel else 'çoklu'}\t{k}\t{il(k)}\t{ad(k)}\t{min(K[k]['sezon'])}-{max(K[k]['sezon'])}\t{pro(kid)}\t{sinif}\t{ac}\n")
+        for k, kid, cak in sorted(red, key=lambda t: (il(t[0]), ad(t[0]))):
+            f.write(f"red: aynı sezon iki ligde\t{k}\t{il(k)}\t{ad(k)}\t{min(K[k]['sezon'])}-{max(K[k]['sezon'])}\t{pro(kid)}\t-\tçakışan sezonlar: {', '.join(map(str, cak))}\n")
         for k, v in sorted(sonuc.items(), key=lambda kv: (il(kv[0]), ad(kv[0]))):
             for kid, sinif, ac, cel in v:
                 f.write(f"kabul\t{k}\t{il(k)}\t{ad(k)}\t{min(K[k]['sezon'])}-{max(K[k]['sezon'])}\t{pro(kid)}\t{sinif}\t{ac}\n")
     print(f"af -> Maçkolik: {len(esle)} ({len(esle) - ad_ile} ortak maçla, {ad_ile} adla); amatör kulüp {len(K)}")
     print(f"amatör -> profesyonel: {len(sonuc)} amatör kulüp, {len({t[0] for v in sonuc.values() for t in v})} profesyonel kulüp; "
-          f"sınıf {dict(collections.Counter(t[1] for v in sonuc.values() for t in v))}; incelenecek {len(incele)}")
+          f"sınıf {dict(collections.Counter(t[1] for v in sonuc.values() for t in v))}; incelenecek {len(incele)}; "
+          f"aynı sezon iki ligde olduğu için reddedilen {len(red)}")
