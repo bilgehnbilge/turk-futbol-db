@@ -11,7 +11,7 @@ const AK = new Map(), SF = new Map(), KF = new Map();
 const az = async () => {
   if (AZ) return AZ;
   AZ = await al("data/amator/ozet.json", { cache: "no-cache" });
-  for (const [id, ad, il] of AZ.kulupler) AK.set(id, { id, ad, il });
+  for (const [id, ad, il, , ilk, son, logo, pro] of AZ.kulupler) AK.set(id, { id, ad, il, ilk, son, logo, pro });
   return AZ;
 };
 const s_ = () => AZ?.surum || "";
@@ -21,7 +21,11 @@ const kovaAl = kv => KF.get(kv) || KF.set(kv, al(`data/amator/mac/${kv}.json?s=$
 const MAC = r => ({ id: r[0], il: r[1], asama: r[2], grup: r[3], hafta: r[4], tarih: r[5], saat: r[6], ev: r[7], dep: r[8],
   eg: r[9], dg: r[10], iye: r[11], iyd: r[12], uze: r[13], uzd: r[14], pe: r[15], pd: r[16], kke: r[17], kkd: r[18], huk: r[19], durum: r[20], ayr: r[21] });
 const kAd = id => AK.get(id)?.ad ?? "?";
-const kBag = (id, ayni) => id === ayni ? `<b>${esc(kAd(id))}</b>` : `<a class="bag" href="#/amator/kulup/${id}">${esc(kAd(id))}</a>`;
+// logo: amatorfutbol.org'un logosu (amator_logo.py -> logo/af/<özet>.webp); logosu olmayan kulüpte ortak kalkan
+const kLogoYol = id => AK.get(id)?.logo ? `af/${AK.get(id).logo}.webp` : "af/kalkan.svg";
+const kLogo = (id, cls = "logo-k") => `<img class="${cls}" src="logo/${kLogoYol(id)}" alt="" loading="lazy">`;
+const kBag = (id, ayni, sag) => { const a = sag ? `${esc(kAd(id))}${kLogo(id, "logo-k sag")}` : `${kLogo(id)}${esc(kAd(id))}`;
+  return id === ayni ? `<b>${a}</b>` : `<a class="bag" href="#/amator/kulup/${id}">${a}</a>`; };
 const ilKod = il => encodeURIComponent(il);
 function skorHtml(m) {
   let s;
@@ -41,17 +45,19 @@ function macListe(ms, ayni, sezonGoster) {
   if (!ms.length) return `<div class="bos">Maç yok.</div>`;
   return `<div class="tablo-kap"><table class="tablo mac-liste"><tbody>${ms.map(m => `<tr>
     <td class="soluk">${tarihYaz(m.tarih)}${sezonGoster ? `<br><small>${esc(sezonGoster(m))}</small>` : ""}</td>
-    <td class="ad" style="text-align:right">${kBag(m.ev, ayni)}${kirmizi(m.kke)}</td><td class="o skor">${skorHtml(m)}${m.ayr ? ` <small title="Kadro ve goller var">⚽</small>` : ""}</td>
+    <td class="ad" style="text-align:right">${kBag(m.ev, ayni, true)}${kirmizi(m.kke)}</td><td class="o skor">${skorHtml(m)}${m.ayr ? ` <small title="Kadro ve goller var">⚽</small>` : ""}</td>
     <td class="ad">${kirmizi(m.kkd)}${kBag(m.dep, ayni)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 const basOn = (baslik, alt) => `<div class="sayfa-bas"><div><h1>${baslik}</h1>${alt ? `<p class="soluk">${alt}</p>` : ""}</div></div>`;
 const NOT = `Veri: Maçkolik (2021-22'den; puan tabloları ve maç sayfalarındaki kadrolar, goller Maçkolik'in) ve amatorfutbol.org (2009-10'dan; yalnız maç sonuçları, şimdilik 81 ilin bir kısmı, indirme sürüyor). Bir il, sezon ve düzey için Maçkolik eksiksizse o, değilse amatorfutbol.org kullanıldı; amatorfutbol.org gruplarının puan tabloları maç sonuçlarından hesaplandı (puan silme ve çekilmeler yansımaz). İki kaynaktaki kulüpler adları tutuyorsa birleştirildi; tutmayanlar ayrı görünebilir. 2020-21 sezonu (salgın) yok. Saatler Türkiye saati.`;
 const AF = id => String(id).startsWith("af-");
-const sekmeler = (dz) => `<nav class="sekmeler">${DUZ.map(([k, a]) => `<a href="#/amator/${k}" class="${k === dz ? "aktif" : ""}">${a}</a>`).join("")}<a href="#/amator/kulupler" class="${dz === "kulupler" ? "aktif" : ""}">Kulüpler</a></nav>`;
-function ust(dz) {
+const KD = { sal: 6, "1a": 7, "2a": 8 };
+const sekmeler = (dz) => `<nav class="sekmeler">${DUZ.map(([k, a]) => `<a href="#/amator/${k}" class="${k === dz ? "aktif" : ""}">${KD[k]}. kademe · ${a}</a>`).join("")}<a href="#/amator/kulupler" class="${dz === "kulupler" ? "aktif" : ""}">Kulüpler</a></nav>`;
+function ust(dz, sezon) {
   const z = AZ, sezonlar = new Set(Object.values(z.duzeyler).flatMap(o => Object.keys(o)));
   const il = new Set(Object.values(z.duzeyler).flatMap(o => Object.values(o).flatMap(x => Object.keys(x)))); il.delete("?");
-  return `${basOn("Amatör Futbol", "TFF'nin il amatör ligleri: Profesyonelliğe Geçiş Ligi'nin altında Süper Amatör Lig (6. kademe), 1. Amatör Lig (7.) ve 2. Amatör Lig (8.).")}
+  const proSz = sezon && OZET.sezonlar.includes(sezon) ? sezon : null;
+  return `${basOn("Amatör ligler", `<a class="bag" href="#/sezonlar">Sezonlar</a>${proSz ? ` · <a class="bag" href="#/sezon/${proSz}">${proSz} sezonu (1.-5. kademe)</a>` : ""} · Profesyonelliğe Geçiş Ligi'nin altındaki il ligleri: Süper Amatör Lig (6. kademe), 1. Amatör Lig (7.) ve 2. Amatör Lig (8.).`)}
     <div class="kart bolum"><div class="ozet-sat">
       <div><b>${sayiYaz(z.mac)}</b><span>Maç</span></div><div><b>${sayiYaz(z.kulupler.length)}</b><span>Kulüp</span></div>
       <div><b>${il.size}</b><span>İl</span></div><div><b>${sezonlar.size}</b><span>Sezon</span></div>
@@ -73,7 +79,7 @@ const BOLGE = {
 };
 const bolgeBul = il => Object.keys(BOLGE).find(b => BOLGE[b].split(" ").includes(il)) || "Diğer";
 async function duzeySayfa(dz = "sal", sezon) {
-  document.title = `${DUZ_AD[dz]} · Amatör Futbol · Türk Futbol Arşivi`;
+  document.title = `${DUZ_AD[dz]} · Amatör ligler · Türk Futbol Arşivi`;
   icerik.innerHTML = `<div class="yukleniyor">Amatör ligler yükleniyor…</div>`;
   const z = await az(), o = z.duzeyler[dz] || {}, sz = Object.keys(o);
   sezon = sezon && o[sezon] ? sezon : sz[0];
@@ -86,7 +92,7 @@ async function duzeySayfa(dz = "sal", sezon) {
     <span class="sk-yil">${esc(il)}${tahmini.has(il) ? `<small title="Düzey önceki sezondan tahmin edildi">*</small>` : ""}</span>
     <span class="sk-sp bos il-ust"><small>${sayiYaz(n)} maç${g.length > 1 ? ` · ${g.length} grup` : ""}</small></span>
     <span class="sk-alt il-alt"><span class="soluk">…</span></span></a>`;
-  icerik.innerHTML = `${ust(dz)}
+  icerik.innerHTML = `${ust(dz, sezon)}
     <div class="filtre bolum amator-sezon">
       <div class="yan-yana">${once ? `<a class="cip" href="#/amator/${dz}/${once}" aria-label="Önceki sezon">←</a>` : ""}
         <label><span class="gorunmez">Sezon</span><select id="aSezon">${sz.map(s => `<option value="${s}" ${s === sezon ? "selected" : ""}>${s}</option>`).join("")}</select></label>
@@ -145,7 +151,7 @@ async function ilSayfa(dz, sezon, il) {
     .filter(g => g.ms.length || g.resmi?.length).sort((a, b) => a.kademe - b.kademe);
   const bolgeAl = (g, id) => g.resmi?.find(r => r.id === id)?.bolge || "";
   const sec = {
-    bag: (id, ad) => `<a class="bag" href="#/amator/kulup/${id}">${esc(ad)}</a>`, ad: kAd,
+    bag: (id, ad) => `<a class="bag" href="#/amator/kulup/${id}">${kLogo(id)}${esc(ad)}</a>`, ad: kAd,
     skor: (m, h) => `<a class="skor bagli" href="#/amator/mac/${m.id}" title="${m._m?.ayr ? "Kadro ve goller" : "Maç bilgisi"}">${h}</a>`,
     isaret: (g, id) => { const b = bolgeAl(g, id); return /^Yükselme$/i.test(b) ? ["c", "↑", b] : /Düşme/i.test(b) ? ["d", "↓", b] : /Çekildi/i.test(b) ? ["a", "×", b] : /play-?off/i.test(b) ? ["po", "P", b] : null; },
     bolgeler: l => { const c = [], d = [], a = []; for (const g of l) for (const r of g.resmi || []) (/^Yükselme$/i.test(r.bolge) ? c : /Düşme/i.test(r.bolge) ? d : /Çekildi/i.test(r.bolge) ? a : []).push(r.id); return { c, d, a }; },
@@ -182,6 +188,9 @@ async function kuluplerSayfa() {
 }
 
 // ---------------------------------------------------------------- kulüp sayfası
+// profesyonel liglerde ya da PGL'de (BAL) de oynamış kulüp: futbol.db kulübüne bağlantı (amator_esle.py)
+const proHtml = k => { const l = (k.pro || []).filter(p => KULUP.has(p));
+  return l.length ? `<div class="uyari">Profesyonel liglerde / PGL'de: ${l.map(p => `${kulupBag(p)} <span class="soluk">(${esc(KULUP.get(p).ilk.slice(0, 4))}–${esc(KULUP.get(p).son.slice(-4))})</span>`).join(" · ")}</div>` : ""; };
 // amatör maçı -> app.js'in kulüp maçı biçimi (rekorHtml, seriler, tabelaSatir)
 function kulupMaci(m, id) {
   const ev = m.ev === id, eg = m.uze ?? m.eg, dg = m.uzd ?? m.dg, [a, y] = ev ? [eg, dg] : [dg, eg];
@@ -194,8 +203,9 @@ async function kulupSayfa(id, sekme) {
   icerik.innerHTML = `<div class="yukleniyor">Yükleniyor…</div>`;
   await az();
   const k = AK.get(id);
+  if (!k && AZ.takma?.[id]) { location.replace(`#/amator/kulup/${AZ.takma[id]}${sekme ? "/" + sekme : ""}`); return; }   // iki kaynakta birleşen kulübün eski adresi
   if (!k) { icerik.innerHTML = `<div class="bos">Kulüp bulunamadı. <a class="bag" href="#/amator">Amatör Futbol</a></div>`; return; }
-  document.title = `${k.ad} · Amatör Futbol · Türk Futbol Arşivi`;
+  document.title = `${k.ad} · Amatör ligler · Türk Futbol Arşivi`;
   const d = await al(`data/amator/kulup/${id}.json?s=${s_()}`);
   const ms = d.maclar.map(r => ({ dz: r[0], sezon: r[1], ...MAC(r.slice(2)) }));
   // sezon sezon: düzey, il, grup ve Maçkolik puan tablosundaki yeri (sezon dosyasından)
@@ -209,10 +219,11 @@ async function kulupSayfa(id, sekme) {
   const grup = new Map();
   for (const m of ms) { const g = `${m.sezon} · ${DUZ_AD[m.dz]}`; (grup.get(g) || grup.set(g, []).get(g)).push(m); }
   const bas = `
-  ${basOn(esc(k.ad), `<a class="bag" href="#/amator/kulupler">Amatör kulüpler</a>${k.il ? ` · ${esc(k.il)}` : ""}`)}
+  ${basOn(`${kLogo(id, "am-logo")}${esc(k.ad)}`, `<a class="bag" href="#/amator/kulupler">Amatör kulüpler</a>${k.il ? ` · ${esc(k.il)}` : ""}`)}
   <div class="kart bolum"><div class="ozet-sat">
     <div><b>${top.O}</b><span>Maç</span></div><div><b>${top.G}</b><span>Galibiyet</span></div><div><b>${top.B}</b><span>Beraberlik</span></div>
     <div><b>${top.M}</b><span>Mağlubiyet</span></div><div><b>${top.A}:${top.Y}</b><span>Gol</span></div></div></div>
+  ${proHtml(k)}
   <nav class="sekmeler">${[["", "Özet ve maçlar"], ["/rekorlar", "Rekorlar ve seriler"]].map(([y, a]) => `<a href="#/amator/kulup/${id}${y}" class="${(sekme ? "/" + sekme : "") === y ? "aktif" : ""}">${a}</a>`).join("")}</nav>`;
   if (sekme === "rekorlar") {
     const rm = ms.map(m => kulupMaci(m, id)).sort((a, b) => (a.tarih || "9").localeCompare(b.tarih || "9"));
@@ -253,13 +264,13 @@ async function macSayfa(id) {
     ev: [m.ev, kAd(m.ev)], dep: [m.dep, kAd(m.dep)], skor: [ge, gd, m.pe, m.pd, m.uze != null ? "UZ" : null],
     tarih: m.tarih, saat: m.saat, sezon, olay, kadro, teknik, olayLehine: true,
     hakem: orta?.[0], hakemler: (r?.hakem || []).map(([a, g]) => [a, g === "Orta Hakem" ? "Hakem" : g]),
-    kulupHref: kid => AK.has(kid) ? `#/amator/kulup/${kid}` : null, kulupBilgi: kid => AK.get(kid) || { ad: "?" },
+    kulupHref: kid => AK.has(kid) ? `#/amator/kulup/${kid}` : null, kulupBilgi: kid => ({ ...(AK.get(kid) || { ad: "?" }), logo: kLogoYol(kid) }),
     ustHtml: `<a class="bag" href="#/amator/${dz}">${DUZ_AD[dz]}</a> · <a class="bag" href="#/amator/${dz}/${sezon}${m.il ? "/" + ilKod(m.il) : ""}">${esc(m.il || "")} ${esc(sezon)}</a>${m.grup && m.grup !== m.il ? ` · ${esc(m.grup)}` : ""}${m.asama ? ` · ${esc(m.asama.replace(/^SPO$/, "Play-off"))}` : ""}${m.hafta ? ` · ${m.hafta}. hafta` : ""}`,
     kaynak: AF(id) ? "amatorfutbol.org (maç sonucu)" : "Maçkolik (maç sayfası)",
     ekNot: [m.iye != null ? `İlk yarı: ${m.iye}-${m.iyd}.` : "", m.uze != null ? `Normal süre: ${m.eg}-${m.dg}.` : "", m.huk ? "Hükmen sonuç." : "", m.durum ? `Durum: ${m.durum}.` : "",
       !r && m.eg != null && !m.huk ? (AF(id) ? "Bu kaynakta maçın kadrosu ve golleri yok." : "Bu maçın kadrosu ve golleri henüz indirilmedi.") : ""].filter(Boolean).join(" ")
   });
-  document.title = `${kAd(m.ev)} ${ge ?? "–"}-${gd ?? "–"} ${kAd(m.dep)} · Amatör Futbol · Türk Futbol Arşivi`;
+  document.title = `${kAd(m.ev)} ${ge ?? "–"}-${gd ?? "–"} ${kAd(m.dep)} · Amatör ligler · Türk Futbol Arşivi`;
 }
 
 yollar.splice(yollar.length - 1, 0,

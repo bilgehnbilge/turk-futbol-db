@@ -482,9 +482,15 @@ async function yolculukCiz(hedef, id) {
   if (!kap) return;
   let Y;
   try { Y = await al(`data/yolculuk.json?s=${OZET.surum || ""}`); } catch { return; }
-  const l = Y.kulup[id];
-  if (!l || !l.length || !kap.isConnected) return;
   const A = Y.alanlar.reduce((o, a, i) => (o[a] = i, o), {});
+  // profesyonel ligde olmadığı sezonlar amatör liglerden (6.-8. kademe; sıra bilinmiyorsa bandın ortası)
+  let l = Y.kulup[id] || [];
+  if (typeof amatorYol === "function") {
+    const am = await amatorYol(id, new Set(l.map(x => x[A.sezon])));
+    if (am.length) l = [...l, ...am.map(([sezon, kademe, sira, takim]) => { const x = []; x[A.sezon] = sezon; x[A.kademe] = kademe; x[A.sira] = sira ?? 1; x[A.takim] = takim ?? 1; x.am = sira == null; return x; })]
+      .sort((a, b) => sezonYil(a[A.sezon]) - sezonYil(b[A.sezon]));
+  }
+  if (!l.length || !kap.isConnected) return;
   kap.hidden = false;
   const ilk = sezonYil(l[0][A.sezon]), son = sezonYil(l.at(-1)[A.sezon]);
   const kdMax = Math.max(...l.map(x => x[A.kademe])), kdMin = Math.min(...l.map(x => x[A.kademe]));
@@ -496,14 +502,14 @@ async function yolculukCiz(hedef, id) {
   const sl = l.filter(x => x[A.kademe] === 1).length, sam = l.filter(x => x[A.kademe] === 1 && x[A.sira] === 1).length;
   kap.hidden = false;
   kap.innerHTML = `<h3>Lig yolculuğu</h3><p class="soluk aciklama">Her nokta bir sezon: hangi ligde oynadığı ve o ligdeki (gruplu sezonlarda grubundaki) sırası. Bant içinde yukarısı daha iyi sıra.${sl ? ` Süper Lig'de ${sl} sezon${sam ? `, ${sam} şampiyonluk` : ""}.` : ""}</p><div class="yolculuk-g"></div>
-    ${tabloGorunum("Tablo olarak göster", ["Sezon", "Lig", "Sıra"], l.map(x => [x[A.sezon], KADEME_AD[x[A.kademe]], `${x[A.sira]} / ${x[A.takim]}`]))}`;
+    ${tabloGorunum("Tablo olarak göster", ["Sezon", "Lig", "Sıra"], l.map(x => [x[A.sezon], kademeAd(x[A.kademe]), x.am ? "?" : `${x[A.sira]} / ${x[A.takim]}`]))}`;
   const g = $(".yolculuk-g", kap);
   g.classList.add("grafik");
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "grafik-svg", role: "img", "aria-label": "Lig yolculuğu" });
   for (let k = kdMin; k <= kdMax; k++) {
     const y0 = ust + (k - kdMin) * bantH;
     el("rect", { x: sol, y: y0, width: W - sol - sag, height: bantH - 2, class: (k - kdMin) % 2 ? "bant" : "bant b2" }, svg);
-    el("text", { x: sol - 8, y: y0 + bantH / 2 + 4, class: "eksen-yazi", "text-anchor": "end" }, svg).textContent = KADEME_AD[k];
+    el("text", { x: sol - 8, y: y0 + bantH / 2 + 4, class: "eksen-yazi", "text-anchor": "end" }, svg).textContent = kademeAd(k);
   }
   for (let y = Math.ceil(yil0 / 10) * 10; y <= yil1; y += 10)
     el("text", { x: X(y), y: H - 6, class: "eksen-yazi", "text-anchor": "middle" }, svg).textContent = y;
@@ -523,7 +529,7 @@ async function yolculukCiz(hedef, id) {
   const goster = i => {
     const x = l[i], olcek = svg.getBoundingClientRect().width / W;
     noktalar.forEach((n, j) => n.classList.toggle("secili", j === i));
-    ip.goster(X(sezonYil(x[A.sezon])) * olcek, Yp(x) * olcek, x[A.sezon], [{ deger: `${x[A.sira]}. / ${x[A.takim]}`, ad: KADEME_AD[x[A.kademe]] + (x[A.kademe] === 1 && x[A.sira] === 1 ? " · şampiyon" : "") }]);
+    ip.goster(X(sezonYil(x[A.sezon])) * olcek, Yp(x) * olcek, x[A.sezon], [{ deger: x.am ? "sıra bilinmiyor" : `${x[A.sira]}. / ${x[A.takim]}`, ad: kademeAd(x[A.kademe]) + (x[A.kademe] === 1 && x[A.sira] === 1 ? " · şampiyon" : "") }]);
   };
   kat.addEventListener("pointermove", e => {
     const [px] = yerel(svg, e), xx = px / svg.getBoundingClientRect().width * W;

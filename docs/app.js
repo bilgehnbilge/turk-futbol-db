@@ -61,6 +61,9 @@ const norm = s => String(s || "").toLocaleLowerCase("tr").replace(/[çğıöşü
 const tarihYaz = t => { if (!t) return "—"; const [y, a, g] = t.split("-"); return `${g}.${a}.${y}`; };
 const YAR_AD = { L: "Lig", K: "Türkiye Kupası", O: "Diğer kupalar", A: "Avrupa", T: "Terfi", E: "1959 öncesi" };
 let KADEME_AD = { 1: "Süper Lig", 2: "1. Lig", 3: "TFF 2. Lig", 4: "TFF 3. Lig", 5: "Profesyonelliğe Geçiş Ligi" };   // bugünkü adlar, seviyeye göre
+// PGL'nin altındaki il amatör ligleri (amator.js, #/amator/<düzey>): 6.-8. kademe
+const AMATOR_KADEME = { 6: ["sal", "Süper Amatör Lig"], 7: ["1a", "1. Amatör Lig"], 8: ["2a", "2. Amatör Lig"] };
+const kademeAd = k => KADEME_AD[k] || AMATOR_KADEME[k]?.[1] || `${k}. kademe`;
 
 // Bölüm: erkek (varsayılan) ya da kadın. Kulüp, maç ve oyuncu sayfaları iki bölümde aynı kodla çizilir; bölüm değişince
 // OZET/KULUP/KADEME_AD ve önbellekler o bölümünkiyle değişir, bağlantılar K ("" | "kadin/"), veri yolları V ön ekini alır.
@@ -325,7 +328,7 @@ const yollar = [
 ];
 async function yonlendir() {
   const h = location.hash || "#/";
-  const hn = h.startsWith("#/kadin/milli") ? "#/milli" : h;   // kadın milli takımı Milli Takım bölümünde (erkek / kadın sekmesi)
+  const hn = h.startsWith("#/kadin/milli") ? "#/milli" : h.startsWith("#/amator") ? "#/sezonlar" : h;   // amatör ligler sezonların 6.-8. kademesi   // kadın milli takımı Milli Takım bölümünde (erkek / kadın sekmesi)
   document.querySelectorAll(".ust nav a").forEach(a => a.classList.toggle("aktif", hn.startsWith(a.getAttribute("href"))));
   temaUygula(null);
   const bolum = h.startsWith("#/kadin") ? "kadin" : "erkek";
@@ -382,11 +385,10 @@ function anaSayfa() {
   <section class="bolum">
     <h2 class="kapi-bas">Keşfet</h2>
     <div class="kapilar">
-      ${kapi("#/sezonlar", "Sezonlar", "Her sezonun puan tabloları, play-off'lar, kupa turları ve Avrupa maçları.", "1959'dan bugüne")}
+      ${kapi("#/sezonlar", "Sezonlar", "Her sezonun puan tabloları, play-off'lar, kupa turları ve Avrupa maçları; PGL'nin altında il amatör ligleri (6.-8. kademe).", "1959'dan bugüne")}
       ${kapi("#/oyuncular", "Oyuncular", "Tüm zamanların golcüleri, en çok maça çıkanlar, sezon sezon gol kralları ve oyuncu karşılaştırma.", "Golcüler · krallar")}
       ${kapi("#/milli", "Milli Takım", "Erkek ve kadın A milli takımlarının bütün maçları, rakipler ve oyuncular.", "1923'ten bugüne")}
       ${kapi("#/kadin", "Kadın futbolu", "Kadın ligleri, kulüpler, oyuncular, gol kralları ve Avrupa maçları.", "2007'den bugüne")}
-      ${kapi("#/amator", "Amatör futbol", "PGL'nin altındaki kademeler: Süper Amatör, 1. Amatör ve 2. Amatör ligleri; puan tabloları, maçlar, kadrolar.", "6.-8. kademe")}
       ${kapi("#/elo", "Elo puanı", "Bütün maçlardan hesaplanan güç sıralaması, tüm zamanların zirveleri ve sürprizler.", "Güç sıralaması")}
       ${kapi("#/sayilar", "Sayılarla", "Dönemlere göre gol ortalaması, skorlar, derbiler ve kırmızı kartlar.", "İstatistik")}
       ${kapi("#/rekorlar", "Rekorlar", "En farklı skorlar, en uzun seriler ve tüm zamanlar puan tabloları.", "Tüm zamanlar")}
@@ -598,6 +600,30 @@ async function kunyeCiz(alan, k) {
     ${forma ? `<div class="formalar">${forma}</div>` : ""}
     <p class="soluk not">Kaynak: <a class="bag" href="https://www.tff.org/Default.aspx?pageId=28&kulupId=${no}" target="_blank" rel="noopener">TFF kulüp sayfası</a> (bugünkü kayıt${sz ? `; formalar 20${sz}-${+sz + 1} sezonu` : ""}).</p></div>`;
 }
+// amatör liglerdeki kaydı (amator_site.py -> data/amator/pro.json {k: kulüp -> amatör kayıtlar, y: kulüp -> [[sezon, kademe 6-8, sıra, takım, amatör kimlik]]}; eşleme amator_esle.py)
+let AMATOR_PRO = null;
+const amatorProAl = () => AMATOR_PRO ||= al("data/amator/pro.json", { cache: "no-cache" }).catch(() => ({ k: {}, y: {} }));
+// profesyonel ligde oynamadığı sezonlar (aynı sezon ikinci takımı amatörde oynadıysa o sezon profesyonel ligle sayılır)
+async function amatorYol(id, proSezon) {
+  const y = (await amatorProAl()).y?.[id] || [];
+  return y.filter(x => !proSezon.has(x[0]));
+}
+async function amatorBagCiz(el, id) {
+  const P = await amatorProAl(), l = P.k?.[id];
+  if (!l?.length || !el.isConnected) return;
+  el.innerHTML = `<div class="uyari">Amatör liglerde: ${l.map(([a, ad, il, ilk, son]) => `<a href="#/amator/kulup/${esc(a)}">${esc(ad)}</a> <span class="soluk">(${esc(il || "")} · ${esc(ilk.slice(0, 4))}–${esc(son.slice(-4))})</span>`).join(" · ")}</div>`;
+}
+// özet sekmesindeki "Liglerde geçirdiği sezonlar" kartına amatör kademeler (tum: kulübün bütün maçları)
+const proSezonlar = tum => new Set(tum.filter(m => m.yar === "L").map(m => m.sezon));
+async function amatorLigCiz(hedef, id, tum) {
+  const kart = $("#ligSezon", hedef), y = await amatorYol(id, proSezonlar(tum));
+  if (!kart || !kart.isConnected || !y.length) return;
+  const kd = new Map();
+  for (const x of y) (kd.get(x[1]) || kd.set(x[1], []).get(x[1])).push(x[0]);
+  kart.querySelector(".lig-yok")?.remove();
+  kart.querySelector(".lig-not").insertAdjacentHTML("beforebegin", [...kd].sort((a, b) => a[0] - b[0]).map(([k, ss]) => { ss.sort();
+    return `<p style="margin:6px 0"><b><a class="bag" href="#/amator/${AMATOR_KADEME[k][0]}">${esc(kademeAd(k))}</a></b>: ${ss.length} sezon <span class="soluk">(${ss[0].slice(0, 4)}–${ss.at(-1).slice(-4)})</span></p>`; }).join(""));
+}
 async function kulupSayfa(id, sekme) {
   const k = KULUP.get(id);
   if (!k) { icerik.innerHTML = `<div class="bos">Kulüp bulunamadı.</div>`; return; }
@@ -637,6 +663,7 @@ async function kulupSayfa(id, sekme) {
     </div>
   </section>
   ${ardilHtml}
+  <div id="amatorBag"></div>
   <div id="kunyeAlan"></div>
   <div class="kulup-sekme"><nav class="sekmeler">
     ${[["ozet", "Özet"], ["rekorlar", "Rekorlar ve seriler"], ["oyuncular", "Oyuncu rekorları"], ["maclar", "Maçlar"], ["rakipler", "Rakipler"], ...(BOLUM === "erkek" && tum.some(m => m.yar === "A") ? [["ulkeler", "Ülkelere göre"]] : []), ["sezonlar", "Sezon sezon"]]
@@ -646,6 +673,7 @@ async function kulupSayfa(id, sekme) {
   <div id="sekmeIcerik"></div>`;
   $("#karsBtn")?.addEventListener("click", () => { karsilastirSecim.a = id; });
   kunyeCiz($("#kunyeAlan"), k);
+  if (BOLUM === "erkek") amatorBagCiz($("#amatorBag"), id);
   SON_HERO = `${BOLUM}:${id}`;   // başlığın giriş hareketi yalnız kulübe ilk girişte (sekme değişiminde değil)
 
   const ciz = () => {
@@ -660,6 +688,7 @@ async function kulupSayfa(id, sekme) {
     const hedef = $("#sekmeIcerik");
     if (sekme === "ozet") {
       hedef.innerHTML = ozetHtml(tum, durum);
+      if (BOLUM === "erkek") { amatorLigCiz(hedef, id, tum); }
       if (BOLUM === "erkek") { if (typeof yolculukCiz === "function") yolculukCiz(hedef, id); if (typeof eloCiz === "function") eloCiz(hedef, id); if (typeof avrupaCiz === "function") avrupaCiz(hedef, tum); }
     }
     else if (sekme === "rekorlar") {
@@ -760,9 +789,9 @@ function ozetHtml(ms) {
   <div class="kart viz" id="elo" hidden></div>
   <div class="kart viz" id="avrupaG" hidden></div>
   <div class="bolum izgara k2">
-    <div class="kart"><h3>Liglerde geçirdiği sezonlar</h3>
-      ${Object.keys(ligBas).sort().map(ligSatiri).join("") || `<p class="soluk">Lig maçı yok.</p>`}
-      <p class="soluk" style="font-size:12px;margin-top:10px">Ligler bugünkü adlarıyla, seviyeye göre gösterilir (Süper Lig = en üst lig).</p>
+    <div class="kart" id="ligSezon"><h3>Liglerde geçirdiği sezonlar</h3>
+      ${Object.keys(ligBas).sort().map(ligSatiri).join("") || `<p class="soluk lig-yok">Lig maçı yok.</p>`}
+      <p class="soluk lig-not" style="font-size:12px;margin-top:10px">Ligler bugünkü adlarıyla, seviyeye göre gösterilir (Süper Lig = en üst lig; PGL'nin altında il amatör ligleri: 6. kademe Süper Amatör, 7. kademe 1. Amatör, 8. kademe 2. Amatör).</p>
     </div>
     <div class="kart"><h3>Son maçlar</h3>
       ${son.map(m => `<div class="son-satir"><span class="son ${m.s}">${m.s}</span>
@@ -1207,7 +1236,7 @@ function macCiz(d) {
   const ad = ([kid, a]) => href(kid) ? `<a href="${href(kid)}">${esc(a)}</a>` : esc(a);
   const buyuk = ([kid, a], i) => { const k = d.kulupBilgi ? d.kulupBilgi(kid) : KULUP.get(kid), tema = takimTema(k);
     return `<a class="taraf ${i ? "sag" : ""}" ${href(kid) ? `href="${href(kid)}"` : ""} style="--tr:${tema ? tema["--tv-acik"] : "var(--yazi)"};--trk:${tema ? tema["--tv-koyu"] : "var(--yazi)"}">
-      <span class="buyuk-logo">${(k?.adlogo?.[a] || k?.logo) ? `<img src="logo/${k?.adlogo?.[a] || k.logo}.png" alt="">` : d.bayrak?.[i] ? d.bayrak[i] : esc(a.slice(0, 2).toLocaleUpperCase("tr"))}</span><span class="ad" title="${esc(a)}">${esc(d.kulupBilgi ? a : kisaAd(kid, a))}</span></a>`; };
+      <span class="buyuk-logo">${(k?.adlogo?.[a] || k?.logo) ? `<img src="logo/${k?.adlogo?.[a] || k.logo}${/\.\w+$/.test(k?.adlogo?.[a] || k.logo) ? "" : ".png"}" alt="">` : d.bayrak?.[i] ? d.bayrak[i] : esc(a.slice(0, 2).toLocaleUpperCase("tr"))}</span><span class="ad" title="${esc(a)}">${esc(d.kulupBilgi ? a : kisaAd(kid, a))}</span></a>`; };
   const dakika = o => o[2] == null ? "" : `${o[2]}${o[3] ? "+" + o[3] : ""}'`;
   // oyuncuya göre olay simgeleri (kadroda göstermek için)
   const simge = new Map(), ekle = (no, s) => no && simge.set(no, (simge.get(no) || "") + s);
@@ -2163,7 +2192,7 @@ async function sezonlarSayfa() {
         ${o.sl?.[0] ? `<span>${o.sl[0]} takım${ort ? ` · ${ort} gol/maç` : ""}</span>` : `<span>${sayiYaz(o.mac || 0)} maç</span>`}
         ${k1?.d?.length ? `<span class="sk-dus" title="Süper Lig'den düşenler: ${esc(k1.d.map(kisa).join(", "))}">↓ ${k1.d.length} düştü</span>` : ""}</span></a>`;
   };
-  icerik.innerHTML = `<div class="sayfa-bas"><div><h1>Sezonlar</h1><p class="soluk">1959'dan bugüne her sezon: Süper Lig şampiyonu, kupa galibi ve ligin gol ortalaması. Puan tabloları maç sonuçlarından hesaplanır.</p>
+  icerik.innerHTML = `<div class="sayfa-bas"><div><h1>Sezonlar</h1><p class="soluk">1959'dan bugüne her sezon: Süper Lig şampiyonu, kupa galibi ve ligin gol ortalaması. Puan tabloları maç sonuçlarından hesaplanır. Sezon sayfalarında Süper Lig'den PGL'ye beş profesyonel kademenin altında, 2007-08'den bu yana il amatör ligleri de var: Süper Amatör (6.), 1. Amatör (7.), 2. Amatör (8. kademe).</p>
     <p><a class="bag" href="#/eski">1959 öncesi →</a> <span class="soluk">Millî Küme, Türkiye Futbol Şampiyonası, Başbakanlık ve Federasyon kupaları (1924-1958)</span></p></div></div>
     <div class="cipler sezon-suz" role="group" aria-label="Şampiyona göre vurgula"><button class="cip aktif" data-k="">Tümü</button>${buyuk.map(id => `<button class="cip" data-k="${id}" style="${formaSerit(id)}">${logoImg(id)}${esc(kisa(id))} <b>${say.get(id)}</b></button>`).join("")}<button class="cip" data-k="diger">Diğer şampiyonlar <b>${[...say].filter(([id]) => !buyuk.includes(id)).reduce((t, x) => t + x[1], 0)}</b></button></div>
     <div class="sezon-zaman">${[...on].map(([d, ss]) => `<section class="sz-on"><h2>${d}'lar</h2><div class="sezon-kartlar">${ss.map(kart).join("")}</div></section>`).join("")}</div>`;
@@ -2174,6 +2203,15 @@ async function sezonlarSayfa() {
     kap.classList.toggle("suzulu", !!b.dataset.k);
     kap.querySelectorAll(".sezon-kart").forEach(k => k.classList.toggle("eslesir", !!b.dataset.k && k.dataset.sp === b.dataset.k));
   });
+}
+// sezon sayfasının lig seçicisinde PGL'nin altındaki il amatör ligleri (6.-8. kademe), amatör bölümündeki sayfalarına bağlantı
+let AMATOR_KADEME_SZ = null;
+async function amatorKademeCiz(el, sezon) {
+  AMATOR_KADEME_SZ ||= al("data/amator/kademe.json", { cache: "no-cache" }).catch(() => ({}));
+  const o = (await AMATOR_KADEME_SZ)[sezon];
+  if (!o || !el?.isConnected) return;
+  el.insertAdjacentHTML("beforeend", Object.entries(AMATOR_KADEME).filter(([, [dz]]) => o[dz]).map(([k, [dz, ad]]) =>
+    `<a class="cip cip-amator" href="#/amator/${dz}/${sezon}" title="${k}. kademe: ${o[dz][0]} il, ${sayiYaz(o[dz][1])} maç">${esc(ad)} <small>${o[dz][0]} il</small></a>`).join(""));
 }
 async function sezonSayfa(sezon) {
   document.title = `${sezon} · Türk Futbol Arşivi`;
@@ -2216,6 +2254,7 @@ async function sezonSayfa(sezon) {
     return l.filter(x => x[2] === l[0][2]).map(x => ({ kisi: x[0], ad: x[1], gol: x[2], kulup: x[4] }));
   });
   if (sirali.length) ligBolumu($("#sz-lig"), sezon, sirali, Z, { ozet: $("#szOzet"), kupa: o.kupa, kral });
+  if (sirali.length && BOLUM === "erkek") amatorKademeCiz($("#sz-lig .lig-sec"), sezon);
   const ilk = sirali.length ? "lig" : po.length ? "po" : kupa.length ? "kupa" : ozel.length ? ozel[0].k : "avrupa";
   const goster = k => { ["lig", "po", "kupa", ...ozel.map(o => o.k), "avrupa"].forEach(x => { const e = $("#sz-" + x); if (e) e.hidden = x !== k; }); icerik.querySelectorAll(".sekmeler a").forEach(a => a.classList.toggle("aktif", a.dataset.k === k)); };
   icerik.querySelectorAll(".sekmeler a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); goster(a.dataset.k); }));

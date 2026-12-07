@@ -21,6 +21,8 @@ KOK = os.path.dirname(os.path.abspath(__file__))
 GIRDI = os.path.join(KOK, "amator_maclar.json")
 AYRINTI = os.path.join(KOK, "amator_ayrinti.json.gz")
 AF = os.path.join(KOK, "amatorfutbol_maclar.json.gz")
+AF_ESLE = os.path.join(KOK, "amator_esle.json")   # amator_esle.py: amatorfutbol.org -> Maçkolik ve amatör -> profesyonel kulüp eşlemesi
+AF_LOGO = os.path.join(KOK, "amatorfutbol_logolar.json")   # amator_logo.py: {"<af kimliği>": "<docs/logo/af/ dosya adı>"}
 CIKTI = os.path.join(KOK, "docs", "data", "amator")
 DUZEY = {"Süper Amatör": "sal", "1. Amatör": "1a", "2. Amatör": "2a"}
 
@@ -78,36 +80,44 @@ def af_tablo(ms):
 def af_oku(T, mk_say):
     """amatorfutbol.org maçları: (satırlar, tablolar, kulüp eşleme sayısı). Maçkolik'in yeterli olduğu il/sezon/düzeyler atlanır."""
     if not os.path.exists(AF):
-        return [], [], 0
+        return [], [], 0, {}, {}
     a = json.load(gzip.open(AF, "rt", encoding="utf-8"))
     af_say = collections.Counter((m[0], m[1], m[3]) for m in a["maclar"] if m[11] is not None)
     mk_ad = collections.defaultdict(list)       # (il, ad anahtarı) -> Maçkolik kulüp kimlikleri
     for (il, k) in mk_say["kulup_il"]:
         mk_ad[(il, ad_anahtar(T.get(k, "")))].append(k)
     esle, bagli = {}, 0
+    af_mk = json.load(open(AF_ESLE, encoding="utf-8"))["af_mk"] if os.path.exists(AF_ESLE) else {}
+    mk_var = {k for (_, k) in mk_say["kulup_il"]}
+    kulup_af = collections.defaultdict(list)   # site kulübü -> amatorfutbol.org kimlikleri (logo için)
     def kulup(il, af_id, ad):
         nonlocal bagli
         if (il, af_id) not in esle:
             l = mk_ad.get((il, ad_anahtar(ad)), [])
-            if len(l) == 1:
+            if af_mk.get(f"{il}|{af_id}") in mk_var:   # ortak maçlardan bulunan eş (amator_esle.py)
+                esle[(il, af_id)] = af_mk[f"{il}|{af_id}"]; bagli += 1
+            elif f"{il}|{af_id}" not in af_mk and len(l) == 1:   # eşleme dosyasında yoksa (yeni kulüp) aynı adlı tek kulüp
                 esle[(il, af_id)] = l[0]; bagli += 1
             else:
                 esle[(il, af_id)] = f"af{af_id}"; T.setdefault(f"af{af_id}", ad)
+            kulup_af[esle[(il, af_id)]].append(af_id)
         return esle[(il, af_id)]
     satir, gr = [], collections.defaultdict(list)
     for (sezon, il, lig, duz, hafta, tarih, saat, ev, ev_ad, dep, dep_ad, eg, dg, huk, durum, afk) in a["maclar"]:
+        evk, depk = kulup(il, ev, ev_ad), kulup(il, dep, dep_ad)   # atlanan maçlar da: Maçkolik kulübüne logo bağlamak için
         if mk_say["mac"][(sezon, il, duz)] >= 0.9 * af_say[(sezon, il, duz)] > 0:
             continue
         ad = lig[len(il):].strip() if lig.startswith(il + " ") else lig
         po = re.search(r"(?i)play-?off", ad)
         m = dict(sezon=sezon, il=il, duz=duz, asama="Play-off" if po else None, grup=None if po else ad, hafta=hafta,
                  tarih=tarih if tarih and tarih < "2099" else None, saat=saat if saat and saat != "00:00" else None,
-                 ev=kulup(il, ev, ev_ad), dep=kulup(il, dep, dep_ad), eg=eg, dg=dg, huk=huk, durum=durum, mid=f"af-{afk}")
+                 ev=evk, dep=depk, eg=eg, dg=dg, huk=huk, durum=durum, mid=f"af-{afk}")
         satir.append(m)
         if not po:
             gr[(sezon, il, duz, ad)].append(m)
     tablolar = [[sezon, il, duz, grup, af_tablo(ms)] for (sezon, il, duz, grup), ms in gr.items()]
-    return satir, tablolar, bagli
+    takma = {f"af{af}": k for (il, af), k in esle.items() if not k.startswith("af")}   # eski "af…" adresleri birleşen kulübe gider
+    return satir, tablolar, bagli, kulup_af, takma
 
 
 def aktar():
@@ -125,7 +135,10 @@ def aktar():
     tahmini = set(d.get("tahmini_duzey", []))
     mk_say = {"mac": collections.Counter((m[0], m[2], m[3]) for m in d["maclar"] if m[11] is not None),
               "kulup_il": {(m[2], k) for m in d["maclar"] for k in (m[9], m[10]) if m[2]}}
-    af_satir, af_tablolar, af_bagli = af_oku(T, mk_say)
+    af_satir, af_tablolar, af_bagli, kulup_af, takma = af_oku(T, mk_say)
+    pro = json.load(open(AF_ESLE, encoding="utf-8"))["pro"] if os.path.exists(AF_ESLE) else {}
+    af_logo = json.load(open(AF_LOGO, encoding="utf-8")) if os.path.exists(AF_LOGO) else {}
+    logo = {k: next((af_logo[str(i)] for i in l if str(i) in af_logo), None) for k, l in kulup_af.items()}
 
     dosya = collections.defaultdict(lambda: {"maclar": [], "tablolar": []})
     kulup_mac = collections.defaultdict(list)
@@ -170,14 +183,29 @@ def aktar():
         if m["grup"]: o[1].add(m["grup"])
     for sezon, il, duz, grup, satirlar in af_tablolar:
         dosya[(DUZEY[duz], sezon)]["tablolar"].append([il, None, grup, satirlar, 1])   # 1: maçlardan hesaplandı
+    # kulübün düzey/sezon sırası (normal sezon tablolarından; birkaç grup ya da tablo varsa en iyisi): profesyonel kulübün lig yolculuğu için
+    sira = {}
+    for (dz, sezon), v in dosya.items():
+        for t in v["tablolar"]:
+            if t[1]: continue
+            for r in t[3]:
+                k_, e = (r[1], dz, sezon), (r[0], len(t[3]))
+                if k_ not in sira or e[0] < sira[k_][0]: sira[k_] = e
     for (dz, sezon), v in dosya.items():
         v["maclar"].sort(key=lambda r: (r[5] or "9", r[6] or "", r[0]))
         yaz(os.path.join(CIKTI, "s", f"{dz}_{sezon}.json"), v)
-    kulupler = []
+    kulupler, pro_am, pro_yol = [], collections.defaultdict(list), collections.defaultdict(dict)
+    KADEME = {"sal": 6, "1a": 7, "2a": 8}
     for k in sorted(set(kulup_mac) | set(kulup_duz)):
         il = kulup_il[k].most_common(1)[0][0] if kulup_il[k] else None
         sz = sorted(x[1] for x in kulup_duz[k])
-        kulupler.append([k, T.get(k, "?"), il, len(kulup_mac[k]), sz[0], sz[-1]])   # arama kutusu için maç sayısı ve sezon aralığı
+        ek = [logo.get(k) or "", pro[k]] if k in pro else [logo[k]] if logo.get(k) else []
+        kulupler.append([k, T.get(k, "?"), il, len(kulup_mac[k]), sz[0], sz[-1]] + ek)   # maç sayısı, sezon aralığı, logo, profesyonel kulüpler
+        for p_ in pro.get(k, []):
+            pro_am[p_].append([k, T.get(k, "?"), il, sz[0], sz[-1]])
+            for dz, sezon in kulup_duz[k]:   # sezon başına en üst düzey
+                x = [sezon, KADEME[dz], *sira.get((k, dz, sezon), (None, None)), k]
+                if sezon not in pro_yol[p_] or x[1] < pro_yol[p_][sezon][1]: pro_yol[p_][sezon] = x
         yaz(os.path.join(CIKTI, "kulup", f"{k}.json"),
             {"maclar": sorted(kulup_mac[k], key=lambda r: (r[7] or "9", r[8] or "")), "duzey": sorted(kulup_duz[k])})
     # maç ayrıntıları: kova başına bir dosya, içinde geçen kişilerin adları
@@ -196,15 +224,20 @@ def aktar():
             for tr in r["kadro"].values(): kim.update(p[0] for p in tr)
             kim.update(r["td"].values())
         yaz(os.path.join(CIKTI, "mac", f"{kv}.json"), {"temel": temel[kv], "maclar": ms, "kisi": {k: kisiler.get(k) for k in kim if k}})
+    # profesyonel kulüp sayfası için: k: kulüp -> [[amatör kimlik, ad, il, ilk, son sezon]]; y: kulüp -> [[sezon, kademe 6-8, sıra, takım sayısı, amatör kimlik]]
+    yaz(os.path.join(CIKTI, "pro.json"), {"k": pro_am, "y": {p_: [v[s_] for s_ in sorted(v)] for p_, v in pro_yol.items()}})
+    # sezon sayfası için: sezon -> düzey -> [il sayısı, maç]
+    yaz(os.path.join(CIKTI, "kademe.json"), {s_: {dz: [len(ozet[dz][s_]), sum(v[0] for v in ozet[dz][s_].values())] for dz in ozet if s_ in ozet[dz]}
+                                             for s_ in sorted({s_ for dz in ozet for s_ in ozet[dz]})})
     yaz(os.path.join(CIKTI, "ozet.json"), {
         "surum": datetime.datetime.now().strftime("%Y%m%d%H%M"),
         "duzeyler": {dz: {s: {il: [v[0], sorted(v[1])] for il, v in sorted(ils.items())} for s, ils in sorted(ss.items(), reverse=True)}
                      for dz, ss in ozet.items()},
         "tahmini": sorted(tahmini),
-        "mac": sum(len(v["maclar"]) for v in dosya.values()), "ayrintili": len(aym), "kulupler": kulupler,
+        "mac": sum(len(v["maclar"]) for v in dosya.values()), "ayrintili": len(aym), "kulupler": kulupler, "takma": takma,
         "af_mac": len(af_satir)})
     toplam = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(CIKTI) for f in fs)
-    print(f"amatör: {sum(len(v['maclar']) for v in dosya.values())} maç (amatorfutbol.org {len(af_satir)}, {af_bagli} kulüp Maçkolik'e bağlandı), {len(kulupler)} kulüp, {len(aym)} ayrıntılı maç -> {CIKTI} ({toplam / 1e6:.1f} MB)")
+    print(f"amatör: {sum(len(v['maclar']) for v in dosya.values())} maç (amatorfutbol.org {len(af_satir)}, {af_bagli} kulüp Maçkolik'e bağlandı), {len(kulupler)} kulüp ({sum(1 for k in kulupler if len(k) > 6 and k[6])} logolu, {len(pro_am) and sum(1 for k in kulupler if len(k) > 7)} profesyonel kulübe bağlı), {len(aym)} ayrıntılı maç -> {CIKTI} ({toplam / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
