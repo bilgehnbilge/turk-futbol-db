@@ -1,5 +1,6 @@
   TFF ek maclar (play-off/baraj, ozel kupalar): 130
-Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131179
+  TFF 3. Lig'e Yukselme maclari (2006-2010): 437
+Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131616
 1) Mackolik<->TFF: 4721 ortak mac adayi, 410 Mackolik kulubu TFF numarasina baglandi
 1b) Kupa 2026-2027 TFF'den: 114 maç, Maçkolik satırıyla eşleşen 114/114, TFF'den eklenen 0
 2) Arsiv<->Mackolik: puan tablosundaki 2907 takim satirinin 2803'i imzayla eslendi, 274 arsiv kimligi
@@ -33,14 +34,14 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131179
    Ligden cekilme (tff:1211 2000-2001): 32 mac hukmen
    Resmi puan durumu: 898 tablo okundu, 672 lig grubuna baglandi; puan silme/ek puan satiri: 337
    Resmi tabloda sayilmayan maclar: 47 play-off, 6 gecersiz
-   Hukmen: 33 skorsuz maca resmi tablodan sonuc yazildi, 931 oynanmamis mac eklendi
+   Hukmen: 34 skorsuz maca resmi tablodan sonuc yazildi, 931 oynanmamis mac eklendi
    Gruptan cekilme (tff:17 2009-2010 3. Klasman Grubu): 5 mac hukmen yazildi, 11 mac eklendi
    Guvenilmez Mackolik saati silindi: 33115
 
-futbol.db: 184743 mac, 1864 kulup
+futbol.db: 185180 mac, 2070 kulup
    avrupa 1506 1956-1957 2026-2027
    kupa 7901 1962-1963 2026-2027
-   lig 174534 1959 2026-2027
+   lig 174971 1959 2026-2027
    ozel_kupa 151 1964-1965 2025-2026
    terfi 651 1959-1960 1982-1983
 
@@ -51,12 +52,12 @@ Birden cok TFF numarasi ya da birden cok Mackolik kimligi tek kulupte birlesen k
   [984] GÖZTEPE A.Ş.: mackolik:cjbaf8s09q 1959..2026-2027; tff:106 1990-1991..2006-2007; tff:3688 2007-2008..2026-2027 | adlar: Göztepe, GÖZTEPE, GÖZTEPE A.Ş.
   [1053] HAKKARİSPOR: tff:3588 1991-1992..1992-1993; tff:319 1996-1997..2003-2004 | adlar: HAKKARİ BLD.SPOR, HAKKARİ PTT SPOR, HAKKARİSPOR
   [880] Hakkarispor: mackolik:c2kt12j7e8 1999-2000..2016-2017; tff:7267 2013-2014..2016-2017; mackolik:macko17201 2016-2017..2016-2017 | adlar: HAKKARİ SPOR FUTBOL KULÜBÜ
-  [652] IĞDIRSPOR: tff:5308 1990-1991..1990-1991; tff:321 1997-1998..2006-2007; mackolik:bq45bwr2or 2001-2002..2001-2002 | adlar: Iğdırspor, IĞDIRSPOR, IĞDIR BELEDİYESPOR
+  [652] IĞDIRSPOR: tff:5308 1990-1991..1990-1991; tff:321 1997-1998..2007-2008; mackolik:bq45bwr2or 2001-2002..2001-2002 | adlar: Iğdırspor, IĞDIRSPOR, IĞDIR BELEDİYESPOR
   [1117] KONYA YOLSPOR: tff:5344 1991-1992..1992-1993; tff:4678 1996-1997..2000-2001 | adlar: KONYA YOLSPOR, KONYA KARTALI SPOR A.Ş.
   [176] MUŞ SPOR FC: mackolik:bt4gef1fvb 1984-1985..2017-2018; tff:2328 2013-2014..2023-2024; mackolik:3ybuekiig8 2014-2015..2014-2015 | adlar: HASKÖY YILDIZSPOR, MUŞ SPOR FC
   [48] Uşakspor A.Ş.: tff:5155 2010-2011..2026-2027; mackolik:1muac47v9f 2012-2013..2012-2013; mackolik:av9piaoghf 2013-2014..2026-2027 | adlar: UŞAK BELEDİYE, UŞAK SPORTİF GENÇLİK SPOR, UTAŞ UŞAKSPOR A.Ş, UTAŞ UŞAKSPOR A.Ş., UŞAK SPOR A.Ş., AFC KABLO KANALLARI UŞAK SPOR A.Ş.
   [283] ZONGULDAKSPOR: tff:2434-once 1984-1985..1987-1988; tff:103 1990-1991..2010-2011; mackolik:5l7a6w16my 1992-1993..2003-2004 | adlar: Kömürspor, Zonguldakspor, ZONGULDAKSPOR
-  [189] ÇAYELİ SPOR: tff:5342 1990-1991..1993-1994; mackolik:43hht36ezr 1992-1993..2025-2026; tff:263 2011-2012..2026-2027 | adlar: Çayelispor, ÇAYELİSPOR, ÇAYELİ, ÇAYELİ SPOR, SMART HOLDİNG A.Ş.ÇAYELİ SPOR, ÇAYELİ SPOR KULÜBÜ
+  [189] ÇAYELİ SPOR: tff:5342 1990-1991..1993-1994; mackolik:43hht36ezr 1992-1993..2025-2026; tff:263 2008-2009..2026-2027 | adlar: Çayelispor, ÇAYELİSPOR, RİZE ÇAYELİSPOR, ÇAYELİ, ÇAYELİ SPOR, SMART HOLDİNG A.Ş.ÇAYELİ SPOR
 
 1990 sinirinda ADLA eslenen kulupler (arsiv adi, son sezon -> TFF adi, ilk sezon, puan) -- kontrol edilmeli:
    (['Düzce Kervan Doğsanspor'], '1989-1990', '->', ['DÜZCE DOĞSANSPOR', 'MUDURNUSPOR'], '1990-1991', 2.17, 'uuid kaniti')
@@ -68,7 +69,7 @@ Birden cok TFF numarasi ya da birden cok Mackolik kimligi tek kulupte birlesen k
    (['Çengelköy Talimhane'], '1988-1989', '->', ['ATLAS MADEN ÇENGELKÖYSPOR', 'ÇENGELKÖY FUTBOL YATIRIMLARI A.Ş.', 'ÇENGELKÖYSPOR'], '1990-1991', 2.0, 'uuid kaniti')
    (['Yeni Turgutluspor'], '1989-1990', '->', ['7 EYLÜL TURGUTLU 1984 SPORTİF YATIRIMLAR A.Ş.', 'TURGUTLUSPOR', 'Y. TURGUTLUSPOR'], '1990-1991', 2.0, 'uuid kaniti')
    (['Yeni Nazillispor'], '1989-1990', '->', ['EŞİN GROUP NAZİLLİ BELEDİYESPOR', 'NAZİLLİ BELEDİYESPOR', 'NAZİLLİ SPOR A.Ş.'], '1990-1991', 2.0, 'uuid kaniti')
-   (['Milas Esnafspor'], '1989-1990', '->', ['Y. MILASSPOR', 'Y. MİLASSPOR', 'Y.MİLASSPOR'], '1990-1991', 2.0, 'uuid kaniti')
+   (['Milas Esnafspor'], '1989-1990', '->', ['MUĞLA YENİ MİLAS SPOR', 'Y. MILASSPOR', 'Y. MİLASSPOR'], '1990-1991', 2.0, 'uuid kaniti')
    (['Kilisspor'], '1989-1990', '->', ['KİLİS 1984 A.Ş.', 'KİLİS BELEDİYESPOR', 'KİLİS BLD.SPOR'], '1990-1991', 2.0, 'uuid kaniti')
    (['Yeni Sincanspor'], '1989-1990', '->', ['Y. SİNCANSPOR', 'Y.SİNCANSPOR'], '1990-1991', 2.0, 'uuid kaniti')
    (['Yeni Yozgatspor'], '1989-1990', '->', ['Y. YOZGATSPOR', 'Y.YOZGATSPOR', 'YOZGATSPOR A.Ş.'], '1990-1991', 2.0, 'uuid kaniti')
