@@ -3,6 +3,7 @@
 
   python3 amatorfutbol_al.py [çıktı klasörü ...]   # baştan: verilen klasörlerin bütün maçları
   python3 amatorfutbol_al.py --ekle <klasör>       # haftalık bot (amator.yml): güncel sezonu depodakiyle birleştirir
+  python3 amatorfutbol_al.py --birlestir <klasör>  # eksik lig indirmesi (eksik_lig_indir.py): depoda olmayan maçları ekler
 
 İndirme klasörüne YAZMAZ, hiçbir dosyayı taşımaz ya da silmez: matches.csv önce geçici bir kopyaya alınır, oradan okunur
 (indirme sürerken de çalıştırılabilir; o an yazılmakta olan yarım satır atlanır). Birden çok klasör verilirse maç kimliğine
@@ -88,6 +89,17 @@ def ekle(klasor):
     yaz(kalan)
 
 
+def birlestir(klasor):
+    """Ek indirme (play-off, baraj, eksik gruplar): depodakine dokunmadan yalnız kimliği olmayan maçları ekler"""
+    yeni = oku(klasor)
+    with gzip.open(CIKTI, "rt", encoding="utf-8") as f:
+        eski = json.load(f)["maclar"]
+    gorulen = {m[-1] for m in eski}
+    ek = [m for m in yeni if m[-1] not in gorulen and not gorulen.add(m[-1])]
+    print(f"eski {len(eski)} maç; {klasor}: {len(yeni)} maç, {len(ek)} yeni")
+    yaz(eski + ek)
+
+
 def al(klasorler):
     maclar, gorulen = [], set()
     for k in klasorler:
@@ -120,6 +132,8 @@ def genc_ayikla():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--genc-ayikla"]:
         genc_ayikla()
+    elif sys.argv[1:2] == ["--birlestir"]:
+        birlestir(sys.argv[2])
     elif sys.argv[1:2] == ["--ekle"]:
         ekle(sys.argv[2])
     else:

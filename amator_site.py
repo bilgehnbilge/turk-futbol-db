@@ -87,6 +87,17 @@ def af_tablo(ms):
     return [[i, k] + v + [None] for i, (k, v) in enumerate(sira, 1)]
 
 
+AF_ASAMA = [(r"play\s*-?\s*out", "Play-out"), (r"play\s*-?\s*off|yükselme", "Play-off"),
+            (r"baraj|kalma maçı", "Baraj"), (r"final|şampiyonluk|birinciliği", "Final"),
+            (r"tekrar maçı|extra", "Ek maç"), (r"kupa", "Kupa")]
+
+
+def af_asama(ad):
+    """amatorfutbol.org lig adından aşama: lig dışı turlar (puan tablosu çıkmaz); None = lig grubu (klasman, ön eleme dahil)"""
+    k = (ad or "").lower()
+    return next((a for d, a in AF_ASAMA if re.search(d, k)), None)
+
+
 def af_oku(T, mk_say):
     """amatorfutbol.org maçları: (satırlar, tablolar, kulüp eşleme sayısı). Maçkolik'in yeterli olduğu il/sezon/düzeyler atlanır."""
     if not os.path.exists(AF):
@@ -113,13 +124,20 @@ def af_oku(T, mk_say):
             kulup_af[esle[(il, af_id)]].append(af_id)
         return esle[(il, af_id)]
     satir, gr = [], collections.defaultdict(list)
+    # aynı maç iki kimlikle (lig sayfası sezon içinde yeniden adlandırılmış: "1.Amatör" -> "Erzurum 1.Amatör"): il adlı lig kalır
+    a["maclar"].sort(key=lambda m: not m[2].startswith(m[1] + " "))
+    af_gorulen = set()
     for (sezon, il, lig, duz, hafta, tarih, saat, ev, ev_ad, dep, dep_ad, eg, dg, huk, durum, afk) in a["maclar"]:
+        if tarih and tarih < "2099":
+            if (sezon, il, tarih, ev, dep) in af_gorulen:
+                continue
+            af_gorulen.add((sezon, il, tarih, ev, dep))
         evk, depk = kulup(il, ev, ev_ad), kulup(il, dep, dep_ad)   # atlanan maçlar da: Maçkolik kulübüne logo bağlamak için
         if mk_say["mac"][(sezon, il, duz)] >= 0.9 * af_say[(sezon, il, duz)] > 0:
             continue
         ad = lig[len(il):].strip() if lig.startswith(il + " ") else lig
-        po = re.search(r"(?i)play-?off", ad)
-        m = dict(sezon=sezon, il=il, duz=duz, asama="Play-off" if po else None, grup=None if po else ad, hafta=hafta,
+        po = af_asama(ad)
+        m = dict(sezon=sezon, il=il, duz=duz, asama=po, grup=None if po else ad, hafta=hafta,
                  tarih=tarih if tarih and tarih < "2099" else None, saat=saat if saat and saat != "00:00" else None,
                  ev=evk, dep=depk, eg=eg, dg=dg, huk=huk, durum=durum, mid=f"af-{afk}", lig=lig)
         satir.append(m)
@@ -157,11 +175,41 @@ def aktar():
     kulup_duz = collections.defaultdict(set)
     kulup_oyna, kulup_macli = collections.defaultdict(set), collections.defaultdict(set)   # çakışma denetimi için (amator_esle.py ile aynı kural)
     ozet = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: [0, set()])))
+    # iki kaynak aynı il/sezon/düzeyde: amatorfutbol.org seçildiyse Maçkolik'in aynı maçı bir kez yazılır. Aynı maç: tarih + iki
+    # takım, tarih + bir takım + skor ya da (tarihsiz) iki takım + skor; tarihli anahtarlar ev/deplasman ters yazılmışsa da tutar.
+    # Kalan Maçkolik satırıdır (kadro, ilk yarı, kart onda); grup/aşama/hafta ve skor amatorfutbol.org'dan (tablolar ondan)
+    af_idx, af_dus, mk_grup = collections.defaultdict(dict), set(), collections.defaultdict(lambda: [0, 0])
+    for m in af_satir:
+        for x in (("g", m["tarih"], m["ev"], m["dep"]), ("e", m["tarih"], m["ev"], m["eg"], m["dg"]),
+                  ("d", m["tarih"], m["dep"], m["eg"], m["dg"]), ("t", m["ev"], m["dep"], m["eg"], m["dg"]),
+                  ("k", m["tarih"], m["ev"]), ("k", m["tarih"], m["dep"])):
+            if x[1] is not None:
+                af_idx[(m["sezon"], m["il"], m["duz"])].setdefault(x, m)
     for m in d["maclar"]:
         (sezon, lig, il, duz, asama, grup, hafta, t_utc, s_utc, ev, dep, eg, dg, iye, iyd, uze, uzd, pe, pd,
          kke, kkd, huk, durum, mid) = m
         dz = DUZEY[duz]
         tarih, saat = yerel(t_utc, s_utc)
+        idx = af_idx.get((sezon, il, duz))
+        if idx is not None:
+            mk_grup[(sezon, il, duz, asama, grup)][0] += 1
+            aday = []
+            if tarih:
+                aday = [(("g", tarih, ev, dep), 0), (("e", tarih, ev, eg, dg), 0), (("d", tarih, dep, eg, dg), 0),
+                        (("g", tarih, dep, ev), 1), (("e", tarih, dep, dg, eg), 1), (("d", tarih, ev, dg, eg), 1)]
+            if tarih:
+                aday += [(("k", tarih, ev), 0), (("k", tarih, dep), 0)]   # kulüp bir günde tek maç oynar
+            aday.append((("t", ev, dep, eg, dg), 0))   # en son tarihsiz (amatorfutbol.org'da tarihi açıklanmamış fikstür)
+            e, ters = next(((idx[x], t) for x, t in aday if x in idx and idx[x]["mid"] not in af_dus), (None, 0))
+            if e and (e["ev"] == dep or e["dep"] == ev):
+                ters = 1   # "k" anahtarı: yön kulübün hangi tarafta olduğundan
+            if e:
+                af_dus.add(e["mid"]); mk_grup[(sezon, il, duz, asama, grup)][1] += 1
+                asama, grup, hafta = e["asama"], e["grup"], e["hafta"]
+                a_eg, a_dg = (e["dg"], e["eg"]) if ters else (e["eg"], e["dg"])
+                if (a_eg, a_dg) != (eg, dg):
+                    eg, dg, iye, iyd, uze, uzd, pe, pd = a_eg, a_dg, None, None, None, None, None, None
+                huk, durum = e["huk"] or huk, e["durum"]
         satir = kirp([mid, il, None if asama == "Normal Sezon" else asama, grup, hafta, tarih, saat, ev, dep, eg, dg, iye, iyd,
                  uze, uzd, pe, pd, kke or 0, kkd or 0, huk, durum, 1 if mid in aym else 0])
         dosya[(dz, sezon)]["maclar"].append(satir)
@@ -175,6 +223,9 @@ def aktar():
         if grup: o[1].add(grup)
     for t in d["tablolar"]:
         sezon, lig, il, duz, asama, grup, satirlar = t
+        n, dus_ = mk_grup.get((sezon, il, duz, asama, grup), (0, 0))
+        if n and dus_ * 2 >= n:
+            continue   # grubun maçları amatorfutbol.org'unkiyle birleşti: tablo oradan (maçlardan) hesaplanır
         dz = DUZEY[duz]
         dosya[(dz, sezon)]["tablolar"].append([il, None if asama == "Normal Sezon" else asama, grup, satirlar])
         for s in satirlar:
@@ -183,6 +234,8 @@ def aktar():
         ozet[dz][sezon][il or "?"][1].add(grup)
 
     for m in af_satir:
+        if m["mid"] in af_dus:
+            continue
         dz = DUZEY[m["duz"]]
         satir = kirp([m["mid"], m["il"], m["asama"], m["grup"], m["hafta"], m["tarih"], m["saat"], m["ev"], m["dep"], m["eg"], m["dg"],
                  None, None, None, None, None, None, 0, 0, m["huk"], m["durum"]])
@@ -261,7 +314,7 @@ def aktar():
         "mac": sum(len(v["maclar"]) for v in dosya.values()), "ayrintili": len(aym), "kulupler": kulupler, "takma": takma,
         "af_mac": len(af_satir)})
     toplam = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(CIKTI) for f in fs)
-    print(f"amatör: {sum(len(v['maclar']) for v in dosya.values())} maç (amatorfutbol.org {len(af_satir)}, {af_bagli} kulüp Maçkolik'e bağlandı), {len(kulupler)} kulüp ({sum(1 for k in kulupler if len(k) > 6 and k[6])} logolu, {len(pro_am) and sum(1 for k in kulupler if len(k) > 7)} profesyonel kulübe bağlı; aynı sezon iki ligde olduğu için {dus} bağ düştü), {len(aym)} ayrıntılı maç -> {CIKTI} ({toplam / 1e6:.1f} MB)")
+    print(f"amatör: {sum(len(v['maclar']) for v in dosya.values())} maç (amatorfutbol.org {len(af_satir)}, {af_bagli} kulüp Maçkolik'e bağlandı), {len(kulupler)} kulüp ({sum(1 for k in kulupler if len(k) > 6 and k[6])} logolu, {len(pro_am) and sum(1 for k in kulupler if len(k) > 7)} profesyonel kulübe bağlı; aynı sezon iki ligde olduğu için {dus} bağ düştü), {len(aym)} ayrıntılı maç, {len(af_dus)} ortak maç tek yazıldı -> {CIKTI} ({toplam / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
