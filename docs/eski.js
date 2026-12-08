@@ -10,7 +10,7 @@ const YAR_RENK = { milli_kume: "var(--vurgu)", sampiyona: "var(--g)", basbakanli
 
 // eski kulüp: sitedeki kulübe bağlıysa onun sayfasına (logosuyla), değilse düz ad
 const kAd = (d, i) => { const k = d.kulupler[i]; return k ? k.ad : "?"; };
-const eLogo = k => k?.logo ? `<img class="logo-k" src="logo/${k.logo}.png" alt="" loading="lazy" onerror="this.remove()">` : "";   // sitede kulübü olmayan eski kulüp
+const eLogo = k => logoEtiket(k?.logo);   // sitede kulübü olmayan eski kulüp
 const kBag = (d, i) => { const k = d.kulupler[i]; if (!k) return "?";
   if (k.kulup != null && KULUP.has(k.kulup)) return kulupBag(k.kulup, k.ad);
   const o = k.ayni != null ? d.kulupler[k.ayni] : null;   // aynı kulübün öbür dönem adı (Harbiye = Harp Okulu)

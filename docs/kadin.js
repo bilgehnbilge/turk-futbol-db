@@ -18,7 +18,7 @@ const kMaclar = async () => KM ||= (await al(`data/kadin/maclar.json?s=${s_()}`)
   eg: r[10], dg: r[11], ep: r[12], dp: r[13], ayr: r[14], durum: r[15], saat: r[16] }));
 const kOyuncular = async () => KOY ||= (await al(`data/kadin/tff/oyuncular.json?s=${s_()}`)).oyuncu.map(r => ({ kisi: r[0], ad: r[1], mac: r[2], gol: r[3], ilk: r[4], son: r[5], kulup: r[6] }));
 const kAd = id => KK.get(id)?.ad ?? "?";
-const kLogo = (id, cls = "logo-k") => { const l = KK.get(id)?.logo; return l ? `<img class="${cls}" src="logo/${l}.png" alt="" loading="lazy" onerror="this.remove()">` : ""; };
+const kLogo = (id, cls = "logo-k") => logoEtiket(KK.get(id)?.logo, cls);
 const kBag = (id, ayni) => id == null ? "?" : id === ayni ? `<span>${kLogo(id)}${esc(kAd(id))}</span>` : `<a class="bag" href="#/kadin/kulup/${id}">${kLogo(id)}${esc(kAd(id))}</a>`;
 const kSkor = m => { const h = m.eg == null ? `<span class="soluk">${m.durum === "H" ? "hükmen" : "oynanmadı"}</span>` : skorYaz(m.eg, m.dg, m.ep, m.dp, m.durum);
   return detayVar(m.tff) ? `<a class="skor bagli" href="#/kadin/mac/${m.tff}" title="Maç ayrıntısı">${h}</a>` : h; };

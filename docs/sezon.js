@@ -302,7 +302,7 @@ function matrisHtml(L, durum) {
   const hucre = new Map();
   for (const m of L.ms) { const k = `${tid(m, "ev")}|${tid(m, "dep")}`; (hucre.get(k) || hucre.set(k, []).get(k)).push(m); }
   const kis = id => { const a = adKisa(L, id); return a.length > 3 ? a.slice(0, 3).toLocaleUpperCase("tr") : a.toLocaleUpperCase("tr"); };
-  const bas = id => `<th data-t="${esc(id)}" class="mt-bas${durum.takim === id ? " secili" : ""}" title="${esc(adKisa(L, id))}" style="${renkStil(id)}">${typeof id === "number" && KULUP.get(id)?.logo ? logoImg(id) : `<span>${esc(kis(id))}</span>`}</th>`;
+  const bas = id => `<th data-t="${esc(id)}" class="mt-bas${durum.takim === id ? " secili" : ""}" title="${esc(adKisa(L, id))}" style="${renkStil(id)}">${typeof id === "number" ? logoImg(id) : `<span>${esc(kis(id))}</span>`}</th>`;
   return `<p class="soluk aciklama">Satır ev sahibi, sütun konuk. Renk ev sahibinin sonucu: yeşil galibiyet, sarı beraberlik, kırmızı mağlubiyet. Hücreye tıklayınca maç açılır (ayrıntısı olan maçlarda).</p>
   <div class="tablo-kap matris-sonuc-kap"><table class="matris-sonuc"><thead><tr><th class="mt-kose">Ev \\ Konuk</th>${sira.map(bas).join("")}</tr></thead><tbody>
   ${sira.map((a, r) => `<tr class="${durum.takim === a ? "secili" : ""}"><td data-t="${esc(a)}" class="mt-ad" style="${renkStil(a)}">${typeof a === "number" ? logoImg(a) : ""}<span>${esc(adKisa(L, a))}</span></td>${sira.map((b, c) => {

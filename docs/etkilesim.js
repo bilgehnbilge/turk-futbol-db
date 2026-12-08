@@ -36,7 +36,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const r = k.renk?.length ? k.renk : null, e = E?.get(k.id);
     const sp = S?.sp.get(k.id), ku = S?.kupa.get(k.id);
     kart.style.cssText = r ? `--f1:${r[0]};--f2:${r[1] || r[0]}` : "";
-    kart.innerHTML = `${r ? `<i class="ko-serit"></i>` : ""}<div class="ko-bas">${k.logo ? `<img src="logo/${k.logo}.png" alt="">` : `<span class="ko-harf">${esc(k.ad.slice(0, 2))}</span>`}
+    kart.innerHTML = `${r ? `<i class="ko-serit"></i>` : ""}<div class="ko-bas"><img src="${logoYol(k.logo)}" alt="" ${KALKAN_HATA}>
       <div><b>${esc(k.ad)}</b><small>${k.ilk.slice(0, 4)}–${k.son.slice(0, 4)} · ${sayiYaz(k.mac)} maç</small></div></div>
       ${sp || ku || e ? `<div class="ko-sayi">${sp ? `<span><b>${sp}</b> şampiyonluk</span>` : ""}${ku ? `<span><b>${ku}</b> kupa</span>` : ""}${e ? `<span><b>${e.elo}</b> Elo · ${e.sira}.</span>` : ""}</div>` : ""}
       ${k.adlar?.length > 1 ? `<small class="ko-ad">Eski adları: ${esc(k.adlar.map(x => x[0]).filter(x => x !== k.tamAd && x !== k.ad).slice(0, 3).join(", "))}</small>` : ""}`;
