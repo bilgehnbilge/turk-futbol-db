@@ -82,6 +82,13 @@ def yolculuk(maclar, resmi):
         for k, a, y in ((m["ev_kulup"], e, d), (m["dep_kulup"], d, e)):
             g[k][0] += p if a > y else 1 if a == y else 0
             g[k][1] += a; g[k][2] += y
+    # 2006-2010 TFF 3. Lig'e Yükselme (tff_yukselme.py): il ligi tablosu yok; o sezon 5. seviyede, sıra bilinmiyor
+    yuk = collections.defaultdict(set)
+    for m in maclar:
+        if m["lig"] == "3. Lig'e Yükselme":
+            for k in (m["ev_kulup"], m["dep_kulup"]):
+                if k is not None:
+                    yuk[k].add(m["sezon"])
     out = collections.defaultdict(list)
     for (sezon, kd, gr), tak in grup.items():
         sira = resmi.get((sezon, kd, gr))
@@ -90,6 +97,9 @@ def yolculuk(maclar, resmi):
             sira = {k: i + 1 for i, k in enumerate(sirali)}
         for k in tak:
             out[k].append([sezon, kd, sira[k], len(tak)])
+    for k, ss in yuk.items():
+        var = {x[0] for x in out[k]}
+        out[k] += [[s, 5, None, None] for s in ss if s not in var]
     for k in out:
         # aynı sezonda iki grup (ör. ilk yarı / klasman grubu): en üst kademe, sonra en iyi sıra
         en = {}

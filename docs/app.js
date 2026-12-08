@@ -115,6 +115,7 @@ const kulupBag = (id, ad) => id != null && KULUP.has(id) ? `<a class="bag" href=
 function sonuc(a, y) { if (a == null || y == null) return "N"; return a > y ? "G" : a < y ? "M" : "B"; }
 function skorYaz(a, y, pa, py, durum) {
   if (a == null && durum === "Çifte H") return `0-3 / 3-0 <small class="soluk" title="İki takım da hükmen yenik">(çifte H)</small>`;
+  if (a == null && pa != null && py != null) return `<span title="Normal süre berabere; skoru kaynakta yok">?-?</span> <small class="soluk">(pen ${pa}-${py})</small>`;
   if (a == null) return `<span class="soluk">${esc(durum === "Cancelled" ? "iptal" : "oynanmadı")}</span>`;
   let s = `${a}-${y}`;
   if (pa != null && py != null) s += ` <small class="soluk">(pen ${pa}-${py})</small>`;
@@ -2285,12 +2286,13 @@ function playoffHtml(po, ms) {
     const bolumler = [...agaclar.values()].map(ml => {
       const esl = new Map();   // eşleşme: takım çifti
       for (const m of ml) { const k = [takim(m, "ev"), takim(m, "dep")].map(String).sort().join("|"); (esl.get(k) || esl.set(k, { ms: [] }).get(k)).ms.push(m); }
-      const es = [...esl.values()].sort((a, b) => a.ms[0].tarih.localeCompare(b.ms[0].tarih));
+      const es = [...esl.values()].sort((a, b) => (a.ms[0].tarih || "").localeCompare(b.ms[0].tarih || ""));
       const takimlar = new Set(ml.flatMap(m => [takim(m, "ev"), takim(m, "dep")]));
       const grupMu = es.length > takimlar.size;
       const kazanan = e => {   // toplam skor, eşitse son maçın penaltıları
         const t = new Map();
-        for (const m of e.ms) { if (m.eg == null) return null; t.set(takim(m, "ev"), (t.get(takim(m, "ev")) || 0) + m.eg); t.set(takim(m, "dep"), (t.get(takim(m, "dep")) || 0) + m.dg); }
+        // yalnız penaltı skoru bilinen tek maç (2006-2010 yükselme): penaltıları kazanan
+        for (const m of e.ms) { if (m.eg == null) return e.ms.length === 1 && m.ep != null ? (m.ep > m.dp ? takim(m, "ev") : takim(m, "dep")) : null; t.set(takim(m, "ev"), (t.get(takim(m, "ev")) || 0) + m.eg); t.set(takim(m, "dep"), (t.get(takim(m, "dep")) || 0) + m.dg); }
         const [[a, ga], [b, gb]] = [...t];
         if (ga !== gb) return ga > gb ? a : b;
         const s = e.ms.at(-1); if (s.ep == null) return null;

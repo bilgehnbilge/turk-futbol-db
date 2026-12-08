@@ -56,7 +56,7 @@ def kupa_eslestir(o, c):
     """TFF'nin 1990-2007 kupa sayfalarını ve Süper Kupa maçlarını futbol.db'deki (Maçkolik / Vikipedi kaynaklı) maçlara bağlar:
     tarih + iki kulüp."""
     tff_kulup = collections.defaultdict(list)   # TFF kulüp no -> [(kulüp, ilk sezon, son sezon)]; '2434-once' gibi dönemli kimlikler
-    for kid, tid, ilk, son in c.execute("SELECT kulup_id, kaynak_id, ilk_sezon, son_sezon FROM kulup_kimlik WHERE kaynak='tff'"):
+    for kid, tid, ilk, son in c.execute("SELECT kulup_id, kaynak_id, ilk_sezon, son_sezon FROM kulup_kimlik WHERE kaynak='tff' AND kaynak_id NOT LIKE 'yuk:%'"):
         tff_kulup[int(tid.split("-")[0])].append((kid, ilk or "0000", son or "9999"))
     def kulup(tid, tarih):
         y, ay = int(tarih[:4]), int(tarih[5:7])
@@ -329,7 +329,7 @@ HAREKET_ATLA = {"Amatör Vize", "Vize"}   # her sezon yenilenen vizeler: kulüp 
 def tff_kulup(c):
     """TFF kulüp no + tarih -> futbol.db kulüp no (o tarihteki sezona göre; aynı TFF numarasını sırayla iki kulüp kullanmış olabilir)."""
     tk = collections.defaultdict(list)
-    for kid, no, s1, s2 in c.execute("SELECT kulup_id, kaynak_id, ilk_sezon, son_sezon FROM kulup_kimlik WHERE kaynak='tff'"):
+    for kid, no, s1, s2 in c.execute("SELECT kulup_id, kaynak_id, ilk_sezon, son_sezon FROM kulup_kimlik WHERE kaynak='tff' AND kaynak_id NOT LIKE 'yuk:%'"):
         tk[int(str(no).split("-")[0])].append((s1 or "", s2 or "9999", kid))   # "2434-once": aynı TFF no, önceki kulüp
     def kulup(no, tarih):
         l = tk.get(no)

@@ -484,7 +484,8 @@ async function yolculukCiz(hedef, id) {
   try { Y = await al(`data/yolculuk.json?s=${OZET.surum || ""}`); } catch { return; }
   const A = Y.alanlar.reduce((o, a, i) => (o[a] = i, o), {});
   // profesyonel ligde olmadığı sezonlar amatör liglerden (6.-8. kademe; sıra bilinmiyorsa bandın ortası)
-  let l = Y.kulup[id] || [];
+  // sırası bilinmeyen sezon (2006-2010 3. Lig'e Yükselme): bandın ortası
+  let l = (Y.kulup[id] || []).map(x => x[A.sira] == null ? Object.assign([...x.slice(0, A.sira), 1, 1], { am: true }) : x);
   if (typeof amatorYol === "function") {
     const am = await amatorYol(id, new Set(l.map(x => x[A.sezon])));
     if (am.length) l = [...l, ...am.map(([sezon, kademe, sira, takim]) => { const x = []; x[A.sezon] = sezon; x[A.kademe] = kademe; x[A.sira] = sira ?? 1; x[A.takim] = takim ?? 1; x.am = sira == null; return x; })]

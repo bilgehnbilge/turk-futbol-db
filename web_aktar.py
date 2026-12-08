@@ -373,7 +373,7 @@ def main():
         if r[1] in ulke_es:
             ulke.setdefault(r[0], ulke_es[r[1]])
     tff = collections.defaultdict(list)
-    for r in c.execute("SELECT kulup_id, kaynak_id FROM kulup_kimlik WHERE kaynak='tff' AND kaynak_id NOT LIKE '%-once'"):
+    for r in c.execute("SELECT kulup_id, kaynak_id FROM kulup_kimlik WHERE kaynak='tff' AND kaynak_id NOT LIKE '%-once' AND kaynak_id NOT LIKE 'yuk:%'"):
         tff[r[0]].append(r[1])
 
     kulup_mac = collections.defaultdict(list)

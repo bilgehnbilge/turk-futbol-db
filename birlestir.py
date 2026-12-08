@@ -129,6 +129,21 @@ def tff_oku():
                                ev_adi=x["ev_adi"], dep_adi=x["dep_adi"], ev_gol=sayi(x["ev_gol"]), dep_gol=sayi(x["dep_gol"]),
                                ev_pen=sayi(x["ev_pen"]), dep_pen=sayi(x["dep_pen"]), ham_skor=None, durum=x["durum"]))
         yaz(f"  TFF ek maclar (play-off/baraj, ozel kupalar): {sum(1 for m in ms if 'yarisma' in m)}")
+    # 2006-07 – 2009-10 TFF 3. Lig'e Yükselme (il şampiyonları; BAL'dan önce 3. Lig'in hemen altı): tff_yukselme.py
+    # Kulübü futbol.db'de olmayan takımlar "yuk:<anahtar>" kimliğiyle yeni kulüp olur.
+    yk = os.path.join(KOK, "tff_yukselme_maclar.csv")
+    if os.path.exists(yk):
+        n = 0
+        with open(yk, encoding="utf-8") as f:
+            for x in csv.DictReader(f):
+                sayi = lambda v: int(v) if v != "" else None
+                ms.append(dict(kaynak="tff_yuk", kaynak_id=x["kaynak_id"], yarisma="lig", kademe=5, lig=x["lig"], sezon=x["sezon"],
+                               grup=None, asama="play-off", hafta=None, tarih=x["tarih"] or None, saat=None,
+                               ev_tff=x["ev_tff"], dep_tff=x["dep_tff"], ev_adi=x["ev_adi"], dep_adi=x["dep_adi"],
+                               ev_gol=sayi(x["ev_gol"]), dep_gol=sayi(x["dep_gol"]), ev_pen=sayi(x["ev_pen"]),
+                               dep_pen=sayi(x["dep_pen"]), ham_skor=None, durum=x["durum"], ek_not=x["not"] or None))
+                n += 1
+        yaz(f"  TFF 3. Lig'e Yukselme maclari (2006-2010): {n}")
     return ms
 
 
@@ -677,12 +692,13 @@ def main():
         hafta_tur = m["asama"] if m["asama"] not in ("lig", "play-off", "final") else None
         if m.get("yarisma") == "ozel_kupa":
             hafta_tur = "Final"
-        satir.append(("tff", m["kaynak_id"], m.get("yarisma", "lig"), m["lig"], m["kademe"], m["sezon"], m["grup"],
+        satir.append(("tff_yuk" if m["kaynak"] == "tff_yuk" else "tff", m["kaynak_id"], m.get("yarisma", "lig"), m["lig"], m["kademe"], m["sezon"], m["grup"],
                       m["asama"] if m["asama"] in ("lig", "final") else "play-off", hafta_tur, m["tarih"], m["saat"],
                       kulup_no("tff", m["ev_tff"]), kulup_no("tff", m["dep_tff"]),
                       kes_adi(m["ev_tff"], m["ev_adi"]), kes_adi(m["dep_tff"], m["dep_adi"]), m["ev_adi"], m["dep_adi"],
                       m["ev_gol"], m["dep_gol"], None, None, m["ev_pen"], m["dep_pen"],
-                      m.get("durum") or ("MS" if m["ev_gol"] is not None else None), None, m["ham_skor"] if m["ev_gol"] is None and m["ham_skor"] else None))
+                      m.get("durum") or ("MS" if m["ev_gol"] is not None else None), None,
+                      m.get("ek_not") or (m["ham_skor"] if m["ev_gol"] is None and m["ham_skor"] else None)))
     # Avrupa maçları sabit numarayla (avrupa_no.json: kaynak:kaynak_id -> numara). Liste yeniden sıralansa ya da araya
     # eski bir maç eklense de numaralar (#/mac/<no>, docs/data/mac/<no>.json) değişmez; yeni maç en büyük numaradan sonra.
     av_no = json.load(open(AVRUPA_NO, encoding="utf-8")) if os.path.exists(AVRUPA_NO) else {}
