@@ -263,17 +263,18 @@ if __name__ == "__main__":
               open(CIKTI, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     def ad(k): return " / ".join(sorted(K[k]["adlar"], key=lambda n: K[k]["adlar"][n][1]))
     def il(k): return K[k]["il"].most_common(1)[0][0] if K[k]["il"] else ""
+    def ara(k): return f"{min(K[k]['sezon'])}-{max(K[k]['sezon'])}" if K[k]["sezon"] else "-"   # elle eklenen, maçı kalmamış kulüp
     def pro(kid): y = sorted(P[kid]["sezon"]); return f"{kid} {P[kid]['ad']} ({y[0] if y else '-'}-{y[-1] if y else '-'})"
     with open(INCELEME, "w", encoding="utf-8") as f:
         f.write("durum\tamatör\til\tamatör adları\tamatör sezonlar\tprofesyonel\tsınıf\taçıklama\n")
         for k, sec_ in incele:
             for kid, sinif, ac, cel in sec_:
-                f.write(f"{'ad çelişkisi' if cel else 'çoklu'}\t{k}\t{il(k)}\t{ad(k)}\t{min(K[k]['sezon'])}-{max(K[k]['sezon'])}\t{pro(kid)}\t{sinif}\t{ac}\n")
+                f.write(f"{'ad çelişkisi' if cel else 'çoklu'}\t{k}\t{il(k)}\t{ad(k)}\t{ara(k)}\t{pro(kid)}\t{sinif}\t{ac}\n")
         for k, kid, cak in sorted(red, key=lambda t: (il(t[0]), ad(t[0]))):
-            f.write(f"red: aynı sezon iki ligde\t{k}\t{il(k)}\t{ad(k)}\t{min(K[k]['sezon'])}-{max(K[k]['sezon'])}\t{pro(kid)}\t-\tçakışan sezonlar: {', '.join(map(str, cak))}\n")
+            f.write(f"red: aynı sezon iki ligde\t{k}\t{il(k)}\t{ad(k)}\t{ara(k)}\t{pro(kid)}\t-\tçakışan sezonlar: {', '.join(map(str, cak))}\n")
         for k, v in sorted(sonuc.items(), key=lambda kv: (il(kv[0]), ad(kv[0]))):
             for kid, sinif, ac, cel in v:
-                f.write(f"kabul\t{k}\t{il(k)}\t{ad(k)}\t{min(K[k]['sezon'])}-{max(K[k]['sezon'])}\t{pro(kid)}\t{sinif}\t{ac}\n")
+                f.write(f"kabul\t{k}\t{il(k)}\t{ad(k)}\t{ara(k)}\t{pro(kid)}\t{sinif}\t{ac}\n")
     print(f"af -> Maçkolik: {len(esle)} ({len(esle) - ad_ile} ortak maçla, {ad_ile} adla); amatör kulüp {len(K)}")
     print(f"amatör -> profesyonel: {len(sonuc)} amatör kulüp, {len({t[0] for v in sonuc.values() for t in v})} profesyonel kulüp; "
           f"sınıf {dict(collections.Counter(t[1] for v in sonuc.values() for t in v))}; incelenecek {len(incele)}; "
