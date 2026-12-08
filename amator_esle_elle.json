@@ -1,28 +1,852 @@
 {
 "_not": "amator_esle.py elle kararları. '-': bu profesyonel kulüplere bağlama; '+': ekle; null: hiç bağlama. Belirsiz soy bağları kullanıcıya soruldu (08.12.2026), yanıta kadar bağlanmadı.",
-"macko17420336646694827474": {"-": [311], "_": "Bağcılar SK (2023-) ≠ Büyükçekmece Gücü (eski adı Bağcılar SK 2018-22)"},
-"macko16413734867896103069": {"-": [193], "_": "Başakşehirspor ≠ İstanbul Başakşehir"},
-"macko17737563677482450669": {"-": [1766], "_": "Atlasspor sürüyor; TFF'de Atlas Spor 2019'da Beylerbeyi 1911 oldu"},
-"100ohsy0hvc6k2shza4f3ipuy": {"-": [1073], "_": "Diyarbakır DSİ ≠ Bismil Birlikspor"},
-"ck4pqo8krblxnm5s6yaixr76c": {"-": [69], "_": "2023'teki Diyarbakır BŞB ≠ Amed SK (eski Diyarbakır BŞB)"},
-"bpeasauwoi8uc46aox7du0yui": {"-": [246], "_": "Çanakkalespor ≠ Dardanelspor"},
-"af5541": {"-": [554], "_": "Çukurova İY (2016-) ≠ Mersin İY (1962-64 adı Çukurova İY)"},
-"af3429": {"-": [894], "_": "Hacettepe (2024-) ≠ Keçiörengücü (1959-84 adı Hacettepe)"},
-"af604": {"-": [1046], "_": "Konya Gençlerbirliği ≠ Yeni Ereğlispor"},
-"ehvp70zgi1ksuids5sgx80ufo": {"-": [1340], "_": "Karaman Gençlerbirliği ≠ 70 Karaman Gençlik"},
-"macko17652848157976711888": {"-": [460], "_": "Niğde Bld B ≠ Niğde Anadolu FK"},
-"af5232": {"-": [274], "_": "Vikipedi: Yozgatspor 1959 FK 2015'te Şefaatli Bld'den kuruldu; amatör Şefaatli Bld ayrı"},
-"macko17908590245744382903": {"-": [476], "_": "Vikipedi: Bergama Bld -> İzmir Çoruhlu FK; amatör Bergamaspor ayrı"},
-"af8047": {"-": [476], "_": "aynı"},
-"568q5disreufhmb9u7lufmk2c": {"_": "BAĞLANDI: TFF 1196 kaydı 2026'da OTOFORA YEŞİLOVA FUTBOL KÜLTÜRÜ adını taşıyor (Gaziemir GV'nin BAL yeri)"},
-"dot4rririqnv3rd7twgdv6o2y": {"_": "BAĞLANDI: TFF 1467 kaydı GEMLİKSPOR (2015) ve MUDANYA ŞÜKRÜÇAVUŞ (2026) adlarını taşıyor"},
-"affkdjjmhn1aejf0repkboz1m": {"_": "BAĞLANDI: TFF 1747 2016-2025 ARAKLI 1961 SPOR adıyla; Karadere önceki ad"},
-"af91": {"_": "BAĞLANDI: Vikipedi — 1920 Maraşspor, K.Maraş (BŞ) Belediyespor'un yeni adı (en.wikipedia.org/wiki/1920_Maraşspor)"},
-"af2106": {"_": "DÜŞTÜ: 2010-12'de Oyak Renault TFF 3. Lig'de oynarken bu kulüp amatörde; ayrı kulüp"},
-"af1806": {"-": [545], "_": "AYRI: Aliağa FK, Bozyaka Yeşiltepe/Gümüşordu kaydından geliyor (TFF 545); Aliağaspor (2010-15) ile bağ bulunamadı"},
-"af5460": {"_": "BAĞLANDI: TFF 545 kaydı 2011-12 BOZYAKA YEŞİLTEPE SPOR adıyla, sonra Gümüşordu → Aliağa FK"},
-"af5472": {"_": "BAĞLANDI: TFF 721 2022'de GÜRELLER LOJİSTİK YEŞİLÇINAR, sonra Denizli İY Güreller"},
-"af8191": {"_": "BAĞLANDI: TFF 1713 (Maçka Bld) 2026'da BEŞİKDÜZÜ 1834 SPOR KULÜBÜ adını aldı"},
-"ds4wxucec6swihg7km0ix6q22": {"_": "BAĞLANDI: Kestel Belediyespor = TFF 1093 KESTEL BELEDİYESPOR; 2023'te Bursa Fethiye 1973 adını aldı"},
-"af2479": {"_": "DÜŞTÜ: 2015-16'da Vanspor TFF 3. Lig'de oynarken bu kulüp 2. Amatör'de; aynı sezon iki ligde olamaz, ayrı kulüp"}
+"macko17420336646694827474": {
+"-": [
+311
+],
+"_": "Bağcılar SK (2023-) ≠ Büyükçekmece Gücü (eski adı Bağcılar SK 2018-22)"
+},
+"macko16413734867896103069": {
+"-": [
+193
+],
+"_": "Başakşehirspor ≠ İstanbul Başakşehir"
+},
+"macko17737563677482450669": {
+"-": [
+1766
+],
+"_": "Atlasspor sürüyor; TFF'de Atlas Spor 2019'da Beylerbeyi 1911 oldu"
+},
+"100ohsy0hvc6k2shza4f3ipuy": {
+"-": [
+1073
+],
+"_": "Diyarbakır DSİ ≠ Bismil Birlikspor"
+},
+"ck4pqo8krblxnm5s6yaixr76c": {
+"-": [
+69
+],
+"_": "2023'teki Diyarbakır BŞB ≠ Amed SK (eski Diyarbakır BŞB)"
+},
+"bpeasauwoi8uc46aox7du0yui": {
+"-": [
+246
+],
+"_": "Çanakkalespor ≠ Dardanelspor"
+},
+"af5541": {
+"-": [
+554
+],
+"_": "Çukurova İY (2016-) ≠ Mersin İY (1962-64 adı Çukurova İY)"
+},
+"af3429": {
+"-": [
+894
+],
+"_": "Hacettepe (2024-) ≠ Keçiörengücü (1959-84 adı Hacettepe)"
+},
+"af604": {
+"-": [
+1046
+],
+"_": "Konya Gençlerbirliği ≠ Yeni Ereğlispor"
+},
+"ehvp70zgi1ksuids5sgx80ufo": {
+"-": [
+1340
+],
+"_": "Karaman Gençlerbirliği ≠ 70 Karaman Gençlik"
+},
+"macko17652848157976711888": {
+"-": [
+460
+],
+"_": "Niğde Bld B ≠ Niğde Anadolu FK"
+},
+"af5232": {
+"-": [
+274
+],
+"_": "Vikipedi: Yozgatspor 1959 FK 2015'te Şefaatli Bld'den kuruldu; amatör Şefaatli Bld ayrı"
+},
+"macko17908590245744382903": {
+"-": [
+476
+],
+"_": "Vikipedi: Bergama Bld -> İzmir Çoruhlu FK; amatör Bergamaspor ayrı"
+},
+"af8047": {
+"-": [
+476
+],
+"_": "aynı"
+},
+"568q5disreufhmb9u7lufmk2c": {
+"_": "BAĞLANDI: TFF 1196 kaydı 2026'da OTOFORA YEŞİLOVA FUTBOL KÜLTÜRÜ adını taşıyor (Gaziemir GV'nin BAL yeri)"
+},
+"dot4rririqnv3rd7twgdv6o2y": {
+"_": "BAĞLANDI: TFF 1467 kaydı GEMLİKSPOR (2015) ve MUDANYA ŞÜKRÜÇAVUŞ (2026) adlarını taşıyor"
+},
+"affkdjjmhn1aejf0repkboz1m": {
+"_": "BAĞLANDI: TFF 1747 2016-2025 ARAKLI 1961 SPOR adıyla; Karadere önceki ad"
+},
+"af91": {
+"_": "BAĞLANDI: Vikipedi — 1920 Maraşspor, K.Maraş (BŞ) Belediyespor'un yeni adı (en.wikipedia.org/wiki/1920_Maraşspor)"
+},
+"af2106": {
+"_": "DÜŞTÜ: 2010-12'de Oyak Renault TFF 3. Lig'de oynarken bu kulüp amatörde; ayrı kulüp"
+},
+"af1806": {
+"-": [
+545
+],
+"_": "AYRI: Aliağa FK, Bozyaka Yeşiltepe/Gümüşordu kaydından geliyor (TFF 545); Aliağaspor (2010-15) ile bağ bulunamadı"
+},
+"af5460": {
+"_": "BAĞLANDI: TFF 545 kaydı 2011-12 BOZYAKA YEŞİLTEPE SPOR adıyla, sonra Gümüşordu → Aliağa FK"
+},
+"af5472": {
+"_": "BAĞLANDI: TFF 721 2022'de GÜRELLER LOJİSTİK YEŞİLÇINAR, sonra Denizli İY Güreller"
+},
+"af8191": {
+"_": "BAĞLANDI: TFF 1713 (Maçka Bld) 2026'da BEŞİKDÜZÜ 1834 SPOR KULÜBÜ adını aldı"
+},
+"ds4wxucec6swihg7km0ix6q22": {
+"_": "BAĞLANDI: Kestel Belediyespor = TFF 1093 KESTEL BELEDİYESPOR; 2023'te Bursa Fethiye 1973 adını aldı"
+},
+"af2479": {
+"_": "DÜŞTÜ: 2015-16'da Vanspor TFF 3. Lig'de oynarken bu kulüp 2. Amatör'de; aynı sezon iki ligde olamaz, ayrı kulüp"
+},
+"af4246": {
+"+": [
+58
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af7901": {
+"+": [
+96
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1469": {
+"+": [
+109
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"macko17419612030421641145": {
+"+": [
+146
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af5859": {
+"+": [
+504
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af6439": {
+"+": [
+347
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af402": {
+"+": [
+297
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af3751": {
+"+": [
+359
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af141": {
+"+": [
+370
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af6909": {
+"+": [
+397
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af199": {
+"+": [
+478
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af4359": {
+"+": [
+492
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af938": {
+"+": [
+536
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1879": {
+"+": [
+586
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af5212": {
+"+": [
+593
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"b7ey4j3clz72m6cah9jx728h6": {
+"+": [
+622
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af309": {
+"+": [
+636
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1311": {
+"+": [
+679
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1470": {
+"+": [
+804
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af731": {
+"+": [
+805
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"e2ir26u9q3sski69vzrpjjwiy": {
+"+": [
+805
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1047": {
+"+": [
+814
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1017": {
+"+": [
+832
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af2910": {
+"+": [
+860
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af3908": {
+"+": [
+907
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"bb5mit5satjs4spt4309rtrs9": {
+"+": [
+908
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af4477": {
+"+": [
+914
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1360": {
+"+": [
+923
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1317": {
+"+": [
+939
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af2395": {
+"+": [
+941
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"b2b4isipbel19cfkuiofgdwmi": {
+"+": [
+945
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af298": {
+"+": [
+946
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af110": {
+"+": [
+953
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"cievumupay2b84zzm7rxhha3u": {
+"+": [
+955
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af2194": {
+"+": [
+956
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af1592": {
+"+": [
+967
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af5255": {
+"+": [
+970
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af5465": {
+"+": [
+990
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af2772": {
+"+": [
+992
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"5g6ylo6vc7n3vqwfwmo4x657t": {
+"+": [
+995
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"af712": {
+"+": [
+996
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"bzwtjekrf3xax2jmnajof09ux": {
+"+": [
+996
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"89lk4nxmbfh9e1h72iy7y0u6f": {
+"+": [
+1034
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"macko17577577422889342336": {
+"+": [
+1884
+],
+"_": "İlsiz eski kulüp; rakiplerinden il çıkarıldı (08.12)"
+},
+"m4n3wkmky30dc3s0b25e6l4a": {
+"+": [
+1238
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af406": {
+"+": [
+1880
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2143": {
+"+": [
+339
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af189": {
+"+": [
+1205
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"2s498pbxgrbic8ol0g0ixvazu": {
+"+": [
+1205
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"47ymh9hs2kzyovruc736im0ic": {
+"+": [
+1448
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17155526793708444591": {
+"+": [
+1774
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af54": {
+"+": [
+1400
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2029": {
+"+": [
+932
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2916": {
+"+": [
+1284
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"algjtz70z6ueyjovmse38f3ai": {
+"+": [
+1284
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"6dmv5xo3qs4rploggve4hng4q": {
+"+": [
+1465
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4012": {
+"+": [
+1740
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af849": {
+"+": [
+188
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1987": {
+"+": [
+1449
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af143": {
+"+": [
+1912
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4597": {
+"+": [
+1790
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af6879": {
+"+": [
+1932
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af3004": {
+"+": [
+1483
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"6hhw3yg7a0ysy83cj5c6julbe": {
+"+": [
+1825
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"4eh8f5knq2xhztr1b3g8njzoq": {
+"+": [
+1492
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af3185": {
+"+": [
+1716
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17640533824902121087": {
+"+": [
+1502
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af506": {
+"+": [
+287,
+1946
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4549": {
+"+": [
+1423
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4541": {
+"+": [
+1407
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2408": {
+"+": [
+1364
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"7d5m3x2s0p7kgjnh13e0r6z56": {
+"+": [
+1364
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2414": {
+"+": [
+1365
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af6713": {
+"+": [
+1166
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17706293638922534371": {
+"+": [
+1967
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17649231714654987364": {
+"+": [
+1228
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1614": {
+"+": [
+1995
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af901": {
+"+": [
+399
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1838": {
+"+": [
+1998
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af6283": {
+"+": [
+1559
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af498": {
+"+": [
+1796
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1163": {
+"+": [
+1851
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af7965": {
+"+": [
+1215
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af8081": {
+"+": [
+2019
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17924186385674602326": {
+"+": [
+2019
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af7170": {
+"+": [
+2021
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af118": {
+"+": [
+1593,
+2025
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2250": {
+"+": [
+1282
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af551": {
+"+": [
+328,
+2031
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af46": {
+"+": [
+2029
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af6655": {
+"+": [
+1160
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1660": {
+"+": [
+1637
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af3305": {
+"+": [
+1637
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"e87fsw1at9317j1xv04v4phqs": {
+"+": [
+1758
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4491": {
+"+": [
+429
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af81": {
+"+": [
+2038
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17411617478387402821": {
+"+": [
+1172
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af68": {
+"+": [
+2049
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af576": {
+"+": [
+1352
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2113": {
+"+": [
+1641
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko17452261425923703744": {
+"+": [
+1341
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af212": {
+"+": [
+1658
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af591": {
+"+": [
+754
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4011": {
+"+": [
+1270
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"bfm8gz0n3302ex9nys8ya33f8": {
+"+": [
+2071
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af4086": {
+"+": [
+1760
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"macko1761592377095742217": {
+"+": [
+2079
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af2288": {
+"+": [
+1604
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af3995": {
+"+": [
+493
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1116": {
+"+": [
+1677
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af226": {
+"+": [
+1924
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1997": {
+"+": [
+1926
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af740": {
+"+": [
+789
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"5ntn7mpxppk61frunedkapses": {
+"+": [
+1584
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"7q15wn2d7z7tt43r6xnlzyaui": {
+"+": [
+1766
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af292": {
+"+": [
+1972
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af3983": {
+"+": [
+703
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1816": {
+"+": [
+1705
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af52": {
+"+": [
+1983
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1604": {
+"+": [
+1575
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+},
+"af1610": {
+"+": [
+2061
+],
+"_": "Benzer ad, aynı il; elle incelendi (08.12)"
+}
 }
