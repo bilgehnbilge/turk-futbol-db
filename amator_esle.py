@@ -17,7 +17,7 @@ import collections, difflib, gzip, json, os, re, sqlite3, sys
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, KOK)
-from amator_site import ad_anahtar, yerel   # noqa: E402
+from amator_site import ad_anahtar, genc_kupa, hukmen_gibi, yerel   # noqa: E402
 
 CIKTI = os.path.join(KOK, "amator_esle.json")
 ELLE = os.path.join(KOK, "amator_esle_elle.json")
@@ -112,7 +112,8 @@ def af_mk(d, a):
 
 def amator_kulupler(d, a, esle):
     """amatör kimlik (Maçkolik kimliği ya da 'af<kimlik>') -> {adlar: {ad: [ilk, son]}, il: Counter, sezon: {yıl: düzey kümesi}}"""
-    K = collections.defaultdict(lambda: {"adlar": {}, "il": collections.Counter(), "sezon": collections.defaultdict(set), "af": set()})
+    K = collections.defaultdict(lambda: {"adlar": {}, "il": collections.Counter(), "sezon": collections.defaultdict(set), "af": set(),
+                                         "oyna": set(), "macli": set()})   # oyna: en az bir hükmen olmayan maçı olan sezonlar
     def ad_ekle(k, ad, y):
         if not ad: return
         a_ = K[k]["adlar"].setdefault(ad, [y, y])
@@ -121,16 +122,20 @@ def amator_kulupler(d, a, esle):
     for m in d["maclar"]:
         y = sz(m[0])
         for k in (m[9], m[10]):
-            ad_ekle(k, T.get(k), y); K[k]["sezon"][y].add(m[3])
+            ad_ekle(k, T.get(k), y); K[k]["sezon"][y].add(m[3]); K[k]["macli"].add(y)
+            if not (m[21] or hukmen_gibi(k == m[10], m[11], m[12]) or genc_kupa(m[1])): K[k]["oyna"].add(y)
             if m[2]: K[k]["il"][m[2]] += 1
     for t in d["tablolar"]:
         for s in t[6]:
-            K[s[1]]["sezon"][sz(t[0])].add(t[3])
+            K[s[1]]["sezon"][sz(t[0])].add(t[3]); K[s[1]].setdefault("tablo", set()).add(sz(t[0]))
     for m in a["maclar"]:
         y, il = sz(m[0]), m[1]
         for af, ad in ((m[7], m[8]), (m[9], m[10])):
             k = esle.get((il, af), f"af{af}")
-            ad_ekle(k, ad, y); K[k]["sezon"][y].add(m[3]); K[k]["il"][il] += 1; K[k]["af"].add(af)
+            ad_ekle(k, ad, y); K[k]["sezon"][y].add(m[3]); K[k]["il"][il] += 1; K[k]["af"].add(af); K[k]["macli"].add(y)
+            if not (m[13] or hukmen_gibi(af == m[9], m[11], m[12]) or genc_kupa(m[2])): K[k]["oyna"].add(y)
+    for x in K.values():   # yalnız puan tablosunda görünen sezon: maç yoksa oynamış say
+        x["oyna"] |= x.pop("tablo", set()) - x["macli"]
     return K
 
 
@@ -149,7 +154,9 @@ def pro_kulupler():
         for k in (kid_e, kid_d):
             if k in P: P[k]["sezon"][sz(sezon)].add(kademe)
     # normal sezonunu oynadığı lig sezonları (play-off ve terfi maçları hariç: amatör şampiyonlar PGL'ye terfi için oynar)
-    for kid_e, kid_d, sezon in db.execute("select ev_kulup, dep_kulup, sezon from mac where yarisma = 'lig' and asama = 'lig'"):
+    # hükmen maçlar sayılmaz: bütün maçlarını hükmen kaybeden (ligden çekilen) kulüp o sezon sahaya çıkmamıştır
+    for kid_e, kid_d, sezon in db.execute("select ev_kulup, dep_kulup, sezon from mac where yarisma = 'lig' and asama = 'lig'"
+                                          " and coalesce(durum, '') not in ('Hük.', 'Çifte H')"):
         for k in (kid_e, kid_d):
             if k in P: P[k]["lig"].add(sz(sezon))
     return P
@@ -216,7 +223,7 @@ def sec(K, P, aday, elle):
         for (_, kid, yol, r, cak, bitis, il) in by.get(k, []):
             if kid in e.get("-", []): continue
             p, x = P[kid], K[k]
-            cakisan = sorted(set(x["sezon"]) & p["lig"])
+            cakisan = sorted(x["oyna"] & p["lig"])   # hükmen-yalnız sezon (ligden çekilme) çakışma sayılmaz
             if cakisan: red.append((k, kid, cakisan)); continue
             if yol == "maçkolik":
                 sec_.append((kid, "A", "aynı Maçkolik kimliği", False)); continue

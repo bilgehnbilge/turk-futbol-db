@@ -27,6 +27,16 @@ CIKTI = os.path.join(KOK, "docs", "data", "amator")
 DUZEY = {"Süper Amatör": "sal", "1. Amatör": "1a", "2. Amatör": "2a"}
 
 
+def hukmen_gibi(dep, eg, dg):
+    """Kulübün 0-3 yenilgisi: kaynak hükmen işaretini her maça koymuyor (ligden çekilen kulübün maçları)"""
+    return (eg, dg) == ((3, 0) if dep else (0, 3))
+
+
+def genc_kupa(lig):
+    """Gençler (U11-U21) ve kupa: profesyonel kulübün altyapısı da oynar; büyükler ligi sayılmaz"""
+    return bool(re.search(r"\bu\s?-?\d{2}\b|kupa", (lig or "").lower()))
+
+
 def kirp(r):
     """Satırın sonundaki boş alanları atar (site eksik alanı boş sayar)."""
     r = list(r)
@@ -111,7 +121,7 @@ def af_oku(T, mk_say):
         po = re.search(r"(?i)play-?off", ad)
         m = dict(sezon=sezon, il=il, duz=duz, asama="Play-off" if po else None, grup=None if po else ad, hafta=hafta,
                  tarih=tarih if tarih and tarih < "2099" else None, saat=saat if saat and saat != "00:00" else None,
-                 ev=evk, dep=depk, eg=eg, dg=dg, huk=huk, durum=durum, mid=f"af-{afk}")
+                 ev=evk, dep=depk, eg=eg, dg=dg, huk=huk, durum=durum, mid=f"af-{afk}", lig=lig)
         satir.append(m)
         if not po:
             gr[(sezon, il, duz, ad)].append(m)
@@ -145,6 +155,7 @@ def aktar():
     kulup_mac = collections.defaultdict(list)
     kulup_il = collections.defaultdict(collections.Counter)
     kulup_duz = collections.defaultdict(set)
+    kulup_oyna, kulup_macli = collections.defaultdict(set), collections.defaultdict(set)   # çakışma denetimi için (amator_esle.py ile aynı kural)
     ozet = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: [0, set()])))
     for m in d["maclar"]:
         (sezon, lig, il, duz, asama, grup, hafta, t_utc, s_utc, ev, dep, eg, dg, iye, iyd, uze, uzd, pe, pd,
@@ -157,7 +168,8 @@ def aktar():
         for k in (ev, dep):
             kulup_mac[k].append([dz, sezon] + satir)
             if il: kulup_il[k][il] += 1
-            kulup_duz[k].add((dz, sezon))
+            kulup_duz[k].add((dz, sezon)); kulup_macli[k].add(int(sezon[:4]))
+            if not (huk or hukmen_gibi(k == dep, eg, dg) or genc_kupa(lig)): kulup_oyna[k].add(int(sezon[:4]))
         o = ozet[dz][sezon][il or "?"]
         o[0] += 1
         if grup: o[1].add(grup)
@@ -178,7 +190,8 @@ def aktar():
         for k in (m["ev"], m["dep"]):
             kulup_mac[k].append([dz, m["sezon"]] + satir)
             kulup_il[k][m["il"]] += 1
-            kulup_duz[k].add((dz, m["sezon"]))
+            kulup_duz[k].add((dz, m["sezon"])); kulup_macli[k].add(int(m["sezon"][:4]))
+            if not (m["huk"] or hukmen_gibi(k == m["dep"], m["eg"], m["dg"]) or genc_kupa(m["lig"])): kulup_oyna[k].add(int(m["sezon"][:4]))
         o = ozet[dz][m["sezon"]][m["il"]]
         o[0] += 1
         if m["grup"]: o[1].add(m["grup"])
@@ -199,7 +212,8 @@ def aktar():
     # çakışan bağ düşer (amator_esle.py aynı kuralı kendi gördüğü sezonlarla uygular)
     dus = 0
     for k in list(pro):
-        yil = {int(s_[:4]) for _, s_ in kulup_duz.get(k, ())}
+        # hükmen-yalnız (ligden çekilme), gençler ve kupa sezonları çakışma sayılmaz; maçsız tablo sezonu sayılır
+        yil = kulup_oyna.get(k, set()) | ({int(s_[:4]) for _, s_ in kulup_duz.get(k, ())} - kulup_macli.get(k, set()))
         kal = [p_ for p_ in pro[k] if not (yil & pro_lig.get(p_, set()))]
         dus += len(pro[k]) - len(kal)
         if kal: pro[k] = kal

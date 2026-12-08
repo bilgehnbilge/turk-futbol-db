@@ -20,6 +20,11 @@ ALANLAR = ["sezon", "il", "lig", "duzey", "hafta", "tarih", "saat", "ev", "ev_ad
            "hukmen", "durum", "af_kimlik"]
 DUZEY = {"super": "Süper Amatör", "1": "1. Amatör", "2": "2. Amatör"}
 DURUM = {"played": None, "scheduled": "oynanmadı"}
+GENC = re.compile(r"\bu\s?-?\d{2}\b", re.I)   # gençler ligleri (U11-U19 ve play-off'ları): siteye alınmaz, yalnız büyükler
+
+
+def genc(lig):
+    return bool(GENC.search(lig or ""))
 
 
 def sezon(s):
@@ -46,7 +51,7 @@ def oku(klasor):
         if not r.get("match_id") or r.get("detail_status") is None or r.get("level") not in DUZEY:
             continue                                # o an yazılmakta olan yarım satır
         sz = sezon(r["season"])
-        if not sz:
+        if not sz or genc(r["league"]):
             continue
         oyn = r["status"] == "played" and r["home_score"] != "" and r["away_score"] != ""
         out.append([sz, r["city"].strip(), r["league"].strip(), DUZEY[r["level"]], int(r["week"]) if r["week"].isdigit() else None,
@@ -103,8 +108,19 @@ def yaz(maclar):
     print(f"{len(maclar)} maç, {len({m[1] for m in maclar})} il -> {CIKTI} ({os.path.getsize(CIKTI) / 1e6:.1f} MB)")
 
 
+def genc_ayikla():
+    """Depodaki dosyadan gençler liglerini bir kez çıkarır (yeni alımlar oku() içinde zaten ayıklanır)"""
+    with gzip.open(CIKTI, "rt", encoding="utf-8") as f:
+        eski = json.load(f)["maclar"]
+    kalan = [m for m in eski if not genc(m[2])]
+    print(f"gençler: {len(eski) - len(kalan)} maç çıkarıldı")
+    yaz(kalan)
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--ekle"]:
+    if sys.argv[1:2] == ["--genc-ayikla"]:
+        genc_ayikla()
+    elif sys.argv[1:2] == ["--ekle"]:
         ekle(sys.argv[2])
     else:
         al(sys.argv[1:] or VARSAYILAN)
