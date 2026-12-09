@@ -40,7 +40,7 @@ function ligHesapla(g, sezon) {
       e.O++; d.O++; e.AG += m.eg; e.YG += m.dg; d.AG += m.dg; d.YG += m.eg;
       if (m.eg > m.dg) { e.G++; d.M++; e.son.push("G"); d.son.push("M"); } else if (m.eg < m.dg) { d.G++; e.M++; e.son.push("M"); d.son.push("G"); } else { e.B++; d.B++; e.son.push("B"); d.son.push("B"); }
     }
-    return [...t.values()].map(x => ({ ...x, P: x.G * p + x.B, Av: x.AG - x.YG }))
+    return [...t.values()].map(x => ({ ...x, P: x.G * p + x.B + (g.silme?.get(x.id) || 0), Av: x.AG - x.YG }))
       .sort((a, b) => b.P - a.P || b.Av - a.Av || b.AG - a.AG || String(a.ad).localeCompare(String(b.ad), "tr"));
   };
   const yaris = new Map(takimlar.map(id => [id, []]));   // takım -> her hafta sırası
@@ -144,6 +144,7 @@ function ligBolumu(kap, sezon, sirali, Z, sec = {}) {
             <input type="range" min="1" max="${L.sonHafta}" value="${L.sonHafta}" aria-label="Puan durumu hangi haftadan sonra">
             <output><b>${L.sonHafta}.</b> hafta sonu</output></div>` : ""}
           <table class="tablo"><thead><tr><th class="s">#</th><th>Takım</th><th class="s">O</th><th class="s ek2">G</th><th class="s ek2">B</th><th class="s ek2">M</th><th class="s ek">AG</th><th class="s ek">YG</th><th class="s">Av</th><th class="s">P</th><th class="ek form-bas">Son 5</th></tr></thead><tbody></tbody></table>
+          ${g.silme?.size ? `<p class="lig-not silme-not">* ${[...g.silme.values()].some(n => n > 0) ? "Puan silme / ek puan" : "Puan silme cezası"} (${g.resmiKaynak || "resmi puan durumu"}): ${[...g.silme].sort((a, b) => a[1] - b[1]).map(([id, n]) => `${esc(adKisa(L, id))} ${n > 0 ? "+" + n : "−" + -n}`).join(" · ")}. Puanlara her haftada uygulandı.</p>` : ""}
           <p class="lig-not soluk">Bir takıma tıkla: grafikte ve maçlarda o takım öne çıkar. ${Object.keys(bolge).length || o.sampiyon ? "★ şampiyon · ↑ çıktı · ↓ düştü (ertesi sezonun liglerinden)." : ""}</p>
         </div>
         <div class="kart yaris-kart"><h3>Sıralama yarışı</h3><p class="aciklama soluk">Hafta hafta sıra. Bir çizginin üstüne gel ya da tablodan takım seç.</p><div class="yaris"></div></div>
@@ -158,11 +159,12 @@ function ligBolumu(kap, sezon, sirali, Z, sec = {}) {
       const son = durum.hafta === L.sonHafta;
       // son haftada kaynağın resmî tablosu varsa (amatör: Maçkolik) sıra ve puanlar ondan; son 5 maç hesaplanandan
       const hes = L.durum(durum.hafta), hm = new Map(hes.map(x => [x.id, x]));
-      const l = son && g.resmi?.length ? g.resmi.map(r => ({ ...(hm.get(r.id) || { son: [] }), ...r, ad: hm.get(r.id)?.ad ?? r.ad })) : hes;
+      const resmiOk = son && g.resmi?.length && (!g.resmiDenetle || (g.resmi.length === hes.length && g.resmi.every(r => hm.get(r.id)?.O === r.O)));
+      const l = resmiOk ? g.resmi.map(r => ({ ...(hm.get(r.id) || { son: [] }), ...r, ad: hm.get(r.id)?.ad ?? r.ad })) : hes;
       tbody.innerHTML = l.map((x, i) => { const s = son ? isaret(x.id) : null;
         return `<tr data-t="${esc(x.id)}" class="${s ? "bolge-" + s[0] : ""}${durum.takim === x.id ? " secili" : ""}" tabindex="0"><td class="s soluk">${i + 1}</td>
         <td class="takim" title="${esc(x.ad)}">${s ? `<span class="bolge ${s[0]}" title="${s[2]}" aria-label="${s[2]}">${s[1]}</span>` : ""}${bagH(x.id, adKisa(L, x.id))}</td>
-        <td class="s">${x.O}</td><td class="s ek2">${x.G}</td><td class="s ek2">${x.B}</td><td class="s ek2">${x.M}</td><td class="s ek">${x.AG}</td><td class="s ek">${x.YG}</td><td class="s">${x.Av > 0 ? "+" : ""}${x.Av}</td><td class="s p">${x.P}</td>
+        <td class="s">${x.O}</td><td class="s ek2">${x.G}</td><td class="s ek2">${x.B}</td><td class="s ek2">${x.M}</td><td class="s ek">${x.AG}</td><td class="s ek">${x.YG}</td><td class="s">${x.Av > 0 ? "+" : ""}${x.Av}</td><td class="s p">${g.silme?.get(x.id) ? `<span class="silme" title="${-g.silme.get(x.id)} puan silindi">${x.P}*</span>` : x.P}</td>
         <td class="ek form">${x.son.slice(-5).map(r => `<i class="son ${r}" aria-label="${{ G: "galibiyet", B: "beraberlik", M: "mağlubiyet" }[r]}">${r}</i>`).join("")}</td></tr>`; }).join("");
       if (out) out.innerHTML = `<b>${durum.hafta}.</b> hafta sonu${durum.hafta < L.sonHafta ? ` <button type="button" class="bag sifirla">son duruma dön</button>` : ""}`;
       yaris.imlec(durum.hafta);

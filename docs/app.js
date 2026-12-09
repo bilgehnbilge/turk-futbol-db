@@ -2231,6 +2231,14 @@ async function sezonSayfa(sezon) {
     (gruplar.get(k) || gruplar.set(k, { yar: m.yar, kademe: m.kademe, lig: m.lig, grup: m.tur, ms: [] }).get(k)).ms.push(m);
   }
   const sirali = [...gruplar.values()].sort((a, b) => (a.yar === "T") - (b.yar === "T") || (a.kademe ?? 9) - (b.kademe ?? 9) || a.lig.localeCompare(b.lig, "tr") || String(a.grup).localeCompare(String(b.grup), "tr", { numeric: true }));
+  // resmi puan durumu (TFF / Maçkolik arşivi): puan silmeleri her haftaya, son haftada sıra ve puan (oynanan maçlar tutuyorsa)
+  for (const g of sirali) {
+    const r = d.resmi?.[`${g.yar}|${g.kademe}|${g.grup || ""}`];
+    if (!r) continue;
+    g.silme = new Map(r.filter(x => x[0] != null && x[9]).map(x => [x[0], x[9]]));
+    g.resmiKaynak = r[0][10] === "tff" ? "TFF puan durumu" : "Maçkolik puan durumu";
+    if (r.every(x => x[0] != null)) { g.resmi = r.map(([id, ad, O, G, B, M, AG, YG, P]) => ({ id, ad, O, G, B, M, AG, YG, Av: AG - YG, P })); g.resmiDenetle = true; }
+  }
   const p = puan(sezon);
   const Z = await sezonOzetAl();
   const kupa = ms.filter(m => m.yar === "K"), ozel = [...new Set(ms.filter(m => m.yar === "O").map(m => m.lig))].map((lig, i) => ({ k: "oz" + i, lig, ms: ms.filter(m => m.yar === "O" && m.lig === lig) })), avrupa = ms.filter(m => m.yar === "A"), po = ms.filter(m => (m.yar === "L" || m.yar === "T") && m.po);
@@ -2244,7 +2252,7 @@ async function sezonSayfa(sezon) {
   <section class="sezon-ozet" id="szOzet" aria-label="Sezon özeti (seçili lig)" aria-live="polite">
     ${sirali.length ? "" : `${kutu(o.sampiyon != null ? "Süper Lig şampiyonu" : "Süper Lig lideri", o.sampiyon ?? o.lider)}${kutu("Türkiye Kupası", o.kupa)}`}
   </section>
-  <p class="soluk not">${sayiYaz(ms.length)} maç · Puan tabloları sonuçlardan hesaplandı (galibiyet ${p} puan; puan silme ve averaj kuralı farkları dahil değil).</p>
+  <p class="soluk not">${sayiYaz(ms.length)} maç · Puan tabloları sonuçlardan hesaplandı (galibiyet ${p} puan). ${d.resmi ? "Puan silme cezaları resmi puan durumundan; son haftanın sırası ve puanları da oradan (averaj kuralı dahil)." : "Puan silme ve averaj kuralı farkları dahil değil."}</p>
   <nav class="sekmeler">${sirali.length ? `<a href="#lig" data-k="lig" class="aktif">Lig</a>` : ""}${po.length ? `<a href="#po" data-k="po">Play-off / baraj</a>` : ""}${kupa.length ? `<a href="#kupa" data-k="kupa">Türkiye Kupası</a>` : ""}${ozel.map(o => `<a href="#${o.k}" data-k="${o.k}">${esc(o.lig)}</a>`).join("")}${avrupa.length ? `<a href="#avrupa" data-k="avrupa">Avrupa</a>` : ""}</nav>
   <h2 class="gorunmez">Puan tabloları</h2>
   <div id="sz-lig"></div>
@@ -2515,7 +2523,7 @@ function hakkindaSayfa() {
   <p>Her kulüp TFF kulüp numarasına göre tanımlanır. 1990 öncesi kayıtlar, puan tablosu imzası ve ad benzerliğiyle TFF numarasına bağlandı. Aynı adı taşıyan ama farklı olan kulüpler (ör. 1984 Muşspor ile 2015 Muşspor) ayrı tutulur; bir kulübün yerine kurulan ya da hakkını devralan kulüp "ardıl" olarak gösterilir. Maçlarda takımın o dönemki adı yazar.</p>
   <h2 class="bolum">Bilinen sınırlar</h2>
   <ul>
-    <li>Puan tabloları maç sonuçlarından hesaplanır; puan silme cezaları ve averaj kuralları dahil değildir.</li>
+    <li>Puan tabloları maç sonuçlarından hesaplanır. Resmi puan durumu bulunan sezonlarda (TFF, Maçkolik arşivi) puan silme cezaları her haftaya uygulanır ve son haftanın sırası ile puanları resmi tablodan alınır.</li>
     <li>Ankara, İstanbul ve İzmir mahalli ligleri kapsam dışıdır.</li>
     <li>Lig gruplarının ${OZET.kapsam.length - eksik} / ${OZET.kapsam.length} tanesinde maç sayısı tam; kalanlar ligden çekilen takımlar, dört devreli gruplar ya da lig içinde oynanan play-off maçlarıdır.</li>
     <li>1990 öncesi 2. ve 3. Lig maçlarında kadro ve gol bilgisi yoktur; 1959-1990 Süper Lig ve kupa maçlarının bir kısmında da Maçkolik arşivinde kadro bulunmuyor.</li>

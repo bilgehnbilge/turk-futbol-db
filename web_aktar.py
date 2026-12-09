@@ -296,6 +296,16 @@ def teknik_aktar(maclar, okunur):
                                              "maclar": sorted(satir, key=lambda x: (x[0], x[7] or ""))})
 
 
+def resmi_tablolar(c, okunur):
+    """sezon -> "<yarışma>|<kademe>|<grup>" -> sıralı [kulüp, ad, O, G, B, M, AG, YG, P, puan silme, kaynak]"""
+    r = collections.defaultdict(lambda: collections.defaultdict(list))
+    for kaynak, y, kd, s, g, k, ad, O, G, B, M, A, Y, P, sil in c.execute(
+            "SELECT kaynak, yarisma, kademe, sezon, COALESCE(grup,''), kulup, ad, O, G, B, M, AG, YG, P, puan_silme "
+            "FROM puan_durumu WHERE yarisma IN ('lig', 'terfi') ORDER BY sezon, yarisma, kademe, grup, sira"):
+        r[s][f"{YAR[y]}|{kd}|{g}"].append([k, okunur(ad), O, G, B, M, A, Y, P, sil or 0, kaynak])
+    return r
+
+
 def main():
     c = sqlite3.connect(DB)
     c.row_factory = sqlite3.Row
@@ -417,11 +427,16 @@ def main():
         sez[m["sezon"]].append([m["id"], m["tarih"], YAR[m["yarisma"]], m["lig"], m["kademe"], tur(m), asama(m),
                                 m["ev_kulup"], okunur(m["ev_adi"]), m["dep_kulup"], okunur(m["dep_adi"]), m["ev_gol"], m["dep_gol"],
                                 m["ev_pen"], m["dep_pen"], m["durum"], m["notlar"], m["saat"] or None])
+    # resmi puan durumları (TFF grup sayfaları, Maçkolik arşivi; birlestir.py resmi_tablolar): site son haftada sıra ve puanı
+    # bunlardan alır, puan silmeleri her haftaya uygulanır ve not olarak yazılır
+    resmi = resmi_tablolar(c, okunur)
     for s, ms in sez.items():
         yaz(os.path.join(CIKTI, "sezon", f"{s}.json"), {
             "alanlar": ["id", "tarih", "yarisma", "lig", "kademe", "grup_tur", "playoff", "ev_id", "ev", "dep_id", "dep",
                         "ev_gol", "dep_gol", "ev_pen", "dep_pen", "durum", "not", "saat"],
-            "maclar": ms})
+            "maclar": ms,
+            # "<yarışma>|<kademe>|<grup>": sıralı [kulüp, ad, O, G, B, M, AG, YG, P, puan silme, kaynak]
+            **({"resmi": resmi[s]} if resmi.get(s) else {})})
     import bugun   # ana sayfa "Bugün tarihte": gün başına seçilmiş lig ve kupa maçları
     bugun.main(os.path.join(CIKTI, "sezon"), os.path.join(CIKTI, "bugun.json"))
 
