@@ -1189,7 +1189,7 @@ const OLAY = {
 // Maçkolik maç olayları (Süper Lig 1959-1991, 1. Lig 1990-91): data/mk/dizin.json (futbol.db no -> Maçkolik no), data/mk/m/<no[:2]>.json
 let MK_DIZIN = null;
 // Maçkolik arşiv kadrolarıyla eklenen Süper Lig dönemi (ozet.json mk_kadro: en eski sezon)
-const MK_NOT = () => BOLUM === "erkek" && OZET?.mk_kadro ? `; Süper Lig ${OZET.mk_kadro.slice(0, 4)}-${OZET.mk_kadro.slice(7, 9)} ile 1989-90 arası Maçkolik arşivinin kadrolarından` : "";
+const MK_NOT = () => BOLUM === "erkek" && OZET?.mk_kadro ? `; Süper Lig ${OZET.mk_kadro.slice(0, 4)}-${OZET.mk_kadro.slice(7, 9)} ile 1989-90 arası${OZET.mk_alt ? `, 2. ve 3. Lig ${OZET.mk_alt[0].slice(0, 4)}-${OZET.mk_alt[1].slice(7, 9)} arası maçların bir kısmı` : ""} Maçkolik arşivinin kadrolarından` : "";
 async function mkMacAl(id) {
   if (BOLUM !== "erkek") return null;
   MK_DIZIN ||= await al(`data/mk/dizin.json?s=${OZET.surum || ""}`).catch(() => ({}));

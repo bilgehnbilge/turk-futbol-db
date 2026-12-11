@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maçkolik arşivinin 1959-1991 Süper Lig maç kadroları ve olayları (mackolik_kadro.py, raw/mackolik_kadro) -> TFF oyuncu
+"""Maçkolik arşivinin 1959-1991 Süper Lig (ve 1990 öncesi 2./3. Lig, mackolik_altlig.py) maç kadroları ve olayları (mackolik_kadro.py, raw/mackolik_kadro) -> TFF oyuncu
 verisine (tff_detay.py) katılır: maç sayfalarında kadro, oyuncu sayfalarında maç/gol/kart, kulüp istatistikleri.
 
   python3 mackolik_oyuncu.py      # ağa çıkmadan: kaç maç ve oyuncu bağlandı (deneme)
@@ -27,7 +27,8 @@ MK = 90_000_000   # TFF'de karşılığı olmayan arşiv oyuncusu: MK + arşiv o
 def arsiv_maclari():
     """{arşiv maç no: (sezon, tarih, ev arşiv takım no, dep arşiv takım no)} (kadrosu inmiş maçlar)"""
     out = {}
-    for klasor in glob.glob(os.path.join(HAM, "fikstur", "*")):
+    # Süper Lig (mackolik_kadro.py) ve 1990 öncesi 2./3. Lig (mackolik_altlig.py) maç listeleri; kadrolar aynı yerde
+    for klasor in glob.glob(os.path.join(HAM, "fikstur", "*")) + glob.glob(os.path.join(KOK, "raw", "mackolik_altlig", "fikstur", "*")):
         sezon = os.path.basename(klasor)
         y1 = int(sezon[:4])
         y2 = int(sezon[5:9]) if len(sezon) >= 9 else y1   # tek yıllık sezonlar (1952, 1959)
@@ -78,7 +79,7 @@ def yukle(maclar, bag, c):
     tk = takim_kulup(c)
     aday = collections.defaultdict(list)
     for m in maclar:
-        if m["kademe"] == 1 and m["yarisma"] == "lig" and m["id"] in bag and m["tarih"]:
+        if m["yarisma"] == "lig" and m["id"] in bag and m["tarih"] and (m["kademe"] == 1 or m["tarih"] < "1991-07-01"):
             aday[(m["sezon"], m["tarih"])].append(m)
     kupa_aday = collections.defaultdict(list)   # Türkiye Kupası ve Süper Kupa (1990 öncesi): tarihe göre
     for m in maclar:
@@ -115,7 +116,11 @@ def yukle(maclar, bag, c):
             continue
         m, ters = bul[0]
         t, t_ters = bag[m["id"]]
-        out[t] = (ters ^ t_ters, json.load(open(y, encoding="utf-8")))
+        d = json.load(open(y, encoding="utf-8"))
+        if (m["kademe"] or 0) > 1 and not (d.get("h") or d.get("a") or d.get("e")):
+            say["alt lig boş"] += 1   # arşivde kadrosu da olayı da olmayan 2./3. Lig maçı: boş ayrıntı yazılmaz
+            continue
+        out[t] = (ters ^ t_ters, d)
         say["kupa bağlandı" if kupa_mi else "bağlandı"] += 1
     return out, say
 

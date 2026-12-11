@@ -19,12 +19,14 @@ DOGUM_DUZELT = {int(k): v[0] for k, v in json.load(open(os.path.join(KOK, "dogum
 OYUNCU_DB = os.path.join(KOK, "raw", "oyuncu.db")
 KUPA_ES = os.path.join(KOK, "tff_kupa_eslesme.json")   # Maçkolik kupa maçı -> TFF maç no (1990-2007 kupa sayfaları)
 YAR = {"lig": "L", "kupa": "K", "ozel_kupa": "O", "avrupa": "A", "terfi": "T"}
+MK_ALT = 71_000_000   # 1990 öncesi 2./3. Lig (Maçkolik kaynaklı) maçlarının ayrıntı numarası: MK_ALT + kimlik sırası
 MK_KUPA = 70_500_000   # 1990 öncesi Türkiye Kupası / Süper Kupa maçlarının ayrıntı numarası (Maçkolik arşiv kadrosu)
 MK_MAC = 70_000_000   # TFF'de olmayan (Maçkolik kaynaklı, 1984-85 öncesi Süper Lig) maçların ayrıntı numarası:
 # MK_MAC + Maçkolik maç kimliklerinin sıralı listesindeki yeri (sıkışık numara: ayrıntı dosyaları no // 250 ile gruplanır;
 # bu maçların listesi tarihî ve sabit olduğu için numaralar her kurulumda aynı kalır)
 
 
+MK_ALT_SEZON = []   # Maçkolik arşiv kadrosu bağlanan 1990 öncesi 2./3. Lig sezonları (site notları için ozet.json'a)
 MK_ILK = None   # Maçkolik arşiv kadrolarının en eski sezonu (maclari_yaz doldurur; site notları için ozet.json'a)
 KART = {"Sarı Kart": "Y", "Kırmızı Kart": "R", "Çift Sarı Kart": "YR"}
 
@@ -106,6 +108,9 @@ def aktar(c, maclar, okunur, cikti):
     bag = {}
     mk_sira = {k: MK_MAC + i for i, k in enumerate(sorted(
         m["kaynak_id"] for m in maclar if m["kaynak"] == "mackolik" and m["kaynak_id"] and m["yarisma"] == "lig" and m["kademe"] == 1))}
+    mk_alt = {k: MK_ALT + i for i, k in enumerate(sorted(
+        m["kaynak_id"] for m in maclar if m["kaynak"] == "mackolik" and m["kaynak_id"] and m["yarisma"] == "lig" and m["kademe"] > 1
+        and m["tarih"] and m["tarih"] < "1991-07-01"))}
     for m in maclar:
         if m["yarisma"] == "avrupa" or m["ev_gol"] is None:
             continue
@@ -114,6 +119,9 @@ def aktar(c, maclar, okunur, cikti):
         elif m["kaynak"] == "mackolik" and m["kaynak_id"] and m["yarisma"] == "lig" and m["kademe"] == 1:
             # 1984-85 öncesi Süper Lig: maç TFF'de yok, Maçkolik'ten; ayrıntısı (arşiv kadrosu) sabit bir numarayla yazılır
             bag[m["id"]] = (mk_sira[m["kaynak_id"]], 0)
+        elif m["kaynak"] == "mackolik" and m["kaynak_id"] and m["yarisma"] == "lig" and m["kademe"] > 1 and m["tarih"] and m["tarih"] < "1991-07-01":
+            # 1990 öncesi 2./3. Lig: ayrıntısı (arşiv kadrosu, mackolik_altlig.py) sabit bir numarayla yazılır
+            bag[m["id"]] = (mk_alt[m["kaynak_id"]], 0)
         elif f"{m['kaynak']}:{m['kaynak_id']}" in kupa:
             bag[m["id"]] = tuple(kupa[f"{m['kaynak']}:{m['kaynak_id']}"])
     # 1990 öncesi Türkiye Kupası ve Süper Kupa (TFF'de yok): ayrıntısı Maçkolik arşiv kadrosu; sabit numara MK_KUPA + sıra
@@ -618,7 +626,9 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
         ad.setdefault(k_, a_)
     global MK_ILK
     if erkek:
-        MK_ILK = min((m["sezon"] for m in maclar if m["id"] in bag and bag[m["id"]][0] in mk_kadro), default=None)
+        MK_ILK = min((m["sezon"] for m in maclar if m["kademe"] == 1 and m["yarisma"] == "lig" and m["id"] in bag and bag[m["id"]][0] in mk_kadro), default=None)
+        MK_ALT_SEZON[:] = sorted({m["sezon"] for m in maclar if (m["kademe"] or 0) > 1 and m["id"] in bag and MK_ALT <= bag[m["id"]][0] < MK_ALT + 10**6
+                                  and bag[m["id"]][0] in mk_kadro})
     if erkek:
         print(f"Maçkolik arşiv kadroları ({MK_ILK}'den): {dict(ar_say)}; kadro {len(mk_kadro)} maç, yalnız olay {len(mk_olay)} maç")
     # TFF'nin aynı kişiye verdiği ikinci numaralar: aynı ad, aynı sezon aynı kulüpte oynamış, hiçbir maçta birlikte değil
