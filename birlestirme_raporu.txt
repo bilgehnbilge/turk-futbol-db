@@ -34,7 +34,7 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131616
    Ligden cekilme (tff:1211 2000-2001): 32 mac hukmen
    Resmi puan durumu: 898 tablo okundu, 672 lig grubuna baglandi; puan silme/ek puan satiri: 337
    Resmi tabloda sayilmayan maclar: 47 play-off, 6 gecersiz
-   Hukmen: 34 skorsuz maca resmi tablodan sonuc yazildi, 932 oynanmamis mac eklendi
+   Hukmen: 35 skorsuz maca resmi tablodan sonuc yazildi, 932 oynanmamis mac eklendi
    Gruptan cekilme (tff:17 2009-2010 3. Klasman Grubu): 5 mac hukmen yazildi, 11 mac eklendi
    Guvenilmez Mackolik saati silindi: 33115
 
