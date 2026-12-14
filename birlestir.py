@@ -999,12 +999,12 @@ def resmi_tablolar(c, no_bul, kes_no, dugum):
     eklenen = guncel = 0
     for (sezon, y, kd, g), (_, kaynak, satir) in secilen.items():
         resmi = {s["kulup"]: s for s in satir if s["kulup"]}
-        ms = c.execute(f"""SELECT id, ev_kulup, dep_kulup, ev_gol, dep_gol FROM mac WHERE sezon=? AND yarisma=? AND asama='lig'
+        ms = c.execute(f"""SELECT id, ev_kulup, dep_kulup, ev_gol, dep_gol, tarih FROM mac WHERE sezon=? AND yarisma=? AND asama='lig'
                            AND COALESCE(grup,'')=? AND kademe IS ?""", (sezon, y, g, kd)).fetchall()
         lig = c.execute("SELECT lig FROM mac WHERE id=?", (ms[0][0],)).fetchone()[0] if ms else None
         biz = collections.defaultdict(lambda: dict(O=0, G=0, B=0, M=0, A=0, Y=0))
         cift = collections.Counter()
-        for _, e, d, eg, dg in ms:
+        for _, e, d, eg, dg, _t in ms:
             cift[(e, d)] += 1
             if eg is None:
                 continue
@@ -1015,7 +1015,12 @@ def resmi_tablolar(c, no_bul, kes_no, dugum):
         if not any(v["O"] > 0 for v in acik.values()):
             continue
         tur = max(cift.values(), default=1)   # devre sayisi
-        adaylar = [(mid, e, d) for mid, e, d, eg, dg in ms if eg is None] + \
+        # yeni oynanmis mac: TFF puan durumu skoru fiksturden once isler (Corum 0-4 Amed, 11.12.2026 bir gun 0-3 hukmen
+        # gorundu); son 30 gunde oynanmis skorsuz mac hukmen sayilmaz, skor fiksturden gelir. Ileri tarihli olup
+        # resmi tabloda sayilan maclar (cekilen takim) hukmen kalir
+        bugun = datetime.date.today()
+        yakin = ((bugun - datetime.timedelta(days=30)).isoformat(), bugun.isoformat())
+        adaylar = [(mid, e, d) for mid, e, d, eg, dg, t in ms if eg is None and not (t and yakin[0] <= t <= yakin[1])] + \
                   [(None, e, d) for e in resmi for d in resmi if e != d for _ in range(max(0, tur - cift[(e, d)]))]
         for mid, e, d in adaylar:
             ae, ad_ = acik.get(e), acik.get(d)
