@@ -1620,6 +1620,80 @@ function lisansHtml(h) {
   <tbody>${l.slice(0, 15).map(satir).join("")}</tbody></table></div>
   ${l.length > 15 ? `<details class="donus-hepsi"><summary>${l.length - 15} kayıt daha</summary><div class="tablo-kap"><table class="tablo"><tbody>${l.slice(15).map(satir).join("")}</tbody></table></div></details>` : ""}`;
 }
+// TFF kişi sayfalarındaki uyruk kodu -> Türkçe ülke adı (yabancı golcüler listesi)
+const TFF_ULKE = Object.fromEntries(("BRA Brezilya|FRA Fransa|NGR Nijerya|GHA Gana|POR Portekiz|CMR Kamerun|CIV Fildişi Sahili|NED Hollanda|AZE Azerbaycan|SEN Senegal|SRB Sırbistan|ROM Romanya|GEO Gürcistan|BIH Bosna-Hersek|GER Almanya|CRO Hırvatistan|MLI Mali|GBR Birleşik Krallık|POL Polonya|BEL Belçika|ITA İtalya|ESP İspanya|BUL Bulgaristan|YUG Yugoslavya|SWE İsveç|USA ABD|CZE Çekya|COL Kolombiya|ARG Arjantin|ARJ Arjantin|UKR Ukrayna|IRI İran|MAK Kuzey Makedonya|ALB Arnavutluk|CGO Kongo|RUS Rusya|SVK Slovakya|GRE Yunanistan|SLO Slovenya|NOR Norveç|EGY Mısır|EGP Mısır|TUN Tunus|HUN Macaristan|SUI İsviçre|RSA Güney Afrika|GUI Gine|GIN Gine|DEN Danimarka|MOR Fas|RKS Kosova|CAN Kanada|AUT Avusturya|ALG Cezayir|GAB Gabon|BUR Burkina Faso|BLR Belarus|KGZ Kırgızistan|UZB Özbekistan|URU Uruguay|KAZ Kazakistan|SCG Sırbistan-Karadağ|PAR Paraguay|SLE Sierra Leone|GAM Gambiya|CHI Şili|ZAM Zambiya|FIN Finlandiya|AUS Avustralya|VEN Venezuela|MNE Karadağ|ISR İsrail|LTU Litvanya|ANG Angola|ZAI Kongo DC|UGA Uganda|PER Peru|ISL İzlanda|LBR Liberya|KEN Kenya|ECU Ekvador|TRI Trinidad ve Tobago|PRK Kuzey Kore|NIR Kuzey İrlanda|BEN Benin|ZIM Zimbabve|TOG Togo|TKM Türkmenistan|TAN Tanzanya|SYR Suriye|MEX Meksika|JPN Japonya|FIJ Fiji|MLD Moldova|HON Honduras|HAI Haiti|CRC Kosta Rika|NZL Yeni Zelanda|JOR Ürdün|JAM Jamaika|IRQ Irak|IRL İrlanda|CS Çekoslovakya|CPV Yeşil Burun Adaları|CHA Çad|GNB Gine-Bissau|BDI Burundi|PNG Papua Yeni Gine|CHN Çin|TJK Tacikistan|RWA Ruanda|PAN Panama|MOZ Mozambik|LAT Letonya|BOL Bolivya|SCO İskoçya|NIG Nijer|NAM Namibya|MTN Moritanya|LUX Lüksemburg|LIB Lübnan|LBA Libya|KOR Güney Kore|GEQ Ekvator Ginesi|EQG Ekvator Ginesi|EST Estonya|ESA El Salvador|BOT Botsvana|UAE Birleşik Arap Emirlikleri|SUR Surinam|SUD Sudan|SOM Somali|SEY Seyşeller|PAK Pakistan|NCA Nikaragua|MLT Malta|MAW Malavi|MAD Madagaskar|KSA Suudi Arabistan|INA Endonezya|FRO Faroe Adaları|ETH Etiyopya|CYP Kıbrıs|CAF Orta Afrika Cumhuriyeti|BRN Bahreyn|BIZ Belize|BAR Barbados|ARM Ermenistan")
+  .split("|").map(x => [x.slice(0, x.indexOf(" ")), x.slice(x.indexOf(" ") + 1)]));
+// ---------------------------------------------------------------- oyuncunun maçları (tff/om): sayılara tıklayınca açılan liste
+// tff/om/<kisi%500>.json {kisi: {kulüp: [[maç no farkı, giriş (0 = ilk 11), çıkış (0 = bitirdi), gol, pen, sarı, kırmızı], ...]}}
+const OY_MAC = new Map();
+function oyMacAl(kisi) {
+  if (!OY_MAC.has(kisi)) OY_MAC.set(kisi, al(`${V}tff/om/${kisi % 500}.json?s=${OZET.surum || ""}`).then(d => {
+    const out = {};
+    for (const [kid, l] of Object.entries(d.oyuncu[kisi] || {})) {
+      let f = 0;
+      out[kid] = l.map(e => { f += e[0]; return { id: f, giris: e.length > 1 ? e[1] : 0, cikis: e[2] || 0, gol: e[3] || 0, pen: e[4] || 0, sari: e[5] || 0, kirmizi: e[6] || 0 }; });
+    }
+    return out;
+  }).catch(() => ({})));
+  return OY_MAC.get(kisi);
+}
+// süz: {kulup, sezon, yar, kademe, gol: yalnız gol attığı maçlar}; kulüp maç dosyalarından tarih, rakip ve skor
+async function oyMacHtml(kisi, suz = {}) {
+  const OM = await oyMacAl(kisi);
+  const kids = Object.keys(OM).filter(k => suz.kulup == null || +k === +suz.kulup);
+  const ms = [];
+  for (const kid of kids) {
+    let kd;
+    try { kd = await al(`${V}kulup/${kid}.json?s=${OZET.surum || ""}`); } catch { continue; }
+    const idx = new Map(kd.maclar.map(r => [r[0], r]));
+    for (const x of OM[kid]) {
+      const r = idx.get(x.id);
+      if (!r) continue;
+      const [id, tarih, sezon, yar, lig, kademe, grup, , saha, takim, rakipId, rakip, a, y, pa, py, durum] = r;
+      if (suz.sezon && sezon !== suz.sezon) continue;
+      if (suz.yar && (yar !== suz.yar || (yar === "L" && suz.kademe != null && (kademe || 0) !== +suz.kademe))) continue;
+      if (suz.gol && !x.gol) continue;
+      const dk = Math.max(0, Math.min(x.cikis || 90, 90) - Math.min(x.giris || 0, 90));
+      ms.push({ ...x, dk, tarih, sezon, yar, lig, kademe: kademe || 0, tur: grup, saha, kulup: +kid, takim: KULUP.has(+kid) ? kulupAd(+kid) : takim,
+        rakipId, rakip: rakipId != null && KULUP.has(rakipId) ? kulupAd(rakipId) : rakip, a, y, pa, py, durum, s: sonuc(a, y) });
+    }
+  }
+  if (!ms.length) return `<p class="soluk">Maç listesi bulunamadı.</p>`;
+  ms.sort((a, b) => (b.tarih || "").localeCompare(a.tarih || ""));
+  // lig ve kupa ayrı: yarışma (ligde kademe) başına bölüm, başlıkta maç, gol ve dakika toplamı
+  const sira = k => k[0] === "L" ? "0" + k : ({ T: "1", K: "2", O: "3" }[k] || "4") + k;   // önce lig (kademe sırasıyla), sonra kupalar
+  const gr = [...ms.reduce((m, x) => { const k = x.yar === "L" ? "L" + x.kademe : x.yar; return m.set(k, [...(m.get(k) || []), x]); }, new Map())]
+    .sort((a, b) => sira(a[0]).localeCompare(sira(b[0])));
+  const katki = m => [m.giris === 0 ? "İlk 11" : m.giris == null ? "Oyuna girdi" : `Oyuna girdi: ${m.giris}'`, m.cikis ? `Çıktı: ${m.cikis}'` : "",
+    `${m.dk} dk`, m.gol ? "⚽".repeat(m.gol) + (m.pen ? ` <small>(${m.pen === m.gol ? "" : m.pen + " "}pen.)</small>` : "") : "", m.sari ? "🟨" : "", m.kirmizi ? "🟥" : ""].filter(Boolean).join(" · ");
+  return gr.map(([, l]) => `<div class="oy-mac-grup"><h4>${esc(tffYarAd(l[0].yar, l[0].kademe))}
+      <small class="soluk">${l.length} maç · ${l.reduce((t, m) => t + m.gol, 0)} gol · ${sayiYaz(l.reduce((t, m) => t + m.dk, 0))} dk</small></h4>
+    <div class="tabelalar">${l.map(m => `${tabelaSatir(m, true)}<div class="katki">${katki(m)}</div>`).join("")}</div></div>`).join("");
+}
+// tablo satırı ya da liste öğesinin altında aç/kapa (düğmenin data-oy: kisi|kulüp|sezon|yarışma|kademe|gol)
+async function oyMacAc(b) {
+  const [kisi, kulup, sezon, yar, kademe, gol] = b.dataset.oy.split("|");
+  const tr = b.closest("tr"), li = tr ? null : b.closest("li");
+  const sonraki = (tr || li).nextElementSibling;
+  if (sonraki?.classList.contains("oy-mac-ac")) {
+    const ayni = sonraki.dataset.oy === b.dataset.oy;
+    sonraki.remove(); b.closest("table, ol")?.querySelectorAll(".sayi-bag.acik").forEach(x => x.classList.remove("acik"));
+    if (ayni) return;
+  }
+  b.closest("table, ol")?.querySelectorAll(".sayi-bag.acik").forEach(x => x.classList.remove("acik"));
+  b.classList.add("acik");
+  const kap = document.createElement(tr ? "tr" : "li");
+  kap.className = "oy-mac-ac"; kap.dataset.oy = b.dataset.oy;
+  kap.innerHTML = tr ? `<td colspan="${tr.children.length}"><div class="oy-mac-ic yukleniyor">Yükleniyor…</div></td>` : `<div class="oy-mac-ic yukleniyor">Yükleniyor…</div>`;
+  (tr || li).after(kap);
+  const ic = kap.querySelector(".oy-mac-ic");
+  ic.innerHTML = await oyMacHtml(+kisi, { kulup: kulup || null, sezon: sezon || null, yar: yar || null, kademe: kademe === "" ? null : kademe, gol: gol === "1" });
+  ic.classList.remove("yukleniyor");
+}
+// sayıyı tıklanır düğmeye çevir (0 ya da boşsa düz)
+const sayiBag = (n, kisi, suz, baslik, goster = n) => n ? `<button type="button" class="sayi-bag" title="${baslik}" data-oy="${[kisi, suz.kulup ?? "", suz.sezon ?? "", suz.yar ?? "", suz.kademe ?? "", suz.gol ? 1 : ""].join("|")}">${goster}</button>` : (goster || "");
+document.addEventListener("click", e => { const b = e.target.closest(".sayi-bag"); if (b) { e.preventDefault(); oyMacAc(b); } });
+
 async function tffOyuncuSayfa(kisi) {
   icerik.innerHTML = `<div class="yukleniyor">Yükleniyor…</div>`;
   const d = await al(`${V}tff/o/${kisi % 500}.json?s=${OZET.surum || ""}`), p = d.oyuncu[kisi];
@@ -1649,7 +1723,8 @@ async function tffOyuncuSayfa(kisi) {
   const ilk = S.reduce((a, r) => a < r.sezon ? a : r.sezon, "9999"), son = S.reduce((a, r) => a > r.sezon ? a : r.sezon, "");
   // kaleci: oyuncu ve kaleci istatistikleri iki ayrı görünüm (aynı tablolarda; .oo yalnız oyuncu, .ko yalnız kaleci sütunu)
   const oo = kaleci ? ' oo' : '', ko = ' ko';
-  const hucre = t => `<td class="s">${t.mac}</td><td class="s${oo}">${t.ilk}</td><td class="s${oo}"><b>${t.gol || ""}</b></td><td class="s${oo}">${t.pen || ""}</td>
+  // suz verilirse maç ve gol sayısı tıklanır: o maçların listesi satırın altında açılır (oyMacAc)
+  const hucre = (t, suz) => `<td class="s">${suz ? sayiBag(t.mac, kisi, suz, "Maçları göster") : t.mac}</td><td class="s${oo}">${t.ilk}</td><td class="s${oo}"><b>${suz ? sayiBag(t.gol, kisi, { ...suz, gol: 1 }, "Gol attığı maçları göster") : t.gol || ""}</b></td><td class="s${oo}">${t.pen || ""}</td>
     <td class="s${oo}">${t.sari || ""}</td><td class="s${oo}">${t.kirmizi || ""}</td><td class="s${oo}">${t.dk ? sayiYaz(t.dk) : ""}</td>
     ${kaleci ? `<td class="s${ko}">${t.kmac || ""}</td><td class="s${ko}"><b>${t.gy || ""}</b></td><td class="s${ko}">${t.kmac ? yuzde(t.gy, t.kmac) : ""}</td><td class="s${ko}">${t.kmac ? t.yenen : ""}</td><td class="s${ko}">${t.kmac ? (t.yenen / t.kmac).toFixed(2) : ""}</td>` : ""}`;
   const bas = ek => `<thead><tr>${ek.map((x, i) => `<th${i ? ' class="ad"' : ""}>${x}</th>`).join("")}<th class="s">Maç</th><th class="s${oo}" title="İlk 11'de başladığı maç">İlk 11</th>
@@ -1685,13 +1760,13 @@ async function tffOyuncuSayfa(kisi) {
       : `<div><b>${T.mac ? (T.gol / T.mac).toFixed(2) : "–"}</b><span>Maç başı gol</span></div>`}</div></div>
   <div class="kart bolum kariyer-kart" id="kariyerKart"></div>
   ${kaleci ? `<div class="cipler gorunum bolum" role="group" aria-label="Tablolarda gösterilen istatistikler"><button type="button" class="cip aktif" data-g="k" aria-pressed="true">Kaleci istatistikleri</button><button type="button" class="cip" data-g="o" aria-pressed="false">Oyuncu istatistikleri</button></div>` : ""}
-  <div class="tablo-kap${kaleci ? "" : " bolum"}"><table class="tablo">${bas(["Yarışma"])}<tbody>${yarlar.map(([k, l]) => `<tr><td class="ad">${esc(tffYarAd(l[0].yar, l[0].kademe))}</td>${hucre(topla(l))}</tr>`).join("")}
-      ${yarlar.length > 1 ? `<tr class="toplam"><td class="ad"><b>Toplam</b></td>${hucre(T)}</tr>` : ""}</tbody></table></div>
-  <div class="tablo-kap bolum"><table class="tablo">${bas(["Kulüp"])}<tbody>${kulupler.map(([k, l]) => `<tr><td class="ad">${kulupBag(k)}</td>${hucre(topla(l))}</tr>`).join("")}</tbody></table></div>
+  <div class="tablo-kap${kaleci ? "" : " bolum"}"><table class="tablo">${bas(["Yarışma"])}<tbody>${yarlar.map(([k, l]) => `<tr><td class="ad">${esc(tffYarAd(l[0].yar, l[0].kademe))}</td>${hucre(topla(l), { yar: l[0].yar, kademe: l[0].yar === "L" ? l[0].kademe : "" })}</tr>`).join("")}
+      ${yarlar.length > 1 ? `<tr class="toplam"><td class="ad"><b>Toplam</b></td>${hucre(T, {})}</tr>` : ""}</tbody></table></div>
+  <div class="tablo-kap bolum"><table class="tablo">${bas(["Kulüp"])}<tbody>${kulupler.map(([k, l]) => `<tr><td class="ad">${kulupBag(k)}</td>${hucre(topla(l), { kulup: k })}</tr>`).join("")}</tbody></table></div>
   <h2 class="bolum">Sezon sezon</h2>
   <div class="tablo-kap"><table class="tablo">${bas(["Sezon", "Kulüp", "Yarışma"])}<tbody>${sezonlar.map(([k, l]) => {
     const [sz, kid] = k.split("|");
-    return `<tr><td><a class="bag" href="#/${K}sezon/${sz}">${sz}</a></td><td class="ad">${kulupBag(+kid)}</td><td class="ad soluk">${[...new Set(l.map(r => tffYarAd(r.yar, r.kademe)))].join(", ")}</td>${hucre(topla(l))}</tr>`;
+    return `<tr><td><a class="bag" href="#/${K}sezon/${sz}">${sz}</a></td><td class="ad">${kulupBag(+kid)}</td><td class="ad soluk">${[...new Set(l.map(r => tffYarAd(r.yar, r.kademe)))].join(", ")}</td>${hucre(topla(l), { kulup: kid, sezon: sz })}</tr>`;
   }).join("")}</tbody></table></div>
   ${lisansHtml(p.h)}
   <p class="soluk not">Kaynak: <a class="bag" href="https://www.tff.org/Default.aspx?pageId=30&kisiId=${kisi}" target="_blank" rel="noopener">TFF</a> ${BOLUM === "kadin" ? "maç sayfaları (kadın ligleri, 2008-09'dan bugüne)." : `maç sayfaları (lig 1990-91'den, gol dakikaları 1991-92'den; Türkiye Kupası 1990-2007)${MK_NOT()}.`}
@@ -1736,18 +1811,21 @@ async function tffOyuncuRekorlari(kap, kid) {
   if (!d.lig_mac) return;
   const oy = (k, a) => `<a class="bag" href="#/${K}oyuncu/${String(k).startsWith("u") ? k : "k" + k}">${esc(a)}</a>`;   // u…: UEFA oyuncusu (TFF ile eşlenmemiş)
   const sira = (l, f) => { let r = 0, onc; return l.map((x, i) => { const v = f(x); if (v !== onc) { r = i + 1; onc = v; } return [r, x]; }); };
-  const kart = (baslik, aciklama, l, deger, alt) => `<div class="kart rekor-kart"><h3>${baslik}</h3>${aciklama ? `<p class="soluk aciklama">${aciklama}</p>` : ""}
-    ${l.length ? `<ol class="sirali">${sira(l, deger).slice(0, l.length > 12 ? 10 : 12).map(([r, x]) => `<li><span class="sira">${r}</span><span class="kim">${oy(x[0], x[1])}<small class="soluk">${alt(x)}</small></span><b class="n">${deger(x)}</b></li>`).join("")}</ol>
+  // suz(x): sayı tıklanınca açılacak maç listesinin süzgeci (oyMacAc; UEFA'dan eşlenmemiş u… oyuncularda yok)
+  const kart = (baslik, aciklama, l, deger, alt, suz) => `<div class="kart rekor-kart"><h3>${baslik}</h3>${aciklama ? `<p class="soluk aciklama">${aciklama}</p>` : ""}
+    ${l.length ? `<ol class="sirali">${sira(l, deger).slice(0, l.length > 12 ? 10 : 12).map(([r, x]) => `<li><span class="sira">${r}</span><span class="kim">${oy(x[0], x[1])}<small class="soluk">${alt(x)}</small></span><b class="n">${suz && typeof x[0] === "number" ? sayiBag(deger(x), x[0], suz(x), "Maçları göster") : deger(x)}</b></li>`).join("")}</ol>
       ${l.length > 12 ? `<p class="soluk aciklama">ve aynı sayıyla ${l.length - 10} kayıt daha</p>` : ""}` : `<p class="soluk">—</p>`}</div>`;
   const yil = x => `${x[4].slice(0, 4)}–${x[5].slice(5)}`;
   const sz = x => `<a class="bag" href="#/${K}sezon/${x[2]}">${x[2]}</a>`;
   const mac = x => `${tarihYaz(x[5])} · ${x[6] != null ? kulupBag(x[6]) : ""} · ${skorBag(x[3], "maç")}`;
   kap.innerHTML = `<h2 class="bolum">Maç ve sezon rekorları</h2>
   <div class="izgara iki ust-hiza">
-    ${kart("Ligde en çok maça çıkanlar", "İlk 11 ya da oyuna sonradan girerek", d.lig_mac, x => x[2], x => `${yil(x)} · ${x[3]} gol`)}
-    ${kart("Ligde en çok gol atanlar", "Kendi kalesine goller hariç", d.lig_gol, x => x[3], x => `${yil(x)} · ${x[2]} maç`)}
-    ${kart("Bir sezonda en çok gol", BOLUM === "kadin" ? "Lig, play-off ve final maçları" : "Lig ve kupa birlikte (Avrupa hariç)", d.sezon_gol, x => x[3], x => `${sz(x)} · ${x[6]} maç`)}
-    ${kart("Bir sezonda ligde en çok gol", "", d.sezon_lig_gol, x => x[4], x => `${sz(x)}`)}
+    ${kart("Ligde en çok maça çıkanlar", "İlk 11 ya da oyuna sonradan girerek", d.lig_mac, x => x[2], x => `${yil(x)} · ${x[3]} gol`, () => ({ kulup: kid, yar: "L" }))}
+    ${kart("Ligde en çok gol atanlar", "Kendi kalesine goller hariç", d.lig_gol, x => x[3], x => `${yil(x)} · ${x[2]} maç`, () => ({ kulup: kid, yar: "L", gol: 1 }))}
+    ${d.yabanci_gol?.length ? kart("En çok gol atan yabancı oyuncular", BOLUM === "kadin" ? "Bütün maçlar; uyruğu TFF kişi sayfasından" : "Lig ve kupa birlikte; uyruğu TFF kişi sayfasından",
+      d.yabanci_gol, x => x[3], x => `${yil(x)} · ${x[2]} maç · ${esc(TFF_ULKE[x[6]] || x[6])}`, () => ({ kulup: kid, gol: 1 })) : ""}
+    ${kart("Bir sezonda en çok gol", BOLUM === "kadin" ? "Lig, play-off ve final maçları" : "Lig ve kupa birlikte (Avrupa hariç)", d.sezon_gol, x => x[3], x => `${sz(x)} · ${x[6]} maç`, x => ({ kulup: kid, sezon: x[2], gol: 1 }))}
+    ${kart("Bir sezonda ligde en çok gol", "", d.sezon_lig_gol, x => x[4], x => `${sz(x)}`, x => ({ kulup: kid, sezon: x[2], yar: "L", gol: 1 }))}
     ${kart("Bir sezonda kalesini en çok maçta gole kapatan kaleciler", `Kaleci: ilk 11'de başladığı ve takımının gol yemediği maçlar${BOLUM === "kadin" ? "" : ", lig ve kupa"}`, d.sezon_gy, x => x[5], x => `${sz(x)} · ${x[6]} maç`)}
     ${kart("Bir maçta en çok gol", BOLUM === "kadin" ? "Lig, play-off ve final maçları" : "Lig ve kupa", d.mac_gol, x => x[2], mac)}
     ${kart("Ligde bir maçta en çok gol", "", d.mac_lig_gol, x => x[2], mac)}

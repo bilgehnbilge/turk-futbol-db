@@ -1218,3 +1218,16 @@ dialog.galeri img { display: block; max-width: 100%; max-height: calc(100vh - 11
 .forma figcaption { font-size: 11px; color: var(--soluk); margin-top: 4px; }
 @media (max-width: 640px) { .kunye.formali { grid-template-columns: 1fr; } }
 .lig-sec .cip-amator { border-style: dashed; }
+
+/* oyuncu istatistiklerinde maç / gol sayısı: tıklanınca o maçların listesi satırın altında açılır */
+.sayi-bag { font: inherit; color: var(--vurgu); background: none; border: 0; padding: 0 2px; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px; font-variant-numeric: tabular-nums; }
+.sayi-bag:hover, .sayi-bag.acik { text-decoration-style: solid; }
+.sayi-bag:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; border-radius: 4px; }
+tr.oy-mac-ac > td { padding: 4px 12px 14px; white-space: normal; text-align: left; }
+.sirali li.oy-mac-ac { display: block; padding: 4px 0 12px; }
+.oy-mac-ic { max-width: 720px; margin-inline: auto; }
+.oy-mac-ic.yukleniyor { color: var(--soluk); font-size: 13px; padding: 8px 0; }
+.oy-mac-grup + .oy-mac-grup { margin-top: 12px; }
+.oy-mac-grup h4 { margin: 8px 0 2px; font-size: 13.5px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.oy-mac-grup h4 small { font-weight: 500; font-size: 12.5px; }

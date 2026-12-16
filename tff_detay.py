@@ -709,6 +709,8 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
     # ---- oyuncu kariyerleri: sezon x kulüp x yarışma
     O = collections.defaultdict(lambda: collections.defaultdict(lambda: [0] * 12))   # kisi -> anahtar -> [mac, ilk11, gol, pen, kk, sari, kirmizi, dakika, yedek, kaleci maç, gol yemeden, yenen gol]
     kul_oy = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, None, None]))   # kulüp -> kisi -> [mac, gol, ilk, son]
+    # oyuncunun maç listesi (sitede sayılara tıklayınca): kisi -> kulüp -> futbol maç no -> [giriş, çıkış, gol, penaltı golü, sarı, kırmızı]
+    PM = collections.defaultdict(lambda: collections.defaultdict(dict))
     kul_lig = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, None, None]))  # yalnız lig (play-off dahil)
     kul_sezon = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0]))   # kulüp -> (kisi, sezon) -> [gol, lig golü, gol yemeden (kaleci), maç, sarı, kırmızı]
     kul_kart = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0, None, None]))   # kulüp -> kisi -> [sarı, kırmızı, maç, ilk, son]
@@ -824,6 +826,7 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
                 bas = 0 if ilk11 else (giris.get(kisi) or 0)
                 son = cikis.get(kisi) or 90
                 r[0] += 1; r[1] += ilk11; r[7] += max(0, min(son, 90) - min(bas, 90)) if son is not None else 0
+                PM[kisi][kid][f] = [0 if ilk11 else giris.get(kisi), cikis.get(kisi) or 0, 0, 0, 0, 0]
                 kk = kul_oy[kid][kisi]
                 kk[0] += 1
                 kk[2] = min(kk[2] or m["sezon"], m["sezon"]); kk[3] = max(kk[3] or m["sezon"], m["sezon"])
@@ -833,6 +836,14 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
             kid = m["ev_kulup"] if taraf_ == 0 else m["dep_kulup"]
             anahtar_ = (m["sezon"], kid, YAR[m["yarisma"]], m["kademe"] or 0)
             r = O[x[4]][anahtar_]
+            pm = PM[x[4]][kid].get(f) if x[4] in PM else None
+            if pm:
+                if x[1] == "G" and x[6] != "K":
+                    pm[2] += 1; pm[3] += x[6] == "P"
+                elif x[1] == "Y":
+                    pm[4] += 1
+                elif x[1] in ("R", "YR"):
+                    pm[5] += 1
             if x[1] == "G":
                 if x[6] == "K":
                     r[4] += 1
@@ -893,6 +904,27 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
     for b, d in okova.items():
         yaz(os.path.join(odir, f"{b}.json"), {"alanlar": ["sezon", "kulup", "yarisma", "kademe", "mac", "ilk11", "gol", "penalti", "kendi_kalesine",
                                                          "sari", "kirmizi", "dakika", "yedek", "kaleci_mac", "gol_yemeden", "yenen_gol"], "oyuncu": d})
+    # oyuncuların maç listeleri: tff/om/<kisi%500>.json {kisi: {kulüp: [[maç no farkı, giriş, çıkış, gol, pen, sarı, kırmızı], ...]}}
+    # maç no artan sırada ve bir öncekine farkla; sondaki sıfırlar atılır (giriş 0 = ilk 11, çıkış 0 = maçı bitirdi)
+    omdir = os.path.join(tff, "om")
+    if os.path.isdir(omdir):
+        shutil.rmtree(omdir)
+    omkova = collections.defaultdict(dict)
+    for kisi, kl in PM.items():
+        if not kisi:
+            continue
+        d_ = {}
+        for kid, ms in kl.items():
+            onc, l = 0, []
+            for f_ in sorted(ms):
+                e = [f_ - onc, *ms[f_]]
+                while len(e) > 1 and e[-1] == 0:
+                    e.pop()
+                l.append(e); onc = f_
+            d_[str(kid)] = l
+        omkova[kisi % 500][kisi] = d_
+    for b, d in omkova.items():
+        yaz(os.path.join(omdir, f"{b}.json"), {"alanlar": ["mac_farki", "giris", "cikis", "gol", "penalti", "sari", "kirmizi"], "oyuncu": d})
     yaz(os.path.join(tff, "oyuncular.json"), {"alanlar": ["kisi", "ad", "mac", "gol", "ilk", "son", "son_kulup"],
                                               "oyuncu": sorted(dizin, key=lambda x: -x[2])})
     kdir = os.path.join(tff, "kulup")
@@ -948,6 +980,9 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
         yaz(os.path.join(kdir, f"{kid}.json"), {
             "alanlar": ["kisi", "ad", "mac", "gol", "ilk", "son"],
             "gol": sorted([x for x in l if x[3]], key=lambda x: (-x[3], x[2]))[:25], "mac": sorted(l, key=lambda x: (-x[2], -x[3]))[:25],
+            # yabancı golcüler (lig ve kupa): uyruğu TFF kişi sayfasında T.C. dışında olanlar; satır sonuna uyruk
+            "yabanci_gol": ilk_n([[*x, kb[x[0]][2]] for x in l if x[3] and x[0] in kb and kb[x[0]][2] not in (None, "", "TC")],
+                                 lambda x: (-x[3], x[2])),
             "lig_gol": ilk_n([x for x in ll if x[3]], lambda x: (-x[3], x[2])), "lig_mac": ilk_n(ll, lambda x: (-x[2], -x[3])),
             "sezon_alanlar": ["kisi", "ad", "sezon", "gol", "lig_gol", "gol_yemeden", "mac", "sari", "kirmizi"],
             "sezon_sari": ilk_n([x for x in ss if x[7]], lambda x: (-x[7], x[6], x[2])),
