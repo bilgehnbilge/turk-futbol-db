@@ -1822,8 +1822,6 @@ async function tffOyuncuRekorlari(kap, kid) {
   <div class="izgara iki ust-hiza">
     ${kart("Ligde en çok maça çıkanlar", "İlk 11 ya da oyuna sonradan girerek", d.lig_mac, x => x[2], x => `${yil(x)} · ${x[3]} gol`, () => ({ kulup: kid, yar: "L" }))}
     ${kart("Ligde en çok gol atanlar", "Kendi kalesine goller hariç", d.lig_gol, x => x[3], x => `${yil(x)} · ${x[2]} maç`, () => ({ kulup: kid, yar: "L", gol: 1 }))}
-    ${d.yabanci_gol?.length ? kart("En çok gol atan yabancı oyuncular", BOLUM === "kadin" ? "Bütün maçlar; uyruğu TFF kişi sayfasından" : "Lig ve kupa birlikte; uyruğu TFF kişi sayfasından",
-      d.yabanci_gol, x => x[3], x => `${yil(x)} · ${x[2]} maç · ${esc(TFF_ULKE[x[6]] || x[6])}`, () => ({ kulup: kid, gol: 1 })) : ""}
     ${kart("Bir sezonda en çok gol", BOLUM === "kadin" ? "Lig, play-off ve final maçları" : "Lig ve kupa birlikte (Avrupa hariç)", d.sezon_gol, x => x[3], x => `${sz(x)} · ${x[6]} maç`, x => ({ kulup: kid, sezon: x[2], gol: 1 }))}
     ${kart("Bir sezonda ligde en çok gol", "", d.sezon_lig_gol, x => x[4], x => `${sz(x)}`, x => ({ kulup: kid, sezon: x[2], yar: "L", gol: 1 }))}
     ${kart("Bir sezonda kalesini en çok maçta gole kapatan kaleciler", `Kaleci: ilk 11'de başladığı ve takımının gol yemediği maçlar${BOLUM === "kadin" ? "" : ", lig ve kupa"}`, d.sezon_gy, x => x[5], x => `${sz(x)} · ${x[6]} maç`)}
@@ -1861,16 +1859,34 @@ async function tffOyunculari(hedef, kid) {
   hedef.appendChild(kap);
   let d;
   try { d = await al(`${V}tff/kulup/${kid}.json?s=${OZET.surum || ""}`); } catch { kap.remove(); return; }
-  const satir = (x, deger) => `<li><span class="kim"><a class="bag" href="#/${K}oyuncu/k${x[0]}">${esc(x[1])}</a>
-    <small class="soluk">${x[4].slice(0, 4)}–${x[5].slice(5)} · ${x[2]} maç${x[3] ? ` · ${x[3]} gol` : ""}</small></span><b class="n">${deger}</b></li>`;
+  const kir = d.kirilim || {};
+  // yarışma seçimi: "" lig ve kupa birlikte; "L" bütün lig; "L1".. kademe; "K" Türkiye Kupası ...
+  const anahtarlar = ["", ...Object.keys(kir).sort((a, b) => {
+    const s_ = k => k === "L" ? "0" : k[0] === "L" ? "1" + k : ({ K: "2", O: "3", T: "4" }[k] || "5") + k;
+    return s_(a).localeCompare(s_(b));
+  })];
+  const ad_ = k => k === "" ? (BOLUM === "kadin" ? "Bütün maçlar" : "Lig ve kupa") : k === "L" ? "Bütün lig maçları" : k[0] === "L" ? tffYarAd("L", +k.slice(1)) : tffYarAd(k);
+  const suz = k => k === "" ? { kulup: kid } : k[0] === "L" ? { kulup: kid, yar: "L", kademe: k.length > 1 ? +k.slice(1) : "" } : { kulup: kid, yar: k };
   const sira = (l, f) => { let r = 0, onc; return l.map((x, i) => { const v = f(x); if (v !== onc) { r = i + 1; onc = v; } return [r, x]; }); };
-  const liste = (l, f) => `<ol class="sirali">${sira(l, f).map(([r, x]) => satir(x, f(x)).replace("<li>", `<li><span class="sira">${r}</span>`)).join("")}</ol>`;
+  const liste = (l, f, alt, s_) => `<ol class="sirali">${sira(l, f).map(([r, x]) => `<li><span class="sira">${r}</span><span class="kim"><a class="bag" href="#/${K}oyuncu/k${x[0]}">${esc(x[1])}</a>
+    <small class="soluk">${x[4].slice(0, 4)}–${x[5].slice(5)} · ${alt(x)}</small></span><b class="n">${sayiBag(f(x), x[0], s_, "Maçları göster")}</b></li>`).join("")}</ol>`;
+  const kart = (baslik, aciklama, l, f, alt, s_) => `<div class="kart rekor-kart"><h3>${baslik}</h3><p class="soluk aciklama">${aciklama}</p>${l?.length ? liste(l, f, alt, s_) : `<p class="soluk">—</p>`}</div>`;
+  const ciz = k => {
+    const v = k === "" ? { gol: d.gol.slice(0, 15), mac: d.mac.slice(0, 15), yabanci_gol: d.yabanci_gol } : kir[k];
+    const s_ = suz(k);
+    kap.querySelector(".kir-kartlar").innerHTML = `
+      ${kart("En çok gol atanlar", "Penaltı golleri dahil, kendi kalesine goller hariç", v.gol, x => x[3], x => `${x[2]} maç`, { ...s_, gol: 1 })}
+      ${kart("En çok maça çıkanlar", "İlk 11 ya da oyuna sonradan girerek", v.mac, x => x[2], x => `${x[3]} gol`, s_)}
+      ${v.yabanci_gol ? kart("En çok gol atan yabancı oyuncular", "Uyruğu TFF kişi sayfasından; 1990 öncesi oyuncularda uyruk bilgisi yok",
+        v.yabanci_gol, x => x[3], x => `${x[2]} maç · ${esc(TFF_ULKE[x[6]] || x[6])}`, { ...s_, gol: 1 }) : ""}`;
+    kap.querySelectorAll("[data-kir]").forEach(b => b.classList.toggle("aktif", b.dataset.kir === k));
+  };
   kap.innerHTML = `<h2>${BOLUM === "kadin" ? "Oyuncular" : "Lig ve kupada oyuncular"}</h2>
-    <div class="izgara iki ust-hiza">
-      <div class="kart rekor-kart"><h3>En çok gol atanlar</h3><p class="soluk aciklama">Penaltı golleri dahil, kendi kalesine goller hariç</p>${d.gol.length ? liste(d.gol.slice(0, 15), x => x[3]) : `<p class="soluk">—</p>`}</div>
-      <div class="kart rekor-kart"><h3>En çok maça çıkanlar</h3><p class="soluk aciklama">İlk 11 ya da oyuna sonradan girerek</p>${liste(d.mac.slice(0, 15), x => x[2])}</div>
-    </div>
+    ${anahtarlar.length > 2 ? `<div class="cipler" style="margin-bottom:14px">${anahtarlar.map(k => `<button class="cip" data-kir="${k}">${esc(ad_(k))}</button>`).join("")}</div>` : ""}
+    <div class="izgara iki ust-hiza kir-kartlar"></div>
     <p class="soluk not">Kaynak: ${BOLUM === "kadin" ? `${KADIN_KAYNAK}.` : `TFF maç sayfaları. Lig 1990-91'den, gol kayıtları 1991-92'den bugüne; Türkiye Kupası 1990-2007${MK_NOT()}. Daha eski dönem henüz yok.`}</p>`;
+  kap.querySelectorAll("[data-kir]").forEach(b => b.addEventListener("click", () => ciz(b.dataset.kir)));
+  ciz("");
 }
 
 // oyuncu arama dizini (kulüp arama kutusunda: en az 3 harf yazılınca yüklenir)

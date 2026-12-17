@@ -971,8 +971,25 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
             r["yasli" + ad_] = [yas_satir(k_, x[3], x[4], x[5]) for k_, x in sorted(v.items(), key=lambda y: -y[1][3])[:25]]
         yas[kp] = r
     istatistik_yaz(O, ad, okunur, tff, eski=eski, yas=yas, yas_kapsam=len(dog))
+    # yarışma kırılımı (kulüp oyuncu sayfasındaki lig/kupa seçimi): kulüp -> "L1".."L5" / "L" (bütün lig) / "K" ... -> kisi -> [mac, gol, ilk, son]
+    kir = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, None, None])))
+    for kisi_, kl_ in PM.items():
+        if not kisi_:
+            continue
+        for kid_, ms_ in kl_.items():
+            for f_, pm_ in ms_.items():
+                m = m_[f_]; y_ = YAR[m["yarisma"]]
+                for a_ in (("L", "L%d" % (m["kademe"] or 0)) if y_ == "L" else (y_,)):
+                    r_ = kir[kid_][a_][kisi_]
+                    r_[0] += 1; r_[1] += pm_[2]
+                    r_[2] = min(r_[2] or m["sezon"], m["sezon"]); r_[3] = max(r_[3] or m["sezon"], m["sezon"])
     for kid, d in kul_oy.items():
         A = lambda k_: okunur(ad.get(k_, ""))
+        kirilim = {}
+        for a_, t_ in kir.get(kid, {}).items():
+            l_ = [[k_, A(k_), *v] for k_, v in t_.items()]
+            kirilim[a_] = {"gol": sorted([x for x in l_ if x[3]], key=lambda x: (-x[3], x[2]))[:15], "mac": sorted(l_, key=lambda x: (-x[2], -x[3]))[:15],
+                           "yabanci_gol": ilk_n([[*x, kb[x[0]][2]] for x in l_ if x[3] and x[0] in kb and kb[x[0]][2] not in (None, "", "TC")], lambda x: (-x[3], x[2]))}
         l = [[k_, A(k_), *v] for k_, v in d.items() if k_]
         ll = [[k_, A(k_), *v] for k_, v in kul_lig[kid].items() if k_ and v[0]]
         ss = [[k_, A(k_), sz, *v] for (k_, sz), v in kul_sezon[kid].items() if k_]
@@ -983,6 +1000,7 @@ def maclari_yaz(o, c, maclar, bag, okunur_kulup, tff):
             # yabancı golcüler (lig ve kupa): uyruğu TFF kişi sayfasında T.C. dışında olanlar; satır sonuna uyruk
             "yabanci_gol": ilk_n([[*x, kb[x[0]][2]] for x in l if x[3] and x[0] in kb and kb[x[0]][2] not in (None, "", "TC")],
                                  lambda x: (-x[3], x[2])),
+            "kirilim": kirilim,
             "lig_gol": ilk_n([x for x in ll if x[3]], lambda x: (-x[3], x[2])), "lig_mac": ilk_n(ll, lambda x: (-x[2], -x[3])),
             "sezon_alanlar": ["kisi", "ad", "sezon", "gol", "lig_gol", "gol_yemeden", "mac", "sari", "kirmizi"],
             "sezon_sari": ilk_n([x for x in ss if x[7]], lambda x: (-x[7], x[6], x[2])),
