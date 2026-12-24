@@ -74,7 +74,8 @@
     ["mackolik_arsiv:121", "mackolik:cu0eztmjcsbydyp53aleznorw", "Werder Bremen: ayni kulup (cift kayit denetimi 2026-11-12)"],
     ["tff:263", "tff:5342", "Çayelispor: ayni kulup (cift kayit denetimi 2026-11-12)"],
     ["mackolik_arsiv:12973", "tff:263", "Çayelispor (1949): 1973-94 arşiv kaydı, aynı kulüp"],
-    ["mackolik_arsiv:625", "tff:1211", "Hacettepe SK: 1947 Sanayi Barbarosspor, 1998 Asaşspor, Gençlerbirliği ASAŞ/OFTAŞ, 2008 Hacettepe (tr.wikipedia Hacettepe_SK; kullanıcı, 2026-11-20)"]
+    ["mackolik_arsiv:625", "tff:1211", "Hacettepe SK: 1947 Sanayi Barbarosspor, 1998 Asaşspor, Gençlerbirliği ASAŞ/OFTAŞ, 2008 Hacettepe (tr.wikipedia Hacettepe_SK; kullanıcı, 2026-11-20)"],
+    ["mackolik:18i5nsab5948a35jgb0xm8hsk", "tff:9775", "Cizre Belediyespor: Maçkolik'in 2026-27 kupa kaydı (Cizre Bld); TFF kupa sayfasında aynı numara"]
   ],
 
   "baglama": [
@@ -153,7 +154,13 @@
     {"sezon": "2026-2027", "tarih": "2026-11-01", "ev": "tff:4879", "dep": "tff:4228", "ev_gol": 0, "dep_gol": 3, "durum": "Hük.",
      "not": "Yeni Malatyaspor sahaya çıkmadı; hükmen (TFF maç sayfasında stat, hakem ve kadro yok)"},
     {"sezon": "2026-2027", "tarih": "2026-11-07", "ev": "tff:3196", "dep": "tff:4879", "ev_gol": 3, "dep_gol": 0, "durum": "Hük.",
-     "not": "Yeni Malatyaspor sahaya çıkmadı; hükmen (TFF maç sayfasında stat, hakem ve kadro yok)"}
+     "not": "Yeni Malatyaspor sahaya çıkmadı; hükmen (TFF maç sayfasında stat, hakem ve kadro yok)"},
+    {"sezon": "2026-2027", "tarih": "2026-09-16", "ev": "tff:3605", "dep": "tff:4879", "ev_gol": 3, "dep_gol": 0, "durum": "Hük.",
+     "not": "Yeni Malatyaspor sahaya çıkmadı; hükmen"},
+    {"sezon": "2026-2027", "tarih": "2026-09-16", "ev": "tff:9775", "dep": "tff:337", "ev_gol": 0, "dep_gol": 3, "durum": "Hük.",
+     "not": "Cizre Belediyespor lisans sorunu nedeniyle maça çıkamadı; hükmen"},
+    {"sezon": "2026-2027", "tarih": "2026-10-28", "ev": "tff:10580", "dep": "tff:4258", "ev_gol": 3, "dep_gol": 0, "durum": "Hük.",
+     "not": "İskenderunspor sahaya çıkmadı; hükmen (İHA, 28.10.2026)"}
   ],
 
   "ardil": [
