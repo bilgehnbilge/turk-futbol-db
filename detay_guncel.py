@@ -1,9 +1,9 @@
 """Güncel sezonun maç ayrıntıları (kadro, gol, kart, değişiklik, teknik, hakem) ve yeni oyuncuların kişi sayfaları,
-artımlı: yalnız veritabanında olmayan (ya da son 30 günde kadrosuz kalmış) maçların sayfası indirilir ve o maçın satırları
+artımlı: yalnız veritabanında olmayan (ya da son 30 günde kadrosu, skoru veya golleri eksik kalmış) maçların sayfası indirilir ve o maçın satırları
 yeniden yazılır. Tam ayıklama (oyuncu.py ayikla) bütün ham sayfaları ister; bu betik ham sayfa olmadan da çalışır
 (GitHub Actions: girdiler.py al ile Releases'ten gelen veritabanları üzerinde).
 
-  python3 detay_guncel.py              # erkek (1-4. lig), Profesyonelliğe Geçiş Ligi, kadın ligleri, kişi sayfaları
+  python3 detay_guncel.py              # erkek (1-4. lig), Türkiye Kupası, Profesyonelliğe Geçiş Ligi, kadın ligleri, kişi sayfaları
   python3 detay_guncel.py --sezon 2026-2027
 
 Kadın liglerinin güncel sezonu (skorlar) da burada yenilenir: kadin.py guncel + yalnız güncel sezonu kur.
@@ -46,6 +46,8 @@ def detay(etiket, db, maclar, yol_, gun=30, en_cok=1500, bekle=2.0):
         return 0
     c = sqlite3.connect(db)
     kadro = dict(c.execute("SELECT b.mac, COUNT(k.mac) FROM mac_bilgi b LEFT JOIN kadro k ON k.mac=b.mac GROUP BY b.mac"))
+    # yarım girilmiş sayfalar: kadro var ama skor yok (gol_uyum boş), gol listesi yok ya da skorla tutmuyor
+    yarim = {m for (m,) in c.execute("SELECT mac FROM mac_bilgi WHERE gol_uyum IS NULL OR gol_uyum IN ('yok', 'uyumsuz')")}
     sinir = (datetime.date.today() - datetime.timedelta(days=gun)).isoformat()
     hedef = []
     for m, tarih, durum in maclar:
@@ -54,14 +56,14 @@ def detay(etiket, db, maclar, yol_, gun=30, en_cok=1500, bekle=2.0):
             continue
         if m not in kadro:
             hedef.append(m)
-        elif kadro[m] == 0 and tarih and tarih >= sinir and (durum or "") not in HUKMEN:
-            hedef.append(m)   # TFF kadroyu sonradan giriyor
+        elif (kadro[m] == 0 or m in yarim) and tarih and tarih >= sinir and (durum or "") not in HUKMEN:
+            hedef.append(m)   # TFF kadroyu, skoru ya da golleri sonradan giriyor
     hedef = hedef[:en_cok]
     print(f"{etiket}: {len(hedef)} maç sayfası indirilecek", flush=True)
     yazilan = hata = 0
     for i, m in enumerate(hedef, 1):
         y = yol_(m)
-        if os.path.exists(y) and kadro.get(m, -1) != 0:
+        if os.path.exists(y) and kadro.get(m, -1) != 0 and m not in yarim:
             durum = "var"   # yerelde zaten inmiş
         else:
             durum = mac_sayfasi(m, y)
@@ -77,6 +79,8 @@ def detay(etiket, db, maclar, yol_, gun=30, en_cok=1500, bekle=2.0):
         if durum != "var":
             continue
         o = oyuncu.sayfa_oku(gzip.open(y).read().decode("cp1254", "replace"))
+        if kadro.get(m) and not o["kadro"]:   # yeniden istenen sayfa bu kez kadrosuz geldi: eldeki kalsın
+            continue
         for tablo in ("kadro", "gol", "kart", "degisiklik", "teknik", "hakem", "mac_bilgi"):
             c.execute(f"DELETE FROM {tablo} WHERE mac=?", (m,))
         for tablo, n_al in (("kadro", 5), ("gol", 7), ("kart", 7), ("degisiklik", 8), ("teknik", 3), ("hakem", 3)):
@@ -177,6 +181,13 @@ def main(sezon):
     t = sqlite3.connect(os.path.join(RAW, "tff.db"))
     detay("erkek", oyuncu.OYUNCU_DB, t.execute(
         "SELECT kaynak_id, tarih, NULL FROM mac WHERE kaynak='tff' AND sezon=? AND ev_gol IS NOT NULL ORDER BY tarih", (sezon,)).fetchall(), oyuncu.yol)
+    try:   # Türkiye Kupası: maçlar tff.db'de değil, guncelle.py'nin az önce indirdiği TFF kupa sayfasında (kupa_guncel.py)
+        import kupa_guncel
+        detay("kupa", oyuncu.OYUNCU_DB, sorted(
+            ((m["kaynak_id"], m["tarih"], m["durum"]) for m in kupa_guncel.maclar(sezon) if m["ev_gol"] is not None),
+            key=lambda x: x[1] or ""), oyuncu.yol)
+    except Exception as e:
+        print("Kupa ayrıntıları güncellenemedi:", e, flush=True)
     if os.path.exists(bal.DB):
         detay("BAL", bal.DETAY_DB, sqlite3.connect(bal.DB).execute(
             "SELECT kaynak_id, tarih, NULL FROM mac WHERE sezon=? AND ev_gol IS NOT NULL ORDER BY tarih", (sezon,)).fetchall(), bal.mac_yol)
