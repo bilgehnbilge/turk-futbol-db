@@ -5,7 +5,7 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131618
 1b) Kupa 2026-2027 TFF'den: 130 maç, Maçkolik satırıyla eşleşen 114/114, TFF'den eklenen 16
 2) Arsiv<->Mackolik: puan tablosundaki 2907 takim satirinin 2803'i imzayla eslendi, 274 arsiv kimligi
    Mackolik'ten TFF'de de bulunan lig sezonlari cikarildi: 884 mac
-3) Sinir (arsiv<->TFF): 298 aday, 252 eslesme (tam ad disindakiler raporda: 18), 0 supheli
+3) Sinir (arsiv<->TFF): 298 aday, 253 eslesme (tam ad disindakiler raporda: 18), 0 supheli
    Avrupa maç numaraları: 1506 maç, 0 yeni numara (avrupa_no.json)
    TFF grup sayfalarindaki tekil dis takim maclari play-off sayildi: 54
    Vikipedi'den ozel kupa maci: 134
@@ -31,6 +31,9 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131618
    Elle mac duzeltmesi (2026-2027 2026-10-24): 1 mac
    Elle mac duzeltmesi (2026-2027 2026-11-01): 1 mac
    Elle mac duzeltmesi (2026-2027 2026-11-07): 1 mac
+   Elle mac duzeltmesi (2026-2027 2026-09-16): 1 mac
+   Elle mac duzeltmesi (2026-2027 2026-09-16): 1 mac
+   Elle mac duzeltmesi (2026-2027 2026-10-28): 1 mac
    Ligden cekilme (tff:1211 2000-2001): 32 mac hukmen
    Resmi puan durumu: 898 tablo okundu, 672 lig grubuna baglandi; puan silme/ek puan satiri: 338
    Resmi tabloda sayilmayan maclar: 47 play-off, 7 gecersiz
@@ -38,7 +41,7 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131618
    Gruptan cekilme (tff:17 2009-2010 3. Klasman Grubu): 5 mac hukmen yazildi, 11 mac eklendi
    Guvenilmez Mackolik saati silindi: 33115
 
-futbol.db: 185202 mac, 2070 kulup
+futbol.db: 185202 mac, 2069 kulup
    avrupa 1506 1956-1957 2026-2027
    kupa 7917 1962-1963 2026-2027
    lig 174977 1959 2026-2027
