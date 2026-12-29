@@ -2,7 +2,7 @@
   TFF 3. Lig'e Yukselme maclari (2006-2010): 437
 Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131618
 1) Mackolik<->TFF: 4721 ortak mac adayi, 410 Mackolik kulubu TFF numarasina baglandi
-1b) Kupa 2026-2027 TFF'den: 130 maç, Maçkolik satırıyla eşleşen 114/114, TFF'den eklenen 16
+1b) Kupa 2026-2027 TFF'den: 138 maç, Maçkolik satırıyla eşleşen 114/114, TFF'den eklenen 24
 2) Arsiv<->Mackolik: puan tablosundaki 2907 takim satirinin 2803'i imzayla eslendi, 274 arsiv kimligi
    Mackolik'ten TFF'de de bulunan lig sezonlari cikarildi: 884 mac
 3) Sinir (arsiv<->TFF): 298 aday, 253 eslesme (tam ad disindakiler raporda: 18), 0 supheli
@@ -41,9 +41,9 @@ Kaynaklar: Mackolik 51875 mac, Avrupa 1506, TFF 131618
    Gruptan cekilme (tff:17 2009-2010 3. Klasman Grubu): 5 mac hukmen yazildi, 11 mac eklendi
    Guvenilmez Mackolik saati silindi: 33115
 
-futbol.db: 185205 mac, 2069 kulup
+futbol.db: 185213 mac, 2069 kulup
    avrupa 1506 1956-1957 2026-2027
-   kupa 7917 1962-1963 2026-2027
+   kupa 7925 1962-1963 2026-2027
    lig 174980 1959 2026-2027
    ozel_kupa 151 1964-1965 2025-2026
    terfi 651 1959-1960 1982-1983
