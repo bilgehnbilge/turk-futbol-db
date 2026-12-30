@@ -716,6 +716,15 @@ def main():
     c.executemany(f"INSERT INTO mac VALUES(NULL,{','.join('?' * 26)})", satir[len(av):])
     # TFF grup sayfalarinda tek tuk gorunen dis takim maclari (gruplar arasi final/baraj): grupta en fazla 2 maci olan
     # takimin maclari, grubun geri kalani tam bir lig ise (>=6 takim, takim basina >=10 mac) play-off sayilir.
+    no_bul = lambda node: kok_no.get(bb.bul(node)) if node in bb.p else None
+    # süren sezonda resmi puan tablosunda adı olan takım dış takım değildir: çekilen takımın kalan maçlarını TFF fikstürden
+    # siliyor, elde 1-2 maç kalıyor (BAL 12. Grup Çakırköy, 2026-27)
+    import kupa_guncel
+    c.execute("CREATE TEMP TABLE tablo_uye(kademe INTEGER, sezon TEXT, k INTEGER)")
+    for yol in TFF_DBS:
+        for kd, sz, t in sqlite3.connect(yol).execute("SELECT DISTINCT kademe, sezon, tff_id FROM puan WHERE sezon=? AND tff_id IS NOT NULL",
+                                                     (kupa_guncel.simdiki_sezon(),)):
+            c.execute("INSERT INTO tablo_uye VALUES(?,?,?)", (kd, sz, no_bul(("tff", kes_no(t, sz)))))
     once_deg = c.total_changes
     c.execute("""
       WITH m AS (SELECT id, kademe, sezon, COALESCE(grup,'') g, ev_kulup, dep_kulup FROM mac WHERE kaynak='tff' AND asama='lig'),
@@ -723,12 +732,13 @@ def main():
            n AS (SELECT kademe, sezon, g, k, COUNT(*) n FROM t GROUP BY 1,2,3,4),
            buyuk AS (SELECT kademe, sezon, g FROM n WHERE n >= 10 GROUP BY 1,2,3 HAVING COUNT(*) >= 6)
       UPDATE mac SET asama='play-off' WHERE id IN (
-        SELECT t.id FROM t JOIN n USING(kademe, sezon, g, k) JOIN buyuk USING(kademe, sezon, g) WHERE n.n <= 2)""")
+        SELECT t.id FROM t JOIN n USING(kademe, sezon, g, k) JOIN buyuk USING(kademe, sezon, g) WHERE n.n <= 2
+          AND NOT EXISTS (SELECT 1 FROM tablo_uye u WHERE u.kademe IS t.kademe AND u.sezon=t.sezon AND u.k=t.k))""")
     po = c.total_changes - once_deg
     yaz(f"   TFF grup sayfalarindaki tekil dis takim maclari play-off sayildi: {po}")
     wiki_kupa(c)
-    no_bul = lambda node: kok_no.get(bb.bul(node)) if node in bb.p else None
     mac_duzelt(c, dz, no_bul, kes_no)
+    ertelenen_kopya(c)
     resmi_tablolar(c, no_bul, kes_no, dugum)
     cekilme_grup(c, dz, no_bul, kes_no)
     for d in dz.get("donem_adi", []):   # elle donem adi (orn. Vikipedi'den eski adlar)
@@ -927,6 +937,21 @@ def fazla_maclar(c, secilen):
     yaz(f"   Resmi tabloda sayilmayan maclar: {po} play-off, {gec} gecersiz")
 
 
+def ertelenen_kopya(c):
+    """TFF ertelenen maça bazen yeni numara verip eskisini de fikstürde bırakıyor (BAL 12. Grup Bucak-Korkuteli, 27 ve
+    30.12.2026). Süren sezonda aynı grupta aynı ev sahibi-konuk iki kez varsa skorsuz kopya silinir: skorlu satır, yoksa TFF
+    numarası en büyük (son girilen) satır kalır. Kalırsa lig iki kat devreli sanılıp sahte hükmen maç üretiliyordu."""
+    import kupa_guncel
+    es = collections.defaultdict(list)
+    for mid, kid, kd, lig, g, e, d, eg in c.execute("""SELECT id, kaynak_id, kademe, lig, COALESCE(grup,''), ev_kulup, dep_kulup, ev_gol FROM mac
+            WHERE sezon=? AND yarisma='lig' AND asama='lig' AND kaynak='tff' AND ev_kulup IS NOT NULL AND dep_kulup IS NOT NULL""",
+            (kupa_guncel.simdiki_sezon(),)):
+        es[(kd, lig, g, e, d)].append((eg is not None, int(kid) if str(kid).isdigit() else 0, mid))
+    sil = [x[2] for l in es.values() if len(l) > 1 for x in sorted(l)[:-1] if not x[0]]
+    c.executemany("DELETE FROM mac WHERE id=?", [(m,) for m in sil])
+    yaz(f"   Ertelenen macin eski kaydi silindi: {len(sil)}")
+
+
 def resmi_tablolar(c, no_bul, kes_no, dugum):
     """TFF grup sayfalarindaki ve Mackolik arsivindeki resmi puan durumlarini puan_durumu tablosuna yazar
     (puan silmeleriyle), sonra resmi tablo ile mac listesi arasindaki farki hukmen maclarla kapatir."""
@@ -996,6 +1021,8 @@ def resmi_tablolar(c, no_bul, kes_no, dugum):
 
     # hukmen: resmi tabloda sayilip bizde skoru olmayan ya da hic olmayan maclar
     fazla_maclar(c, secilen)
+    import kupa_guncel
+    simdi = kupa_guncel.simdiki_sezon()
     eklenen = guncel = 0
     for (sezon, y, kd, g), (_, kaynak, satir) in secilen.items():
         resmi = {s["kulup"]: s for s in satir if s["kulup"]}
@@ -1020,9 +1047,24 @@ def resmi_tablolar(c, no_bul, kes_no, dugum):
         # resmi tabloda sayilan maclar (cekilen takim) hukmen kalir
         bugun = datetime.date.today()
         yakin = ((bugun - datetime.timedelta(days=30)).isoformat(), bugun.isoformat())
-        adaylar = [(mid, e, d) for mid, e, d, eg, dg, t in ms if eg is None and not (t and yakin[0] <= t <= yakin[1])] + \
-                  [(None, e, d) for e in resmi for d in resmi if e != d for _ in range(max(0, tur - cift[(e, d)]))]
-        for mid, e, d in adaylar:
+        for _, e, d, eg, _dg, t in ms:   # tablodaki fazlalık önce bu maçlara sayılır; ileri tarihli maça hükmen diye yazılmasın
+            if eg is None and t and yakin[0] <= t <= yakin[1]:
+                for k in (e, d):
+                    if k in acik:
+                        acik[k]["O"] -= 1
+        # sıra: günü geçmiş skorsuz maç, fikstürde hiç olmayan maç, en son ileri tarihli maç
+        eksik = [(mid, e, d, t) for mid, e, d, eg, dg, t in ms if eg is None and not (t and yakin[0] <= t <= yakin[1])]
+        ileri = lambda t: bool(t and t > yakin[1])
+        yok = [(None, e, d) for e in resmi for d in resmi if e != d for _ in range(max(0, tur - cift[(e, d)]))]
+        adaylar = [(mid, e, d, False) for mid, e, d, t in eksik if not ileri(t)]
+        if sezon == simdi:   # süren sezonda önce henüz hiç karşılaşmamış çiftler (ilk yarıda her çift bir kez oynar)
+            adaylar += [(*x, True) for x in yok]
+        adaylar += [(*x, False) for x in yok] + [(mid, e, d, False) for mid, e, d, t in eksik if ileri(t)]
+        karsilasan = {frozenset((e, d)) for _, e, d, eg, _dg, _t in ms if eg is not None}
+        yeni = collections.Counter()
+        for mid, e, d, ilk_kez in adaylar:
+            if ilk_kez and frozenset((e, d)) in karsilasan or not mid and yeni[(e, d)] >= tur - cift[(e, d)]:
+                continue
             ae, ad_ = acik.get(e), acik.get(d)
             if not ae or not ad_ or ae["O"] <= 0 or ad_["O"] <= 0:
                 continue
@@ -1034,14 +1076,16 @@ def resmi_tablolar(c, no_bul, kes_no, dugum):
                 continue
             for x, a, b in ((ae, eg, dg), (ad_, dg, eg)):
                 x["O"] -= 1; x["A"] -= a; x["Y"] -= b; x["G" if a > b else "M"] -= 1
+            karsilasan.add(frozenset((e, d)))
             if mid:
                 c.execute("UPDATE mac SET ev_gol=?, dep_gol=?, durum='Hük.', notlar=? WHERE id=?",
                           (eg, dg, "Resmi puan tablosuna göre hükmen sonuç", mid)); guncel += 1
             else:
                 ea = next((s["ad"] for s in satir if s["kulup"] == e), None)
                 da = next((s["ad"] for s in satir if s["kulup"] == d), None)
+                yeni[(e, d)] += 1   # aynı eşleşmeden ikinci maç (çok devreli lig): numara çakışmasın
                 c.execute(f"INSERT INTO mac VALUES(NULL,{','.join('?' * 26)})",
-                          ("hukmen", f"{sezon}/{g}/{e}-{d}", y, lig,
+                          ("hukmen", f"{sezon}/{g}/{e}-{d}" + (f"/{yeni[(e, d)]}" if yeni[(e, d)] > 1 else ""), y, lig,
                            kd, sezon, g or None, "lig", None, None, None, e, d, ea, da, ea, da, eg, dg, None, None, None, None,
                            "Hük.", None, "Maç oynanmadı; resmi puan tablosuna göre hükmen sonuç"))
                 eklenen += 1
